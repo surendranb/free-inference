@@ -68,7 +68,20 @@ def get_buttondown_key():
         return None
 
 
-def _deterministic_template(today: str, total_provs: int, total_models: int, changelog_data: dict) -> str:
+def _deterministic_template(today: str, total_provs: int, total_models: int, changelog_data: dict, catalog: dict) -> str:
+    sample_prov = next(
+        (
+            p for p in catalog.get("providers", [])
+            if p.get("access_method") == "api_key"
+            and p.get("base_url")
+            and not p.get("dead")
+            and p.get("status", "active") == "active"
+            and p.get("models")
+        ),
+        None,
+    )
+    sample_url = sample_prov["base_url"] if sample_prov else "https://api.groq.com/openai/v1"
+    sample_model = sample_prov["models"][0]["name"] if sample_prov else "llama-3.3-70b-versatile"
     return f"""# The Free Inference Dispatch — {today}
 
 Autonomous weekly digest of verified $0 LLM APIs, rate limits, and endpoint changes across {total_provs} providers and {total_models} models.
@@ -88,8 +101,8 @@ Autonomous weekly digest of verified $0 LLM APIs, rate limits, and endpoint chan
 ## 3. Weekly Recipe: Universal OpenAI Drop-in
 ```python
 from openai import OpenAI
-client = OpenAI(base_url="https://api.sambanova.ai/v1", api_key="your-key")
-res = client.chat.completions.create(model="GLM-5.3", messages=[{{"role": "user", "content": "Hello"}}])
+client = OpenAI(base_url="{sample_url}", api_key="your-key")
+res = client.chat.completions.create(model="{sample_model}", messages=[{{"role": "user", "content": "Hello"}}])
 print(res.choices[0].message.content)
 ```
 """
@@ -154,7 +167,7 @@ Tone guidelines:
             print(f"Notice: Gemini newsletter synthesis failed ({e}); using deterministic template.")
 
     if not content:
-        content = _deterministic_template(today, total_provs, total_models, changelog_data)
+        content = _deterministic_template(today, total_provs, total_models, changelog_data, catalog)
 
     out_file.write_text(content + "\n")
     print(f"✓ Saved dispatch to {out_file}")

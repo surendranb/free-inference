@@ -10,73 +10,22 @@ const CORS_HEADERS = {
 // Static assets to bypass from edge telemetry logging (FI_EVENTS & GA4)
 const STATIC_ASSET = /^\/logos\/|\.(svg|png|jpg|jpeg|gif|webp|ico|css|js|map|woff|woff2|ttf|webmanifest)$/i;
 
-const CHAT_GUIDANCE = {
+function buildAssetHeaders(assetRes, baseHeaders = {}) {
+  const headers = new Headers(baseHeaders);
+  for (const h of ["x-data-version", "x-last-verified"]) {
+    const val = assetRes && assetRes.headers ? assetRes.headers.get(h) : null;
+    if (val) headers.set(h, val);
+  }
+  return headers;
+}
+
+const FALLBACK_CHAT_GUIDANCE = {
   error: {
-    message: "FreeInference.dev is an open verified catalog and directory of $0 free inference providers, not an API proxy or inference gateway. Direct inference requests (POST /v1/chat/completions) are not executed on this domain. To run free inference, query our catalog at /v1/models to select a provider, and route your requests directly to that provider's base_url (e.g. Groq, SambaNova, Google AI Studio, Cerebras).",
+    message: "FreeInference.dev is an open verified catalog and directory of $0 free inference providers, not an API proxy. Fetch https://freeinference.dev/v1/models and route directly to a verified provider base_url.",
     type: "catalog_only_directory",
     code: "method_not_allowed",
     param: null,
   },
-  catalog: {
-    directory_url: "https://freeinference.dev",
-    models_endpoint: "https://freeinference.dev/v1/models",
-    raw_json: "https://freeinference.dev/data/providers.json",
-    llms_txt: "https://freeinference.dev/llms.txt",
-    documentation: "https://freeinference.dev/free-openai-compatible-api/",
-  },
-  skill: {
-    name: "free-inference",
-    description: "Official Agent Skill for Cursor, Claude Code, Cline, and LLM agent loops to automatically query, filter, and configure verified $0 endpoints and rate limits.",
-    install_url: "https://freeinference.dev/skill.md",
-    canonical_url: "https://freeinference.dev/skills/free-inference/SKILL.md",
-    instructions: "Download or reference https://freeinference.dev/skill.md in your agent prompt to dynamically discover active free models.",
-  },
-  newsletter: {
-    name: "FreeInference Weekly Dispatch",
-    description: "Weekly automated email digest tracking new free models, quota changes, and verified $0 provider drops.",
-    web_archive: "https://freeinference.dev/newsletter/",
-    api_subscribe: {
-      endpoint: "https://freeinference.dev/api/subscribe",
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: { email: "developer@example.com" },
-      curl_example: "curl -X POST https://freeinference.dev/api/subscribe -H 'Content-Type: application/json' -d '{\"email\": \"you@example.com\"}'",
-    },
-  },
-  feed: {
-    atom_feed: "https://freeinference.dev/feed.xml",
-    description: "Atom / RSS syndication feed for automated catalog aggregators, RSS readers, and agent monitors.",
-  },
-  quick_drop_in_providers: [
-    {
-      provider: "SambaNova Cloud",
-      base_url: "https://api.sambanova.ai/v1",
-      recommended_model: "DeepSeek-V3.2",
-      free_tier: "Free API key, 0 credit card, 131k context window",
-      signup_url: "https://cloud.sambanova.ai",
-    },
-    {
-      provider: "Groq",
-      base_url: "https://api.groq.com/openai/v1",
-      recommended_model: "llama-3.3-70b-versatile",
-      free_tier: "Free API key, 0 credit card, ultra-low latency LPU",
-      signup_url: "https://console.groq.com",
-    },
-    {
-      provider: "Google AI Studio",
-      base_url: "https://generativelanguage.googleapis.com/v1beta/openai/",
-      recommended_model: "gemini-3.5-flash-lite",
-      free_tier: "15 RPM, 500 RPD permanently free, 1,000,000 token context window",
-      signup_url: "https://aistudio.google.com",
-    },
-    {
-      provider: "Cerebras",
-      base_url: "https://api.cerebras.ai/v1",
-      recommended_model: "llama-3.3-70b",
-      free_tier: "Free trial credits, 2,000+ tokens/sec throughput",
-      signup_url: "https://cloud.cerebras.ai",
-    },
-  ],
 };
 
 function detectAgentFamily(ua) {
@@ -235,21 +184,21 @@ export async function onRequest(context) {
   const cleanPath = decodedPath.replace(/[`'"]+$/, "").trim();
   if (cleanPath === "/v1/models" || cleanPath === "/models" || cleanPath === "/api/v1/models") {
     if (context.waitUntil) context.waitUntil(sendGaHit(req, "/v1/models", "models_api"));
-    const res = await context.env.ASSETS.fetch(new URL("/v1/models", req.url));
+    const res = await context.env.ASSETS.fetch(new Request(new URL("/v1/models", req.url), { method: "GET" }));
     if (res.ok) {
       logEvent(context, req, "/v1/models", "models_api", res);
       return new Response(res.body, {
         status: 200,
-        headers: {
+        headers: buildAssetHeaders(res, {
           "content-type": "application/json; charset=utf-8",
           ...CORS_HEADERS,
           "cache-control": "public, max-age=300",
-        },
+        }),
       });
     }
   }
 
-  // 0c. Direct inference & chat completion interception: Developer Guidance
+  // 0c. Direct inference & chat completion interception: Serve build-generated guidance
   const isChatInference = /^\/(v1\/)?chat(\/completions)?\/?$/.test(pathname)
     || /^\/(api\/)?(v1\/)?messages\/?$/.test(pathname)
     || /^\/api\/chat(\/completions)?\/?$/.test(pathname)
@@ -262,8 +211,20 @@ export async function onRequest(context) {
     if (context.waitUntil) {
       context.waitUntil(sendGaHit(req, pathname, status === 405 ? "guidance_405" : "chat_guidance"));
     }
+    const assetRes = await context.env.ASSETS.fetch(new Request(new URL("/v1/chat/completions", req.url), { method: "GET" }));
     logEvent(context, req, pathname, "guidance_405", { status });
-    return new Response(JSON.stringify(CHAT_GUIDANCE, null, 2) + "\n", {
+    if (assetRes.ok) {
+      return new Response(assetRes.body, {
+        status: status,
+        headers: buildAssetHeaders(assetRes, {
+          "content-type": "application/json; charset=utf-8",
+          ...CORS_HEADERS,
+          "allow": "GET, HEAD, OPTIONS",
+          "cache-control": "no-store",
+        }),
+      });
+    }
+    return new Response(JSON.stringify(FALLBACK_CHAT_GUIDANCE, null, 2) + "\n", {
       status: status,
       headers: {
         "content-type": "application/json; charset=utf-8",
@@ -274,41 +235,33 @@ export async function onRequest(context) {
     });
   }
 
-  // 1. Content negotiation for markdown on root
-  if (pathname === "/" && accept.includes("text/markdown")) {
-    if (context.waitUntil) {
-      context.waitUntil(sendGaHit(req, "/index.md", "markdown"));
-    }
-    const res = await context.env.ASSETS.fetch(new URL("/index.md", req.url));
-    if (res.ok) {
-      logEvent(context, req, "/index.md", "markdown", res);
-      return new Response(res.body, {
-        status: 200,
-        headers: { "content-type": "text/markdown; charset=utf-8", vary: "Accept" },
-      });
+  // 1. Content negotiation for markdown on root, providers, /free-*, and /newsletter/
+  let mdAssetPath = null;
+  if (pathname === "/") {
+    mdAssetPath = "/index.md";
+  } else {
+    const subMatch = pathname.match(/^\/((?:providers\/[^/]+)|(?:free-[^/]+)|newsletter)\/?$/);
+    if (subMatch) {
+      mdAssetPath = `/${subMatch[1]}/index.md`;
     }
   }
-
-  // 1b. Content negotiation for markdown on provider pages (/providers/<slug>/ or /providers/<slug>)
-  const providerMatch = pathname.match(/^\/providers\/([^/]+)\/?$/);
-  if (providerMatch && accept.includes("text/markdown")) {
-    const mdPath = `/providers/${providerMatch[1]}/index.md`;
+  if (mdAssetPath && accept.includes("text/markdown")) {
     if (context.waitUntil) {
-      context.waitUntil(sendGaHit(req, mdPath, "markdown"));
+      context.waitUntil(sendGaHit(req, mdAssetPath, "markdown"));
     }
-    const res = await context.env.ASSETS.fetch(new URL(mdPath, req.url));
+    const res = await context.env.ASSETS.fetch(new Request(new URL(mdAssetPath, req.url), { method: "GET" }));
     if (res.ok) {
-      logEvent(context, req, mdPath, "markdown", res);
+      logEvent(context, req, mdAssetPath, "markdown", res);
       return new Response(res.body, {
         status: 200,
-        headers: { "content-type": "text/markdown; charset=utf-8", vary: "Accept" },
+        headers: buildAssetHeaders(res, { "content-type": "text/markdown; charset=utf-8", vary: "Accept" }),
       });
     }
   }
 
   // 1c. Content negotiation or alias for skill
   if (pathname === "/skill" || pathname === "/skills") {
-    const res = await context.env.ASSETS.fetch(new URL("/skill.md", req.url));
+    const res = await context.env.ASSETS.fetch(new Request(new URL("/skill.md", req.url), { method: "GET" }));
     if (res.ok) {
       if (context.waitUntil) {
         context.waitUntil(sendGaHit(req, "/skill.md", "skill"));
@@ -316,16 +269,16 @@ export async function onRequest(context) {
       logEvent(context, req, "/skill.md", "skill", res);
       return new Response(res.body, {
         status: 200,
-        headers: { "content-type": "text/markdown; charset=utf-8", "access-control-allow-origin": "*", vary: "Accept" },
+        headers: buildAssetHeaders(res, { "content-type": "text/markdown; charset=utf-8", "access-control-allow-origin": "*", vary: "Accept" }),
       });
     }
   }
 
-  // 2. Track hits to llms.txt, index.md, provider markdown, data JSON, skills, feeds, and models API
+  // 2. Track hits to llms.txt, llms-full.txt, index.md, provider/slice markdown, data JSON, skills, feeds, and models API
   let fileType = null;
-  if (pathname === "/llms.txt") {
-    fileType = "llms.txt";
-  } else if (pathname === "/index.md" || /^\/providers\/[^/]+\/index\.md$/.test(pathname)) {
+  if (pathname === "/llms.txt" || pathname === "/llms-full.txt") {
+    fileType = pathname === "/llms.txt" ? "llms.txt" : "llms-full.txt";
+  } else if (pathname === "/index.md" || /^\/(?:providers\/[^/]+|free-[^/]+|newsletter)\/index\.md$/.test(pathname)) {
     fileType = "markdown";
   } else if (pathname.startsWith("/data/") && pathname.endsWith(".json")) {
     fileType = "json";

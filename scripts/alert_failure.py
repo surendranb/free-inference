@@ -50,7 +50,7 @@ def notify_github_issue(token, repo, run_url, run_number, commit_sha, now_str):
             issues = json.loads(resp.read().decode())
 
         body_text = (
-            f"### 🚨 Nightly Probe CI Run #{run_number} Failed\n\n"
+            f"### 🚨 Nightly 3-Route Verification Run #{run_number} Failed\n\n"
             f"- **Run:** [{run_number}]({run_url})\n"
             f"- **Commit:** `{commit_sha}`\n"
             f"- **Time:** {now_str}\n\n"
@@ -69,7 +69,7 @@ def notify_github_issue(token, repo, run_url, run_number, commit_sha, now_str):
             # Create new issue
             create_url = f"https://api.github.com/repos/{repo}/issues"
             payload = json.dumps({
-                "title": f"[CI Failure] Nightly Probe failed on {now_str.split(' ')[0]}",
+                "title": f"[CI Failure] Nightly 3-route run failed on {now_str.split(' ')[0]}",
                 "body": body_text,
                 "labels": [label, "automated"],
             }).encode("utf-8")
@@ -85,7 +85,7 @@ def main():
     token = os.environ.get("SLACK_BOT_TOKEN")
     channel = os.environ.get("SLACK_CHANNEL_ID", "C0BLW648J3T")  # #build
     gh_token = os.environ.get("GITHUB_TOKEN")
-    repo = os.environ.get("REPO", "reachsuren/free-inference")
+    repo = os.environ.get("REPO", "surendranb/free-inference")
     run_id = os.environ.get("RUN_ID", "")
     run_number = os.environ.get("RUN_NUMBER", "manual")
     run_url = os.environ.get("RUN_URL", f"https://github.com/{repo}/actions/runs/{run_id}" if run_id else f"https://github.com/{repo}/actions")
@@ -94,12 +94,12 @@ def main():
 
     sha_short = sha[:7] if sha else "local"
     slack_text = (
-        f"🚨 *FreeInference Nightly Probe FAILED*\n"
+        f"🚨 *FreeInference Nightly Run FAILED*\n"
         f"• *Run:* <{run_url}|#{run_number}>\n"
         f"• *Repository:* `{repo}`\n"
-        f"• *Commit:* `<https://github.com/{repo}/commit/{sha}|{sha_short}>\n"
+        f"• *Commit:* <https://github.com/{repo}/commit/{sha}|{sha_short}>\n"
         f"• *Time:* `{now_ist}`\n"
-        f"• *Action:* Check workflow run logs for probe or verification error."
+        f"• *Action:* Check workflow run logs for verification or build error."
     )
 
     if token:

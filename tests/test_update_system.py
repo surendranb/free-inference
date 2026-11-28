@@ -478,6 +478,96 @@ class TestThreeRouteUpdateSystem(unittest.TestCase):
         self.assertNotIn("AIzaSECRET123", attrs.get("target_url", ""))
         self.assertEqual(attrs.get("route"), "feed")
 
+    def test_catalog_schema_context_card_and_modality(self):
+        from core import catalog_schema
+
+        self.assertIsNone(catalog_schema.parse_context_tokens("100MB audio"))
+        self.assertIsNone(catalog_schema.parse_context_tokens("25MB audio"))
+        self.assertIsNone(catalog_schema.parse_context_tokens("43,000 minutes or 700+ hours"))
+        self.assertIsNone(catalog_schema.parse_context_tokens("Model-dependent (16 GB P100 / 2x16 GB T4 VRAM, 29 GB RAM)"))
+        self.assertEqual(catalog_schema.format_context_short(catalog_schema.parse_context_tokens("1.0M")), "1M")
+        self.assertEqual(catalog_schema.format_context_short(catalog_schema.parse_context_tokens("98.3K")), "98K")
+        self.assertEqual(catalog_schema.format_context_short(catalog_schema.parse_context_tokens("64k free / 128k paid")), "64K")
+        self.assertEqual(catalog_schema.format_context_short(catalog_schema.parse_context_tokens("131072")), "128K")
+
+        self.assertFalse(catalog_schema.infer_card_required({"name": "Synap", "notes": "no-card free tier", "models": []}, prefer_existing=False))
+        self.assertFalse(catalog_schema.infer_card_required({"name": "Dots", "notes": "without requiring a payment method or credit card", "models": []}, prefer_existing=False))
+        self.assertTrue(catalog_schema.infer_card_required({"name": "Cerebras", "notes": "Credit card required. Trial credits expire.", "models": []}, prefer_existing=False))
+
+        self.assertEqual(catalog_schema.infer_model_modality({"name": "OpenCode Zen"}, {"name": "Inkling 2 Small Free"}), "reasoning")
+        self.assertEqual(catalog_schema.infer_model_modality({"name": "Deepgram"}, {"name": "flux"}), "stt")
+        self.assertEqual(catalog_schema.infer_model_modality({"name": "NVIDIA NIM"}, {"name": "nvidia/ai-synthetic-video-detector"}), "moderation")
+        self.assertEqual(catalog_schema.infer_model_modality({"name": "Cohere"}, {"name": "North Mini Code"}), "code")
+        self.assertEqual(catalog_schema.infer_model_modality({"name": "InferX"}, {"name": "Qwen3-Coder-Next-FP8-no-thinking"}), "code")
+        self.assertEqual(catalog_schema.infer_model_modality({"name": "NVIDIA NIM"}, {"name": "bigcode/starcoder2-15b"}), "code")
+        self.assertEqual(catalog_schema.normalize_free_type("Permanent $0", cost="$0 (lifetime credit allowance)"), "Trial credits")
+
+    def test_build_and_edge_authoritative_projections(self):
+        import build
+
+        self.assertEqual(build.clean_ctx_token("1.0M"), "1M")
+        self.assertEqual(build.clean_ctx_token("25MB audio"), "")
+        self.assertEqual(build.clean_ctx_token("64k free / 128k paid"), "64K")
+
+        qwen_coder_fn = build.FREE_PAGES_CONFIG["free-qwen-coder-api"]["filter"]
+        self.assertTrue(qwen_coder_fn({"name": "SiliconFlow"}, {"name": "Qwen/Qwen2.5-Coder-32B-Instruct", "modality": "code"}))
+        self.assertFalse(qwen_coder_fn({"name": "Groq"}, {"name": "qwen/qwen3.8-27b", "modality": "chat"}))
+
+        long_ctx_fn = build.FREE_PAGES_CONFIG["free-long-context-api"]["filter"]
+        self.assertTrue(long_ctx_fn({"name": "Groq", "status": "active"}, {"name": "llama-3.3-70b-versatile", "context_tokens": 131072}))
+        self.assertFalse(long_ctx_fn({"name": "Groq", "status": "active"}, {"name": "whisper-large-v3", "context_tokens": None}))
+
+        worker_js = (ROOT / "functions" / "[[path]].js").read_text()
+        self.assertNotIn("const CHAT_GUIDANCE =", worker_js)
+        self.assertIn("new Request(new URL(\"/v1/chat/completions\"", worker_js)
+        self.assertIn("free-[^/]+", worker_js)
+
+    def test_write_gate_corroborates_deprecation_across_runs(self):
+        prov = {
+            "name": "InferX",
+            "url": "https://inferx.net",
+            "free_type": "Rate-limited free",
+            "verified": "2026-11-08",
+            "verified_method": "docs",
+            "channel": "web",
+            "models": [{"name": "qwen-free", "cost": "$0", "context": "128K", "rpm": "10", "tpm": "10K", "rpd": "100", "tpd": "1M", "verified": "2026-11-08"}],
+        }
+        obs = {"route": "web", "provider": "InferX", "ok": True, "http_status": 200, "error_code": None, "payload": {}, "docs_text": "No free tier", "agent_meta": {"acquisition_mode": "antigravity_chrome"}}
+        dep_verdict = {"status": "deprecated", "is_free_active": False, "payment_method_required": True, "models": [], "summary": "Free tier removed"}
+
+        # Run 1: pending deprecation (not dead yet)
+        g1 = verifier.apply_write_gate(prov, obs, dep_verdict, "2026-11-28", apply_updates=True)
+        self.assertTrue(g1["review_required"])
+        self.assertEqual(prov["failure_streak"], 1)
+        self.assertEqual(prov["status"], "deprecated_pending")
+        self.assertFalse(prov.get("dead", False))
+        self.assertTrue(prov["card_required"])
+
+        # Run 2: corroborated deprecation -> quarantined / dead
+        g2 = verifier.apply_write_gate(prov, obs, dep_verdict, "2026-11-29", apply_updates=True)
+        self.assertTrue(g2["review_required"])
+        self.assertEqual(prov["failure_streak"], 2)
+        self.assertEqual(prov["status"], "deprecated")
+        self.assertTrue(prov["dead"])
+
+        # Run 3: recovery clears streak and dead flag
+        ok_verdict = {
+            "status": "active",
+            "is_free_active": True,
+            "payment_method_required": False,
+            "free_type": "Rate-limited free",
+            "models": [{"name": "qwen-free", "cost": "$0", "context": "128K", "modality": "chat"}],
+            "summary": "Restored free tier",
+        }
+        g3 = verifier.apply_write_gate(prov, obs, ok_verdict, "2026-11-30", apply_updates=True)
+        self.assertTrue(g3["write_applied"])
+        self.assertEqual(prov["failure_streak"], 0)
+        self.assertEqual(prov["status"], "active")
+        self.assertNotIn("dead", prov)
+        self.assertFalse(prov["card_required"])
+        self.assertEqual(prov["models"][0]["context_tokens"], 131072)
+        self.assertEqual(prov["models"][0]["modality"], "chat")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,7 +1,9 @@
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
 function modelRow(m) {
-  return `<tr><td>${m.name}</td><td>${m.cost}</td><td>${m.context}</td>
-    <td>${m.rpm}</td><td>${m.tpm}</td><td>${m.rpd}</td>
-    <td>${m.tpd}</td><td>${m.verified}</td></tr>`;
+  return `<tr><td>${esc(m.name)}</td><td>${esc(m.cost)}</td><td>${esc(m.context)}</td>
+    <td>${esc(m.rpm)}</td><td>${esc(m.tpm)}</td><td>${esc(m.rpd)}</td>
+    <td>${esc(m.tpd)}</td><td>${esc(m.verified)}</td></tr>`;
 }
 
 function trackMcpCall(toolName, params) {
@@ -41,10 +43,19 @@ const tools = {
         for (const m of prov.models) {
           const nameMatch = !q || m.name.toLowerCase().includes(q) || prov.name.toLowerCase().includes(q);
           let ctxNum = 0;
-          const ctxMatch = String(m.context).match(/(\d+)K?/i);
-          if (ctxMatch) {
-            ctxNum = parseInt(ctxMatch[1], 10);
-            if (!String(m.context).toUpperCase().includes("K") && ctxNum > 1000) ctxNum = Math.floor(ctxNum / 1024);
+          if (typeof m.context_tokens === "number" && m.context_tokens > 0) {
+            ctxNum = Math.round(m.context_tokens / 1000);
+          } else {
+            const rawCtx = String(m.context || "");
+            if (!/\b(?:mb|gb|minutes?|hours?|seconds?|vram|ram|audio)\b/i.test(rawCtx)) {
+              const clause = rawCtx.includes("/") && rawCtx.toLowerCase().includes("paid") ? rawCtx.split("/")[0] : rawCtx;
+              const ctxMatch = clause.match(/(\d[\d,]*(?:\.\d+)?)\s*([KM])?/i);
+              if (ctxMatch) {
+                const n = parseFloat(ctxMatch[1].replace(/,/g, ""));
+                const unit = (ctxMatch[2] || "").toUpperCase();
+                ctxNum = unit === "M" ? Math.round(n * 1024) : (unit === "K" ? Math.round(n) : (n > 1000 ? Math.round(n / 1000) : n));
+              }
+            }
           }
           const passCtx = minCtx === 0 || ctxNum >= minCtx;
           if (nameMatch && passCtx) {
@@ -171,6 +182,21 @@ registerWebMcp();
 const AM = {api_key:"API key", login:"Login", bundled:"Bundled"};
 const plural = (n, one) => n + " " + one + (n === 1 ? "" : "s");
 
+function isStaleProvider(p) {
+  if (!p.verified || typeof DATA !== "object" || !DATA.providers) return false;
+  const maxDate = DATA.verified || "";
+  if (!maxDate || !/^\d{4}-\d{2}-\d{2}$/.test(p.verified)) return false;
+  const diffDays = (Date.parse(maxDate) - Date.parse(p.verified)) / 86400000;
+  return diffDays > 14;
+}
+
+function providerBadge(p) {
+  if (p.dead || p.status === "deprecated") return ` <span class="dead">• deprecated</span>`;
+  if (p.status === "deprecated_pending") return ` <span class="warn-tag">• review</span>`;
+  if (isStaleProvider(p)) return ` <span class="warn-tag">• stale</span>`;
+  return "";
+}
+
 function render(app) {
   const list = DATA.providers;
   let activeIdx = 0, filter = "", rows = [...list];
@@ -190,10 +216,10 @@ function render(app) {
       (p.name + " " + p.models.map(m => m.name).join(" ")).toLowerCase().includes(filter.toLowerCase()));
     providersEl.innerHTML = rows.map((p, i) => {
       const active = list.indexOf(p) === activeIdx ? " active" : "";
-      const dead = p.dead ? ` <span class="dead">• dead</span>` : "";
+      const cardTag = p.card_required ? " · Card req." : "";
       return `<button class="prow${active}" data-i="${i}">
-        <span class="pname"><img src="/logos/${LOGOS[p.name]}" class="prow-logo" width="16" height="16" alt="" onerror="this.style.display='none'"> ${p.name}${dead}</span>
-        <span class="pmeta">${p.free_type} · ${plural(p.models.length, "free model")} · ${AM[p.access_method] || p.access_method}</span></button>`;
+        <span class="pname"><img src="/logos/${esc(LOGOS[p.name])}" class="prow-logo" width="16" height="16" alt="" onerror="this.style.display='none'"> ${esc(p.name)}${providerBadge(p)}</span>
+        <span class="pmeta">${esc(p.free_type)} · ${plural(p.models.length, "free model")} · ${esc(AM[p.access_method] || p.access_method)}${cardTag}</span></button>`;
     }).join("");
     providersEl.querySelectorAll(".prow").forEach(b =>
       b.addEventListener("click", () => { activeIdx = list.indexOf(rows[+b.dataset.i]); drawPanel(); drawSidebar(); }));
@@ -202,16 +228,27 @@ function render(app) {
 
   function drawPanel() {
     const p = list[activeIdx];
-    const dead = p.dead ? `<div class="pnotes"><strong class="dead">Probe flags this provider unreachable — verify before relying on it.</strong></div>` : "";
+    let advisory = "";
+    if (p.dead || p.status === "deprecated") {
+      advisory = `<div class="advisory-danger">Deprecated / Paywalled: ${esc(p.status_reason || "Upstream free tier discontinued across multiple checks.")}</div>`;
+    } else if (p.status === "deprecated_pending") {
+      advisory = `<div class="advisory-warn">Flagged for review: ${esc(p.status_reason || "Recent check flagged potential suspension or paywall — verify before relying on it.")}</div>`;
+    } else if (isStaleProvider(p)) {
+      advisory = `<div class="advisory-warn">Stale verification (${esc(p.verified)}): unconfirmed in recent runs — verify upstream limits directly.</div>`;
+    }
+    const cardChip = p.card_required ? `<span class="badge-card">Card required</span>` : `<span class="amchip">No card</span>`;
+    const methodLabel = p.verified_method === "docs"
+      ? "verified via official docs / Chrome agent"
+      : "verified nightly via live feed/API";
     panel.innerHTML = `<div class="panel-head">
       <div class="provider-title-row">
-        <img src="/logos/${LOGOS[p.name]}" class="panel-logo" width="28" height="28" alt="" onerror="this.style.display='none'">
-        <h2 style="display:inline;margin:0;">${p.name}</h2>
-        <span class="ftype">${p.free_type}</span><span class="amchip">${AM[p.access_method] || p.access_method}</span>
+        <img src="/logos/${esc(LOGOS[p.name])}" class="panel-logo" width="28" height="28" alt="" onerror="this.style.display='none'">
+        <h2 style="display:inline;margin:0;">${esc(p.name)}</h2>
+        <span class="ftype">${esc(p.free_type)}</span><span class="amchip">${esc(AM[p.access_method] || p.access_method)}</span>${cardChip}
       </div>
-      <a class="purl" href="${p.url}" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;">${p.url}</a>
-      <div class="pnotes">${p.notes}</div>
-      <div class="pnotes"><strong>Last updated: ${p.verified}</strong>${p.verified_method === "docs" ? " · verified against official public documentation" : " · verified nightly via automated probe"}</div>${dead}
+      <a class="purl" href="${esc(p.url)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;">${esc(p.url)}</a>
+      <div class="pnotes">${esc(p.notes)}</div>
+      <div class="pnotes"><strong>Last updated: ${esc(p.verified)}</strong> · ${methodLabel}</div>${advisory}
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th data-k="name">Model</th><th data-k="cost">Cost</th><th data-k="context">Context</th>

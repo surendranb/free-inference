@@ -9,6 +9,15 @@ import threading
 import time
 from typing import Any, Dict, List, Optional
 
+from core.catalog_schema import (
+    CANONICAL_FREE_TYPES,
+    MODEL_MODALITIES,
+    PROVIDER_STATUSES,
+    infer_card_required,
+    infer_model_modality,
+    normalize_free_type,
+    parse_context_tokens,
+)
 from core.intake import (
     acquire_observation,
     fetch_web_route_antigravity,
@@ -19,17 +28,7 @@ from core.intake import (
 from core.model import call_with_self_correction, get_api_key
 from core.telemetry import classify_http_status, tracer
 
-ALLOWED_FREE_TYPES = {
-    "Rate-limited free",
-    "Rate-limited free (Free Trial)",
-    "Rate-limited free (Experiment)",
-    "Promo free",
-    "Promo free (limited time)",
-    "Trial credits",
-    "Free Developer Tier",
-    "Permanent $0",
-    "Trial / Free tokens",
-}
+ALLOWED_FREE_TYPES = set(CANONICAL_FREE_TYPES)
 
 VERIFIER_SCHEMA = {
     "type": "OBJECT",
@@ -40,7 +39,7 @@ VERIFIER_SCHEMA = {
         },
         "is_free_active": {"type": "BOOLEAN"},
         "payment_method_required": {"type": "BOOLEAN"},
-        "free_type": {"type": "STRING"},
+        "free_type": {"type": "STRING", "enum": list(CANONICAL_FREE_TYPES)},
         "models": {
             "type": "ARRAY",
             "items": {
@@ -49,6 +48,7 @@ VERIFIER_SCHEMA = {
                     "name": {"type": "STRING"},
                     "cost": {"type": "STRING"},
                     "context": {"type": "STRING"},
+                    "modality": {"type": "STRING", "enum": list(MODEL_MODALITIES)},
                     "rpm": {"type": "STRING"},
                     "tpm": {"type": "STRING"},
                     "rpd": {"type": "STRING"},
@@ -91,8 +91,11 @@ def validate_verification_output(data: dict, obs: Optional[Dict[str, Any]] = Non
     if not isinstance(data.get("models"), list):
         return "models must be a list"
     ft = data.get("free_type")
-    if ft and ft not in ALLOWED_FREE_TYPES:
-        return f"free_type '{ft}' must be one of {sorted(ALLOWED_FREE_TYPES)}"
+    if ft:
+        norm_ft = normalize_free_type(ft)
+        if ft not in ALLOWED_FREE_TYPES and norm_ft not in ALLOWED_FREE_TYPES:
+            return f"free_type '{ft}' must be one of {sorted(ALLOWED_FREE_TYPES)}"
+        data["free_type"] = norm_ft
 
     expected = _expected_priced_feed_keys(obs)
     if expected and status in ("active", "changed") and data.get("is_free_active"):
@@ -151,11 +154,12 @@ def _build_reason_prompt(provider: Dict[str, Any], obs: Dict[str, Any]) -> str:
         f"docs_text:\n{obs.get('docs_text', '')}\n\n"
         "Instructions:\n"
         "1. Set `status`: 'active' (confirmed active, no meaningful change), 'changed' (models/quotas/credits/card policy updated), "
-        "'deprecated' (explicitly discontinued/paywalled with zero free access), or 'inconclusive' (insufficient/blocked evidence).\n"
+        "'deprecated' (explicitly discontinued/paywalled with zero free access), or 'inconclusive' (insufficient/blocked evidence or docs lack pricing/free-tier confirmation — e.g. return 'inconclusive' if machine docs only show OpenAPI specs without pricing/free-tier terms so Chrome verifies live pricing).\n"
         "2. Populate `models` with canonical `name`, `cost` (e.g. '$0', '$0 ($5 trial credits)', '$0 (100,000 tokens/day account allowance)'), "
-        "`context`, and `rpm`/`tpm`/`rpd`/`tpd`. Preserve existing model quota strings whenever upstream leaves them unpublished.\n"
-        "3. Do NOT output meta-routers (`openrouter/free`, `kilo-auto/*`) or duplicate display names alongside slug IDs.\n"
-        "4. Write a concise 1-2 sentence `summary` explaining what was verified or what changed."
+        "`context`, `modality` (one of chat, code, reasoning, vision, stt, tts, image, video, embedding, moderation), and `rpm`/`tpm`/`rpd`/`tpd`. Preserve existing model quota strings whenever upstream leaves them unpublished; NEVER keep vague placeholder rows like 'Speech models (unspecified)' when docs list specific active model IDs.\n"
+        "3. Set `payment_method_required` accurately (true if a credit card/billing activation is required; false if signup is card-free) and use canonical `free_type` only.\n"
+        "4. Do NOT output meta-routers (`openrouter/free`, `kilo-auto/*`) or duplicate display names alongside slug IDs.\n"
+        "5. Write a concise 1-2 sentence `summary` explaining what was verified or what changed."
     )
 
 
@@ -163,10 +167,12 @@ def _dedup_and_merge_models(
     proposed_models: List[Dict[str, Any]],
     existing_models: List[Dict[str, Any]],
     today: str,
+    provider: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
     """Normalize IDs, strip routers, deduplicate twins, and inherit preserved quotas."""
     old_by_exact = {str(m.get("name", "")).lower().strip(): m for m in existing_models}
     old_by_norm = {normalize_model_key(m.get("name", "")): m for m in existing_models if m.get("name")}
+    prov_ctx = provider or {}
 
     seen_norm: Dict[str, Dict[str, Any]] = {}
     ordered_keys: List[str] = []
@@ -194,10 +200,17 @@ def _dedup_and_merge_models(
         if cost == "$0" and old.get("cost", "").startswith("$0 (") and "allowance" in old.get("cost", ""):
             cost = old["cost"]
 
+        ctx = _pick_metric(m.get("context"), old.get("context"), "Not published")
+        modality = str(m.get("modality") or "").strip().lower()
+        if modality not in MODEL_MODALITIES:
+            modality = infer_model_modality(prov_ctx, {"name": raw_name, "context": ctx, "cost": cost, "modality": old.get("modality")})
+
         merged = {
             "name": raw_name,
             "cost": cost,
-            "context": _pick_metric(m.get("context"), old.get("context"), "Not published"),
+            "context": ctx,
+            "context_tokens": parse_context_tokens(ctx),
+            "modality": modality,
             "rpm": _pick_metric(m.get("rpm"), old.get("rpm"), "Not published"),
             "tpm": _pick_metric(m.get("tpm"), old.get("tpm"), "Not published"),
             "rpd": _pick_metric(m.get("rpd"), old.get("rpd"), "Not published"),
@@ -244,15 +257,37 @@ def apply_write_gate(
     }
 
     if not obs.get("ok") or status == "inconclusive":
+        if apply_updates and obs.get("ok") and verdict.get("is_free_active") is False:
+            streak = int(provider.get("failure_streak") or 0) + 1
+            provider["failure_streak"] = streak
+            provider["status"] = "deprecated" if streak >= 2 else "deprecated_pending"
+            provider["dead"] = streak >= 2
+            provider["status_reason"] = str(verdict.get("summary") or "Free tier verification failed.")[:280]
+            if isinstance(verdict.get("payment_method_required"), bool) and verdict["payment_method_required"]:
+                provider["card_required"] = True
         return outcome
 
-    # Single-run deprecation / non-free flag never wipes catalog state silently
+    # Persist corroboration across runs: 1st run flags deprecated_pending; >=2nd marks deprecated/dead
     if status == "deprecated" or not is_free:
         outcome["review_required"] = True
-        outcome["review_reason"] = "Deprecation or suspended free tier flagged; preserved catalog pending corroboration."
+        if apply_updates:
+            streak = int(provider.get("failure_streak") or 0) + 1
+            provider["failure_streak"] = streak
+            provider["status"] = "deprecated" if streak >= 2 else "deprecated_pending"
+            provider["dead"] = streak >= 2
+            provider["status_reason"] = str(verdict.get("summary") or "Deprecation or suspended free tier flagged.")[:280]
+            if isinstance(verdict.get("payment_method_required"), bool) and verdict["payment_method_required"]:
+                provider["card_required"] = True
+            outcome["review_reason"] = (
+                f"Corroborated deprecation/suspension (streak={streak}); marked quarantined."
+                if streak >= 2
+                else "Deprecation or suspended free tier flagged; preserved catalog pending corroboration."
+            )
+        else:
+            outcome["review_reason"] = "Deprecation or suspended free tier flagged; preserved catalog pending corroboration."
         return outcome
 
-    merged_models = _dedup_and_merge_models(proposed, old_models, today)
+    merged_models = _dedup_and_merge_models(proposed, old_models, today, provider=provider)
 
     # Guard priced feeds against partial LLM omissions (e.g. Kilo 15 -> 1 truncation)
     expected_feed = _expected_priced_feed_keys(obs)
@@ -276,7 +311,13 @@ def apply_write_gate(
 
     # Prevent active verification from accidentally emptying a provider's model table
     final_models = merged_models if merged_models else [
-        {**m, "verified": today} for m in old_models
+        {
+            **m,
+            "verified": today,
+            "modality": m.get("modality") or infer_model_modality(provider, m),
+            "context_tokens": parse_context_tokens(m.get("context")) if "context_tokens" not in m else m.get("context_tokens"),
+        }
+        for m in old_models
     ]
     if not final_models:
         outcome["review_required"] = True
@@ -290,10 +331,22 @@ def apply_write_gate(
     provider["models"] = final_models
     provider["verified"] = today
     provider["verified_method"] = "live-probe" if route in ("feed", "api") else "docs"
-    if verdict.get("free_type") in ALLOWED_FREE_TYPES:
-        provider["free_type"] = verdict["free_type"]
+    provider["failure_streak"] = 0
+    provider["status"] = "active"
+    provider.pop("dead", None)
+    provider.pop("status_reason", None)
+    if verdict.get("free_type"):
+        provider["free_type"] = normalize_free_type(
+            verdict["free_type"],
+            cost=" ".join(str(m.get("cost", "")) for m in final_models[:2]),
+            notes=str(verdict.get("notes") or provider.get("notes") or ""),
+        )
     if verdict.get("notes") and str(verdict["notes"]).strip():
         provider["notes"] = str(verdict["notes"]).strip()
+    if isinstance(verdict.get("payment_method_required"), bool):
+        provider["card_required"] = verdict["payment_method_required"]
+    else:
+        provider["card_required"] = infer_card_required(provider, prefer_existing=False)
     outcome["write_applied"] = True
     return outcome
 
@@ -409,8 +462,14 @@ def audit_catalog_quality(catalog_data: dict) -> List[str]:
         missing_p = req_p - set(p)
         if missing_p:
             issues.append(f"{pname}: missing provider keys {sorted(missing_p)}")
+        if p.get("free_type") not in CANONICAL_FREE_TYPES:
+            issues.append(f"{pname}: non-canonical free_type {p.get('free_type')!r}")
         if p.get("verified_method") not in ("live-probe", "api", "docs"):
             issues.append(f"{pname}: invalid verified_method {p.get('verified_method')!r}")
+        if "card_required" in p and not isinstance(p["card_required"], bool):
+            issues.append(f"{pname}: card_required must be boolean")
+        if p.get("status") and p["status"] not in PROVIDER_STATUSES:
+            issues.append(f"{pname}: invalid status {p.get('status')!r}")
         models = p.get("models") or []
         if not models:
             issues.append(f"{pname}: 0 cataloged models")
@@ -419,6 +478,8 @@ def audit_catalog_quality(catalog_data: dict) -> List[str]:
             missing_m = req_m - set(m)
             if missing_m:
                 issues.append(f"{pname}/{m.get('name', '?')}: missing model keys {sorted(missing_m)}")
+            if m.get("modality") and m["modality"] not in MODEL_MODALITIES:
+                issues.append(f"{pname}/{m.get('name', '?')}: invalid modality {m.get('modality')!r}")
             key = str(m.get("name", "")).lower().strip()
             if key in seen:
                 issues.append(f"{pname}: duplicate model entry '{m.get('name')}'")

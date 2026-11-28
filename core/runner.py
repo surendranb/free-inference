@@ -12,6 +12,7 @@ import sys
 import time
 import uuid
 
+from core.catalog_schema import enrich_catalog_types
 from core.model import MODEL_CASCADE, get_api_key
 from core.scout import expand_base_catalog_from_sources, scout_frontier
 from core.slack import notify_job_completed, notify_job_failed, notify_job_started
@@ -154,6 +155,7 @@ def main():
                     contradictions.append(f"*{r['provider']}* [{r['route']}/{r['status'].upper()}]: {r['summary']}")
 
         if args.apply:
+            enrich_catalog_types(catalog)
             issues = audit_catalog_quality(catalog)
             if issues:
                 raise RuntimeError(f"Post-run catalog quality audit failed: {issues[:5]}")

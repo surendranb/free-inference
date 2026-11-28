@@ -91,6 +91,11 @@ REQUIRED_MD_URLS: Dict[str, List[str]] = {
     "AIHubMix": [
         "https://aihubmix.com/agents.md",
     ],
+    "SiliconFlow": [
+        "https://docs.siliconflow.com/en/userguide/introduction.md",
+        "https://docs.siliconflow.com/en/userguide/quickstart.md",
+        "https://docs.siliconflow.com/en/userguide/capabilities/text-generation.md",
+    ],
 }
 
 ROUTER_ID_RE = re.compile(

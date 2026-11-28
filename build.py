@@ -12,13 +12,20 @@ import hashlib
 import html
 import json
 import re
+import shutil
 import struct
 import zlib
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
+
+from core.catalog_schema import (CANONICAL_FREE_TYPES, CHAT_CAPABLE_MODALITIES,
+                                  MODEL_MODALITIES, PROVIDER_STATUSES,
+                                  enrich_catalog_types, format_context_short,
+                                  infer_card_required, parse_context_tokens)
 
 ROOT = Path(__file__).parent
 DATA = json.loads((ROOT / "data" / "providers.json").read_text())
+enrich_catalog_types(DATA)  # backfill typed fields before any build function reads ROWS
 
 COLS = DATA["columns"]
 ROWS = DATA["providers"]
@@ -38,6 +45,7 @@ def max_verified(rows=None):
 
 VERIFIED_MAX = max_verified()
 VERIFIED_HUMAN = date.fromisoformat(VERIFIED_MAX).strftime("%d %b %Y")
+DATA["verified"] = VERIFIED_MAX
 DATA_VERSION = hashlib.sha256(
     json.dumps(ROWS, sort_keys=True, ensure_ascii=False).encode()
 ).hexdigest()[:12]
@@ -45,6 +53,43 @@ DATA_VERSION = hashlib.sha256(
 
 def count_noun(n, noun):
     return f"{n} {noun if n == 1 else noun + 's'}"
+
+
+def is_stale_provider(p):
+    v = p.get("verified", "")
+    if not v or not re.match(r"^\d{4}-\d{2}-\d{2}$", v):
+        return False
+    return (date.fromisoformat(VERIFIED_MAX) - date.fromisoformat(v)).days > 14
+
+
+def provider_status_text(p):
+    if p.get("dead") or p.get("status") == "deprecated":
+        return f"Deprecated / Paywalled: {p.get('status_reason') or 'Upstream free tier discontinued across multiple checks.'}"
+    if p.get("status") == "deprecated_pending":
+        return f"Flagged for review: {p.get('status_reason') or 'Recent verification flagged potential suspension or paywall — verify before relying on it.'}"
+    if is_stale_provider(p):
+        return f"Stale verification ({p['verified']}): unconfirmed in recent runs — verify upstream limits directly."
+    return ""
+
+
+def provider_max_context(p):
+    toks = [m.get("context_tokens") or parse_context_tokens(m.get("context", "")) for m in p.get("models", [])]
+    toks = [t for t in toks if t]
+    return format_context_short(max(toks)) if toks else ""
+
+
+def provider_limits_summary(p):
+    for m in p.get("models", []):
+        parts = []
+        for lbl, key in (("RPM", "rpm"), ("RPD", "rpd"), ("TPM", "tpm")):
+            val = str(m.get(key, "")).strip()
+            if val and val not in ("—", "Unknown", "Not published", "Not specified"):
+                short = val.split("(")[0].split(";")[0].strip()[:24]
+                if short:
+                    parts.append(f"{short} {lbl}")
+        if parts:
+            return " · ".join(parts[:3])
+    return p.get("free_type", "Rate-limited free")
 TITLE = DATA["title"]
 TAGLINE = DATA["tagline"]
 AGENT_WARNING = ("Access varies per entry (`api_key`, `login`, or `bundled`) — a key does not work "
@@ -95,10 +140,29 @@ CHIP = {"Rate-limited free": "chip-free", "Promo free (limited time)": "chip-pro
 
 
 def cell(provider, col):
-    v = provider.get(KEY[col], "—")
+    k = KEY[col]
+    v = provider.get(k)
     if col == "Free models" and isinstance(v, list):
-        v = ", ".join(m["name"] for m in v)
-    return v
+        names = [m["name"] for m in v[:5]]
+        return ", ".join(names) + (f" (+{len(v) - 5} more)" if len(v) > 5 else "")
+    if v not in (None, ""):
+        return str(v)
+    models = provider.get("models", [])
+    if col == "Context":
+        ctx = provider_max_context(provider)
+        if ctx:
+            return f"Up to {ctx}"
+    if k in ("rpm", "tpm", "rpd", "tpd", "context"):
+        vals = []
+        for m in models:
+            mv = str(m.get(k, "")).strip()
+            if mv and mv not in ("—", "Unknown", "Not published", "Not specified") and mv not in vals:
+                vals.append(mv)
+                if len(vals) == 2:
+                    break
+        if vals:
+            return ", ".join(vals) + (" (varies)" if len(vals) > 1 else "")
+    return "—"
 
 
 def row_md(p):
@@ -171,8 +235,8 @@ def build_readme():
     tail += f"""## What counts as free
 
 - **API-accessible** — an endpoint callable from a harness, agent, or CLI (key or keyless). Web-chat-only free tiers (ChatGPT, Claude.ai, Gemini app, deepseek.com, Grok, Copilot) are excluded on purpose.
-- **Strictly $0** — no credit card for the free tier; expiring trial credits are flagged as such.
-- Shapes: rate-limited free (forever, throttled), promo free (limited time), free gateways (OpenRouter, OpenCode Zen), trial credits (one-time).
+- **Strictly $0** — most providers require no credit card; tiers that require card verification (for example, Cerebras) are explicitly flagged (`card_required: true`). Expiring trial credits are flagged rather than presented as standing free tiers.
+- Shapes: rate-limited free (forever, throttled), promo free (limited time), trial credits (one-time or recurring grants).
 
 ## Caveats
 
@@ -188,6 +252,11 @@ Edit [`data/providers.json`](data/providers.json) (single source of truth), run 
 def build_llms():
     site = WEBSITE.rstrip("/")
     total_models = sum(len(p["models"]) for p in ROWS)
+    callable_models = sum(
+        len(p["models"]) for p in ROWS
+        if p.get("access_method") == "api_key" and p.get("base_url")
+        and not p.get("dead") and p.get("status") != "deprecated"
+    )
     lines = [
         f"# {TITLE}",
         "",
@@ -195,39 +264,93 @@ def build_llms():
         "",
         AGENT_WARNING,
         "",
-        f"Last verified: {VERIFIED_MAX} · {count_noun(len(ROWS), 'provider')} · {count_noun(total_models, 'model')}.",
+        f"Last verified: {VERIFIED_MAX} · {count_noun(len(ROWS), 'provider')} · {count_noun(total_models, 'model')} ({count_noun(callable_models, 'callable API endpoint')}).",
         f"Data version: {DATA_VERSION} (changes only when catalog content changes).",
-        "Verification methods: `live-probe` = checked against the provider's API nightly; `api` = checked against the provider's own machine-readable endpoint outside the nightly job; `docs` = human-verified against official docs, stale-flagged after 45 days.",
+        "3-route verification engine: `live-probe` = verified nightly via provider open JSON/pricing feeds or `/models` API; `api` = checked against machine-readable endpoint; `docs` = verified via provider `llms.txt`/Markdown docs or headless Chrome browser agent (`stale` flagged after 14 days).",
         "",
-        "## Catalog in every format",
+        "## Agent & Machine Interfaces",
         "",
-        f"- [HTML + WebMCP]({site}/) — interactive catalog with browser-native WebMCP tools (`navigator.modelContext` / `search_models`, `get_provider`, `list_providers`, `compare_models`)",
-        f"- [Markdown]({site}/index.md) — this entire catalog as one markdown document",
-        f"- [JSON — full catalog]({site}/data/providers.json) — single source of truth",
-        f"- [JSON Schema]({site}/data/schema.json) — validate before trusting",
-        f"- [Per-provider JSON]({site}/data/<slug>.json) — one small file per provider:",
-        "",
-    ]
-    lines += [f"  - [{p['name']}]({site}/data/{slug(p['name'])}.json)" for p in ROWS]
-    lines += [
+        f"- [HTML + WebMCP]({site}/) — interactive catalog with browser-native WebMCP tools (`search_models`, `get_provider`, `list_providers`, `compare_models`)",
+        f"- [OpenAI Catalog API](/v1/models) — `{site}/v1/models` ({count_noun(callable_models, 'active callable model')}; JSON Schema compliant)",
+        f"- [Full LLM Corpus]({site}/llms-full.txt) — every model, context window, and rate limit across all {count_noun(len(ROWS), 'provider')}",
+        f"- [Markdown Directory]({site}/index.md) — entire catalog as Markdown tables",
+        f"- [JSON Dataset]({site}/data/providers.json) — full single source of truth ({site}/data/schema.json for JSON Schema)",
+        f"- [Antigravity Skill (`SKILL.md`)]({site}/skill.md) — ready-to-install agent skill (`{site}/skills/free-inference/SKILL.md`)",
+        f"- [Changelog Feed]({site}/feed.xml) · [Weekly Dispatch]({site}/newsletter/)",
         "",
         "## Providers",
         "",
     ]
     for p in ROWS:
-        models = ", ".join(m["name"] for m in p["models"])
-        lines.append(f"- [{p['name']}]({p['url']}): access {p.get('access_method', '—')} · {p['free_type']} · {p['verified_method']} · verified {p['verified']} · models: {models}")
-        for m in p["models"]:
-            lines.append(
-                f"  - {m['name']}: cost {m['cost']} · context {m['context']} · "
-                f"RPM {m['rpm']} · TPM {m['tpm']} · RPD {m['rpd']} · day tokens {m['tpd']} · verified {m['verified']}"
-            )
+        s = slug(p["name"])
+        card_note = "card required" if p.get("card_required") else "no card"
+        status_note = ""
+        if p.get("dead") or p.get("status") == "deprecated":
+            status_note = " · DEPRECATED"
+        elif p.get("status") == "deprecated_pending":
+            status_note = " · REVIEW"
+        elif is_stale_provider(p):
+            status_note = " · STALE"
+        ctx = provider_max_context(p)
+        ctx_str = f" · up to {ctx}" if ctx else ""
+        base_str = f" · `{p['base_url']}`" if p.get("base_url") else ""
+        lines.append(
+            f"- [{p['name']}]({site}/providers/{s}/): {p.get('access_method', '—')} · {p['free_type']} · {card_note}"
+            f"{ctx_str} · {count_noun(len(p['models']), 'model')} · verified {p['verified']}{status_note}{base_str}"
+            f" ([json]({site}/data/{s}.json), [md]({site}/providers/{s}/index.md))"
+        )
     lines += [
         "",
-        "## Provider pages",
+        "## Free API Guides & Slices",
         "",
     ]
-    lines += [f"- [{p['name']}]({site}/providers/{slug(p['name'])}/) · [markdown]({site}/providers/{slug(p['name'])}/index.md)" for p in ROWS]
+    lines += [f"- [{cfg['h1']}]({site}/{s}/) ([md]({site}/{s}/index.md))" for s, cfg in sorted(FREE_PAGES_CONFIG.items())]
+    lines += [
+        "",
+        "## Definitions",
+        "",
+        *[f"- {k}: {v}" for k, v in definitions().items()],
+        "",
+        "## Caveats",
+        "",
+        "Limits change without notice and vary per model, account age, region, and peak hours. "
+        "See `/llms-full.txt` or `/data/<slug>.json` for full per-model quota matrices.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def build_llms_full():
+    site = WEBSITE.rstrip("/")
+    total_models = sum(len(p["models"]) for p in ROWS)
+    lines = [
+        f"# {TITLE} — Full Corpus",
+        "",
+        f"> {TAGLINE}",
+        "",
+        AGENT_WARNING,
+        "",
+        f"Last verified: {VERIFIED_MAX} · {count_noun(len(ROWS), 'provider')} · {count_noun(total_models, 'model')}.",
+        f"Data version: {DATA_VERSION}. Concise index: {site}/llms.txt · Machine endpoint: {site}/v1/models",
+        "",
+        "## Providers & Per-Model Quotas",
+        "",
+    ]
+    for p in ROWS:
+        s = slug(p["name"])
+        card_note = "card required" if p.get("card_required") else "no card"
+        status_note = provider_status_text(p)
+        lines.append(
+            f"- [{p['name']}]({site}/providers/{s}/) ({p['url']}): access {p.get('access_method', '—')} · "
+            f"{p['free_type']} · {card_note} · {p['verified_method']} · verified {p['verified']}"
+            + (f" · base_url {p['base_url']}" if p.get("base_url") else "")
+        )
+        if status_note:
+            lines.append(f"  - Advisory: {status_note}")
+        for m in p["models"]:
+            lines.append(
+                f"  - {m['name']} ({m.get('modality', 'chat')}): cost {m['cost']} · context {m['context']} · "
+                f"RPM {m['rpm']} · TPM {m['tpm']} · RPD {m['rpd']} · day tokens {m['tpd']} · verified {m['verified']}"
+            )
     lines += [
         "",
         "## Free API Guides & Slices",
@@ -272,13 +395,7 @@ def build_schema():
                         "url": {"type": "string", "format": "uri"},
                         "free_type": {
                             "type": "string",
-                            "enum": [
-                                "Rate-limited free",
-                                "Rate-limited free (Free Trial)",
-                                "Rate-limited free (Experiment)",
-                                "Promo free (limited time)",
-                                "Trial credits",
-                            ],
+                            "enum": list(CANONICAL_FREE_TYPES),
                         },
                         "notes": {"type": "string"},
                         "timeout": {"type": "string"},
@@ -288,6 +405,9 @@ def build_schema():
                         "verified": {"type": "string"},
                         "verified_method": {"type": "string", "enum": list(VERIFIED_METHODS)},
                         "channel": {"type": "string", "enum": ["api", "feed", "web"]},
+                        "card_required": {"type": "boolean", "description": "Whether a credit card is required to activate the free tier"},
+                        "status": {"type": "string", "enum": list(PROVIDER_STATUSES)},
+                        "failure_streak": {"type": "integer", "minimum": 0},
                         "models": {
                             "type": "array",
                             "items": {
@@ -302,6 +422,8 @@ def build_schema():
                                     "rpd": {"type": "string"},
                                     "tpd": {"type": "string"},
                                     "verified": {"type": "string"},
+                                    "modality": {"type": "string", "enum": list(MODEL_MODALITIES)},
+                                    "context_tokens": {"type": ["integer", "null"], "description": "Parsed token count for context window, null for non-token limits"},
                                 },
                             },
                         },
@@ -321,14 +443,17 @@ FOOTER_PROVIDER_GROUPS = [
         "google-ai-studio--gemini-api", "mistral-la-plateforme", "nvidia-nim--build-nvidia-com",
         "cohere", "sambanova-cloud", "cloudflare-workers-ai", "deepseek-platform",
         "z-ai--zhipu", "liquid-ai", "dots-studio", "braintrust",
+        "alibaba-dashscope--bailian", "modelscope", "amd-developer-cloud", "scnet",
     ]),
     ("Inference Gateways", [
         "openrouter", "groq", "cerebras", "deepinfra", "opencode-zen",
         "siliconflow", "requesty", "kilo-gateway", "nous-portal", "ovhcloud-ai-endpoints",
+        "synap-by-linkrra", "speka", "inferx", "aihubmix",
     ]),
     ("Coding Agents & IDEs", [
         "github-copilot--free", "cursor--hobby", "windsurf", "devin--free", "kiro--aws",
         "trae--bytedance", "bolt-new", "lovable", "v0--vercel", "replit--starter", "qoder",
+        "kimi-for-coding--moonshot-ai",
     ]),
     ("Audio, Sandboxes & Builders", [
         "deepgram", "assemblyai", "google-colab", "kaggle-notebooks",
@@ -450,6 +575,7 @@ def footer_nav(verified, include_newsletter=True):
     <a href="/v1/models">OpenAI API (/v1/models)</a> ·
     <a href="/skill.md">Antigravity Skill (skill.md)</a> ·
     <a href="/llms.txt">Agent Context (llms.txt)</a> ·
+    <a href="/llms-full.txt">Full Corpus (llms-full.txt)</a> ·
     <a href="/data/providers.json">JSON Dataset</a> ·
     <a href="/data/schema.json">JSON Schema</a> ·
     <a href="/feed.xml">RSS Feed</a> ·
@@ -463,9 +589,46 @@ def footer_nav(verified, include_newsletter=True):
 
 def answer_block():
     total_models = sum(len(p["models"]) for p in ROWS)
+    featured_names = [
+        "Google AI Studio (Gemini API)",
+        "Groq",
+        "OpenRouter",
+        "NVIDIA NIM (build.nvidia.com)",
+        "Cerebras",
+    ]
+    by_name = {p["name"]: p for p in ROWS if not p.get("dead") and p.get("status") != "deprecated"}
+    featured = [by_name[n] for n in featured_names if n in by_name]
+    if len(featured) < 5:
+        extra = [
+            p for p in sorted(by_name.values(), key=lambda r: len(r["models"]), reverse=True)
+            if p not in featured and p.get("access_method") == "api_key"
+        ]
+        featured.extend(extra[: 5 - len(featured)])
+
+    rows_html = []
+    for p in featured:
+        pslug = slug(p["name"])
+        short_name = p["name"].split(" (")[0]
+        m_list = [m["name"].replace(":free", "") for m in p["models"][:2]]
+        top_str = ", ".join(m_list)
+        if len(p["models"]) > 2:
+            top_str += f" (+{len(p['models']) - 2} more)"
+        limits = provider_limits_summary(p)
+        ctx = provider_max_context(p) or "Varies"
+        card_str = "Yes (required)" if p.get("card_required") else "No"
+        rows_html.append(
+            f"""        <tr>
+          <td><a href="/providers/{pslug}/"><strong>{html.escape(short_name)}</strong></a></td>
+          <td>{html.escape(top_str)}</td>
+          <td>{html.escape(limits)}</td>
+          <td>{html.escape(ctx)}</td>
+          <td>{card_str}</td>
+        </tr>"""
+        )
+
     return f"""<section class="answer">
   <h2>Top Free AI Inference Providers & APIs (2026)</h2>
-  <p><strong>Free AI inference</strong> enables developers to query production LLMs at $0 cost via OpenAI-compatible REST APIs or developer consoles without credit cards. Top providers deliver high-throughput inference on specialized silicon (Groq LPUs, Cerebras CS-3, Google TPUs) or multi-model routing for agentic workflows:</p>
+  <p><strong>Free AI inference</strong> enables developers to query production LLMs at $0 cost via OpenAI-compatible REST APIs or developer consoles (most without credit cards; card-verified tiers such as Cerebras are explicitly badged). Top verified providers deliver direct API access or multi-model routing for agentic workflows:</p>
   <div class="table-wrap">
     <table class="answer-table">
       <thead>
@@ -478,41 +641,7 @@ def answer_block():
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td><a href="/providers/google-ai-studio-gemini-api/"><strong>Google AI Studio</strong></a></td>
-          <td>Gemini 2.5 Flash, Gemini 3.5 Flash-Lite</td>
-          <td>15 RPM · 500 RPD · 250K TPM</td>
-          <td>1,000K</td>
-          <td>No</td>
-        </tr>
-        <tr>
-          <td><a href="/providers/groq/"><strong>Groq</strong></a></td>
-          <td>Llama 3.3 70B, Llama 3.1 8B</td>
-          <td>30 RPM · 1,000 RPD · 12K TPM</td>
-          <td>128K</td>
-          <td>No</td>
-        </tr>
-        <tr>
-          <td><a href="/providers/openrouter/"><strong>OpenRouter</strong></a></td>
-          <td>27+ free models (:free endpoints)</td>
-          <td>20 RPM · 50–1,000 RPD</td>
-          <td>500K</td>
-          <td>No</td>
-        </tr>
-        <tr>
-          <td><a href="/providers/cerebras/"><strong>Cerebras</strong></a></td>
-          <td>GPT-OSS 120B, Qwen 3.8 27B</td>
-          <td>5 RPM · 30K TPM · $5 credits</td>
-          <td>8K</td>
-          <td>No</td>
-        </tr>
-        <tr>
-          <td><a href="/providers/nvidia-nim-build-nvidia-com/"><strong>NVIDIA NIM</strong></a></td>
-          <td>40+ enterprise foundation models</td>
-          <td>1,000 credits/model</td>
-          <td>128K</td>
-          <td>No</td>
-        </tr>
+{chr(10).join(rows_html)}
       </tbody>
     </table>
   </div>
@@ -523,17 +652,34 @@ def answer_block():
 def build_html():
     total_models = sum(len(p["models"]) for p in ROWS)
     provider_count = len(ROWS)
+    card_free_provs = [
+        p["name"].split(" (")[0]
+        for p in ROWS
+        if p.get("access_method") == "api_key"
+        and p.get("base_url")
+        and not p.get("card_required")
+        and not p.get("dead")
+        and p.get("status") != "deprecated"
+    ]
+    no_card_summary = ", ".join(card_free_provs[:6]) if card_free_provs else "Google AI Studio, Groq, OpenRouter"
+    openai_compat_count = sum(
+        1 for p in ROWS
+        if p.get("access_method") == "api_key" and p.get("base_url")
+        and not p.get("dead") and p.get("status") != "deprecated"
+    )
 
     page_title = f"FreeInference.dev — Free LLM API Directory: {count_noun(total_models, 'Model')}, {count_noun(provider_count, 'Provider')}, Updated {VERIFIED_HUMAN}"
     meta_desc = (f"{count_noun(total_models, 'LLM model')}, {count_noun(provider_count, 'provider')} — an API key, a CLI login, "
-                 f"or inference bundled in an IDE. No credit card required. Last updated: {VERIFIED_HUMAN}.")
-    og_desc = (f"{count_noun(total_models, 'LLM model')} across {count_noun(provider_count, 'provider')} (including Google AI Studio, Groq, "
-               f"OpenRouter, and OpenCode Zen). OpenAI-compatible endpoints, rate limits, and context windows. Last updated: {VERIFIED_HUMAN}.")
+                 f"or inference bundled in an IDE. Card-free tiers badged. Last updated: {VERIFIED_HUMAN}.")
+    top4 = ", ".join(p["name"] for p in sorted(ROWS, key=lambda r: len(r["models"]), reverse=True)[:4])
+    og_desc = (f"{count_noun(total_models, 'LLM model')} across {count_noun(provider_count, 'provider')} (including {top4}). "
+               f"OpenAI-compatible endpoints, rate limits, and context windows. Last updated: {VERIFIED_HUMAN}.")
 
     head_title = html.escape(page_title)
     head_meta = html.escape(meta_desc)
     head_og = html.escape(og_desc)
-    data_json = json.dumps(DATA, ensure_ascii=False, indent=1)
+    data_out = dict(DATA, verified=VERIFIED_MAX, data_version=DATA_VERSION)
+    data_json = json.dumps(data_out, ensure_ascii=False, indent=1)
     logos_json = json.dumps({p["name"]: logo_file(slug(p["name"])) for p in ROWS}, ensure_ascii=False)
     verified = html.escape(VERIFIED_MAX)
     website = html.escape(WEBSITE)
@@ -541,7 +687,6 @@ def build_html():
     answer = answer_block()
     tagline = html.escape(TAGLINE)
     defs = "\n".join(f"<p><strong>{html.escape(k)}</strong> — {html.escape(v)}</p>" for k, v in definitions().items())
-    t = TITLE.lower()
 
     thead = "".join(f"<th><span>{html.escape(c)}</span></th>" for c in COLS)
     body = "".join(row_html(p) for p in ROWS)
@@ -566,6 +711,8 @@ def build_html():
                      "contentUrl": f"{WEBSITE}/data/schema.json"},
                     {"@type": "DataDownload", "encodingFormat": "text/plain",
                      "contentUrl": f"{WEBSITE}/llms.txt"},
+                    {"@type": "DataDownload", "encodingFormat": "text/plain",
+                     "contentUrl": f"{WEBSITE}/llms-full.txt"},
                 ],
                 "license": "https://opensource.org/licenses/MIT",
                 **({"sameAs": REPO} if REPO else {}),
@@ -585,7 +732,7 @@ def build_html():
                         "name": "What is free AI inference?",
                         "acceptedAnswer": {
                             "@type": "Answer",
-                            "text": "Free AI inference allows developers to run inference on leading LLMs at $0 cost via OpenAI-compatible endpoints or developer consoles without credit cards. Providers typically offer permanent free rate limits, generous daily token quotas, or recurring trial credits."
+                            "text": f"Free AI inference allows developers to run inference on {count_noun(total_models, 'model')} across {count_noun(provider_count, 'verified provider')} at $0 cost via OpenAI-compatible APIs or developer tools, with permanent rate-limited tiers, promotional tiers, and trial credit grants."
                         }
                     },
                     {
@@ -593,15 +740,15 @@ def build_html():
                         "name": "Which free inference APIs require no credit card?",
                         "acceptedAnswer": {
                             "@type": "Answer",
-                            "text": "Google AI Studio, Groq, OpenRouter, Cerebras, and SambaNova Cloud all provide free API keys without requiring credit card registration upfront."
+                            "text": f"Card-free OpenAI-compatible API providers in the verified catalog include {no_card_summary}. Providers requiring credit card verification (such as Cerebras) are explicitly marked with a Card required badge."
                         }
                     },
                     {
                         "@type": "Question",
-                        "name": "What are the fastest free inference providers for Llama and DeepSeek?",
+                        "name": "How many OpenAI-compatible free endpoints are cataloged?",
                         "acceptedAnswer": {
                             "@type": "Answer",
-                            "text": "Groq delivers ultra-fast LPU inference (up to 300+ tokens/sec) for Llama 3.3 and Llama 3.1. Cerebras offers wafer-scale engine inference at unmatched speeds, while SambaNova Cloud and OpenRouter provide high-throughput endpoints for DeepSeek-V3 and Llama models."
+                            "text": f"FreeInference.dev tracks {count_noun(openai_compat_count, 'active callable API provider')} exposing base URLs compatible with the OpenAI SDK, Cursor, Cline, and agent loops via /v1/models."
                         }
                     },
                     {
@@ -609,7 +756,7 @@ def build_html():
                         "name": "How do I get free OpenAI-compatible API keys?",
                         "acceptedAnswer": {
                             "@type": "Answer",
-                            "text": "You can sign up directly at providers like Groq, Google AI Studio, or OpenRouter with a GitHub or Google account, generate an API key from their developer console, and plug it directly into OpenAI SDK clients using their base URL."
+                            "text": f"Sign up at any verified card-free provider (such as {no_card_summary}), generate a key in their developer console, and swap base_url and api_key in the OpenAI SDK or inspect {WEBSITE}/v1/models."
                         }
                     }
                 ]
@@ -625,22 +772,27 @@ def build_html():
 <title>{head_title}</title>
 <meta name="description" content="{head_meta}">
 <meta name="data-version" content="{DATA_VERSION}">
-<link rel="canonical" href="{website}">
+<link rel="canonical" href="{website}/">
 <link rel="alternate" type="text/markdown" href="{website}/index.md">
 <link rel="alternate" type="text/plain" title="LLM summary" href="{website}/llms.txt">
+<link rel="alternate" type="text/plain" title="LLM full corpus" href="{website}/llms-full.txt">
 
 <!-- OpenGraph / Social Metadata -->
 <meta property="og:site_name" content="{html.escape(TITLE)}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="{website}">
+<meta property="og:url" content="{website}/">
 <meta property="og:title" content="{head_title}">
 <meta property="og:description" content="{head_og}">
+<meta property="og:image" content="{website}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:updated_time" content="{verified}T00:00:00Z">
 
 <!-- Twitter / X Metadata -->
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{head_title}">
 <meta name="twitter:description" content="{head_og}">
+<meta name="twitter:image" content="{website}/og-image.png">
 
 {FAVICON_TAGS}
 {ga}
@@ -684,21 +836,25 @@ def build_html():
     <p>The test for inclusion is whether you can produce an artifact you keep: code, an app, a website,
     a design, an agent, a skill. Converse-only free tiers (ChatGPT, Claude.ai, Gemini app, deepseek.com,
     Grok, Copilot) are excluded on purpose — they don't give you something to build with.</p>
-    <p><strong>What counts as free:</strong> strictly $0. No entry requires a credit card, ever.
-    Expiring trial credits are flagged as such in the cost column rather than presented as a standing
-    free tier.</p>
-    <p>Free takes four shapes here: rate-limited free (forever, throttled), promo free (limited time),
-    free gateways (OpenRouter, OpenCode Zen), and trial credits (one-time, expires). Verification is
-    mixed and honest about it: rows are checked by a nightly live probe where the provider exposes an
-    API, and by hand against official docs where it doesn't. The date on a row is when we last checked
-    it, not a guarantee it holds tomorrow. Limits move without notice. This is a map, not a contract.</p>
+    <p><strong>What counts as free:</strong> strictly $0 to start. Most entries require no credit card;
+    providers that require card verification on their free tier (for example, Cerebras) are explicitly badged
+    with <code>Card required</code>. Expiring trial credits are flagged as such rather than presented as a
+    standing free tier.</p>
+    <p>Free takes three canonical shapes here: rate-limited free (forever, throttled — including trial or
+    experimental rate-limited tiers), promo free (limited time), and trial credits (one-time or recurring
+    grants). Verification uses a nightly 3-route automated engine: structured provider feeds first, live
+    <code>/models</code> APIs plus <code>llms.txt</code>/Markdown docs second, and headless Chrome
+    inspection where machine endpoints are absent. Rows lagging more than 14 days are flagged stale, and
+    potential deprecations require corroboration across runs before quarantine. Limits move without notice —
+    this is a map, not a contract.</p>
     <h2>Definitions</h2>
     {defs}
     <h2>Agent access</h2>
     <ul>
+      <li>OpenAI-compatible catalog: <a href="/v1/models" rel="noopener">/v1/models</a> (callable active API endpoints)</li>
       <li>Machine data: <a href="data/providers.json" rel="noopener">data/providers.json</a> — validate
       against <a href="data/schema.json" rel="noopener">data/schema.json</a></li>
-      <li>Agent summary: <a href="llms.txt" rel="noopener">llms.txt</a></li>
+      <li>Agent summary &amp; corpus: <a href="llms.txt" rel="noopener">llms.txt</a> · <a href="llms-full.txt" rel="noopener">llms-full.txt</a> · <a href="skill.md" rel="noopener">skill.md</a></li>
       <li>WebMCP: Browser-native tools registered via <code>navigator.modelContext</code> (<code>search_models</code>, <code>get_provider</code>, <code>list_providers</code>, <code>compare_models</code>)</li>
       <li>This page and the repo README are generated from that one file — edit the JSON, run
       <code>python3 build.py</code>, done.</li>
@@ -745,24 +901,16 @@ ACCESS_LABEL = {"api_key": "API key", "login": "Login", "bundled": "Bundled"}
 ACCESS_PROSE = {"api_key": "API key", "login": "login", "bundled": "bundled"}
 
 def parse_ctx_val(ctx_str):
-    m = re.match(r"(\d+)([KM]?)", str(ctx_str).upper())
-    if not m:
-        return 0
-    val, unit = int(m.group(1)), m.group(2)
-    return val * 1024 if unit == "M" else (val if unit == "K" else val // 1024)
+    return parse_context_tokens(ctx_str) or 0
 
 
 def clean_ctx_token(ctx_str):
-    c = str(ctx_str).strip()
-    if not c or c == "—" or "model-dependent" in c.lower() or "varies" in c.lower():
-        return ""
-    m = re.search(r"\d+[KM]?", c.upper())
-    return m.group(0) if m else ""
+    return format_context_short(parse_context_tokens(ctx_str))
 
 
 def generate_provider_descriptions(p, verified_human):
     count = len(p["models"])
-    m_count = f"{count} free model{'s' if count != 1 else ''}"
+    m_count = count_noun(count, "free model")
 
     # Clean model names: strip :free suffix, parens, and trim
     m_names = []
@@ -772,22 +920,18 @@ def generate_provider_descriptions(p, verified_human):
         m_names.append(cleaned if cleaned else raw)
 
     # Max context
-    contexts = [clean_ctx_token(m.get("context", "")) for m in p["models"]]
-    contexts = [c for c in contexts if c]
-    best_ctx = max(contexts, key=parse_ctx_val) if contexts else ""
+    best_ctx = provider_max_context(p)
     ctx_str = f"up to {best_ctx} context" if best_ctx else ""
 
-    # Card / Billing requirement
+    # Card / Billing requirement from typed kernel
     notes_lower = p.get("notes", "").lower()
-    if "no credit card" in notes_lower or "no card" in notes_lower:
-        card_long = "no credit card required"
-        card_short = "no card needed"
-    elif "card required" in notes_lower or "credit card required" in notes_lower:
+    card_req = infer_card_required(p)
+    if card_req:
         card_long = "credit card required"
         card_short = "card required"
     else:
-        card_long = ""
-        card_short = ""
+        card_long = "no credit card required"
+        card_short = "no card needed"
 
     # Protocol & endpoint
     endpoint = p.get("base_url", "")
@@ -880,13 +1024,18 @@ def build_provider_page(p):
     ga = gtag()
     rows = "\n".join(model_row_html(m) for m in p["models"])
 
-    notes_lower = p.get("notes", "").lower()
-    if "no credit card" in notes_lower or "no card" in notes_lower:
+    card_req = infer_card_required(p)
+    card_badge = '<span class="badge-card">Card required</span>' if card_req else '<span class="amchip">No card</span>'
+    if not card_req:
         card_answer = f"No credit card is required to use {p['name']} free tier."
-    elif "credit card required" in notes_lower or "card required" in notes_lower:
-        card_answer = f"Credit card verification is required to activate {p['name']} free tier."
     else:
-        card_answer = f"Credit card requirement is not specified for {p['name']}, but access is granted via {access_label}."
+        card_answer = f"Credit card verification is required to activate {p['name']} free tier."
+
+    status_msg = provider_status_text(p)
+    advisory_html = ""
+    if status_msg:
+        cls = "advisory-danger" if (p.get("dead") or p.get("status") == "deprecated") else "advisory-warn"
+        advisory_html = f'<div class="{cls}">{html.escape(status_msg)}</div>'
 
     top_models = [m["name"].replace(":free", "") for m in p["models"][:5]]
     top_models_str = ", ".join(top_models)
@@ -901,10 +1050,11 @@ def build_provider_page(p):
             limits_desc.append(f"{sample_m['tpm']} TPM")
     limits_summary = f" Limits vary by model (e.g. {sample_m['name']}: {', '.join(limits_desc)})." if (sample_m and limits_desc) else ""
 
+    tier_kind = "free API tier" if access == "api_key" else f"free {ACCESS_PROSE.get(access, access)} tier"
     provider_faqs = [
         {
             "@type": "Question",
-            "name": f"Does {p['name']} offer a free API tier?",
+            "name": f"Does {p['name']} offer a {tier_kind}?",
             "acceptedAnswer": {
                 "@type": "Answer",
                 "text": f"Yes, {p['name']} offers a {p.get('free_type', 'free tier')} with {count_noun(count, 'model')} accessible via {access_label}. {card_answer}"
@@ -970,11 +1120,15 @@ def build_provider_page(p):
 <meta property="og:url" content="{page_url}">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(og_desc)}">
+<meta property="og:image" content="{WEBSITE}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:updated_time" content="{verified}T00:00:00Z">
 
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{html.escape(title)}">
 <meta name="twitter:description" content="{html.escape(og_desc)}">
+<meta name="twitter:image" content="{WEBSITE}/og-image.png">
 
 {FAVICON_TAGS}
 {PLAUSIBLE}
@@ -990,11 +1144,13 @@ def build_provider_page(p):
     <div class="provider-title-row">
       <img src="/logos/{logo_file(s)}" class="provider-logo" alt="{name} logo" width="36" height="36" onerror="this.style.display='none'">
       <h1>{name}</h1>
+      {card_badge}
     </div>
     <p class="tagline">{free_type} · {access_label} · {artifact} · Last updated: {verified_human}</p>
     <span class="meta"><a href="/">← directory</a> · <a href="/v1/models">/v1/models</a> · <a href="{REPO}">github</a></span>
   </header>
 
+  {advisory_html}
   <p><strong>{html.escape(og_desc)}</strong></p>
   {notes_html}
   <p>Source: <a href="{docs}" target="_blank" rel="noopener">{docs}</a> · Last updated: {verified_human}</p>
@@ -1025,14 +1181,20 @@ def build_provider_md(p):
     p_max = max_verified([p])
     verified_human = date.fromisoformat(p_max).strftime("%d %b %Y")
     meta_desc, og_desc = generate_provider_descriptions(p, verified_human)
+    card_note = "Card required" if infer_card_required(p) else "No credit card required"
     lines = [
         f"# {p['name']}",
         "",
-        f"{p['free_type']} · {access_label} · {p.get('artifact', '—')} · Last updated: {verified_human}",
-        "",
-        og_desc,
+        f"{p['free_type']} · {access_label} · {card_note} · {p.get('artifact', '—')} · Last updated: {verified_human}",
         "",
     ]
+    status_msg = provider_status_text(p)
+    if status_msg:
+        lines.extend([f"> Advisory: {status_msg}", ""])
+    lines.extend([
+        og_desc,
+        "",
+    ])
     if p.get("notes"):
         lines.extend([p["notes"], ""])
     lines.extend([
@@ -1049,7 +1211,7 @@ def build_provider_md(p):
         "",
         f"Machine-readable: /data/{s}.json",
         "",
-        f"Numbers cross-checked against official docs and third-party trackers as of {p_max}. Limits change without notice — this is a map, not a contract.",
+        f"Numbers cross-checked against official feeds, APIs, and docs as of {p_max}. Limits change without notice — this is a map, not a contract.",
     ]
     return "\n".join(lines) + "\n"
 
@@ -1058,8 +1220,9 @@ def build_index_md():
     site = WEBSITE.rstrip("/")
     md = build_readme()
     md = md.replace(f"{TAGLINE}\n", f"{TAGLINE}\n\n{AGENT_WARNING}\n", 1)
-    for rel in ("data/providers.json", "CONTRIBUTING.md"):
-        md = md.replace(f"]({rel})", f"]({site}/{rel})")
+    md = md.replace("](data/providers.json)", f"]({site}/data/providers.json)")
+    if REPO:
+        md = md.replace("](CONTRIBUTING.md)", f"]({REPO.rstrip('/')}/blob/main/CONTRIBUTING.md)")
     return md
 
 
@@ -1067,21 +1230,21 @@ FREE_PAGES_CONFIG = {
     "free-deepseek-api": {
         "title": "Free DeepSeek API — $0 Endpoints, Rate Limits & Keys (2026)",
         "h1": "Free DeepSeek API Endpoints & Rate Limits",
-        "bluf": "Free DeepSeek API access is available via SambaNova Cloud (DeepSeek-V3.1 & V3.2), DeepInfra, and Cloudflare Workers AI. No credit card is required on rate-limited tiers.",
-        "desc": "Directory of free DeepSeek API endpoints. Rate limits, context windows, and base URLs for DeepSeek-V3.1, V3.2, and distills without credit card.",
+        "bluf": "Free DeepSeek API access is available via OpenCode Zen (DeepSeek V4.1 Flash Free), SiliconFlow (DeepSeek-V3 & R1), DeepInfra, and Cloudflare Workers AI without credit cards.",
+        "desc": "Directory of free DeepSeek API endpoints. Rate limits, context windows, and base URLs for DeepSeek V3/V4/R1 without credit card.",
         "filter": lambda p, m: "deepseek" in m["name"].lower() or "deepseek" in p["name"].lower(),
         "tool_snippet": {
-            "base_url": "https://api.sambanova.ai/v1",
-            "model": "DeepSeek-V3.2",
-            "provider": "SambaNova Cloud",
-            "notes": "Direct OpenAI-compatible base URL for free DeepSeek-V3.2 inference."
+            "base_url": "https://api.deepinfra.com/v1/openai",
+            "model": "deepseek-ai/DeepSeek-V3.1",
+            "provider": "DeepInfra",
+            "notes": "OpenAI-compatible base URL for free DeepSeek-V3.1 inference via DeepInfra trial credits."
         }
     },
     "free-glm-api": {
         "title": "Free GLM API — $0 Zhipu Endpoints, Rate Limits & Keys (2026)",
         "h1": "Free GLM API Endpoints & Rate Limits",
-        "bluf": "Free GLM API inference is provided directly by Z.AI (Zhipu BigModel) with GLM-5.1, GLM-4.7-Flash, and GLM-4.6V-Flash, as well as NVIDIA NIM and Kilo Gateway with OpenAI-compatible endpoints.",
-        "desc": "Free GLM API directory. Rate limits, context windows, and base URLs for GLM-5.1, GLM-4.7-Flash, and GLM-4.6V without paying subscription fees.",
+        "bluf": "Free GLM API inference is provided directly by Z.AI (Zhipu BigModel) with GLM-4.7-Flash, GLM-4.5-Flash, and GLM-4.6V-Flash, as well as OpenCode Zen, DeepInfra, and Kilo Gateway with OpenAI-compatible endpoints.",
+        "desc": "Free GLM API directory. Rate limits, context windows, and base URLs for GLM-4.7-Flash, GLM-5.x, and GLM-4.6V without paying subscription fees.",
         "filter": lambda p, m: "glm" in m["name"].lower() or "zhipu" in p["name"].lower() or "z.ai" in p["name"].lower(),
         "tool_snippet": {
             "base_url": "https://open.bigmodel.cn/api/paas/v4/",
@@ -1093,7 +1256,7 @@ FREE_PAGES_CONFIG = {
     "free-qwen-api": {
         "title": "Free Qwen API — $0 Alibaba Qwen Endpoints & Rate Limits (2026)",
         "h1": "Free Qwen API Endpoints & Rate Limits",
-        "bluf": "Free Qwen API inference is available through Groq (Qwen 3.8 27B at ultra-high speed), Cerebras ($5 trial), DeepInfra, and Hugging Face Serverless with standard OpenAI compatibility.",
+        "bluf": "Free Qwen API inference is available through Groq (Qwen 3.8 27B at ultra-high speed), Cerebras ($5 card-verified trial), DeepInfra, and SiliconFlow with standard OpenAI compatibility.",
         "desc": "Compare free Qwen API providers. Rate limits, context windows, and token quotas for Qwen 3.8, Qwen 2.5 Coder, and 72B open models.",
         "filter": lambda p, m: "qwen" in m["name"].lower(),
         "tool_snippet": {
@@ -1106,20 +1269,20 @@ FREE_PAGES_CONFIG = {
     "free-llama-api": {
         "title": "Free Llama API — $0 Meta Llama 3.3 Endpoints & Limits (2026)",
         "h1": "Free Llama API Endpoints & Rate Limits",
-        "bluf": "Free Llama API access is hosted by SambaNova Cloud (Llama 3.3 70B Instruct at high throughput), Groq, Cloudflare Workers AI, and Hugging Face with zero credit card required.",
-        "desc": "Directory of free Meta Llama API endpoints. Rate limits and context windows for Llama 3.3 70B, Llama 3.2 8B, and Guard models.",
+        "bluf": "Free Llama API access is hosted by Groq (Llama 3.3 70B & 3.1 8B), Cloudflare Workers AI, and NVIDIA NIM with zero credit card required.",
+        "desc": "Directory of free Meta Llama API endpoints. Rate limits and context windows for Llama 3.3 70B, Llama 3.1 8B, and Guard models.",
         "filter": lambda p, m: "llama" in m["name"].lower(),
         "tool_snippet": {
-            "base_url": "https://api.sambanova.ai/v1",
-            "model": "Meta-Llama-3.3-70B-Instruct",
-            "provider": "SambaNova Cloud",
-            "notes": "High-throughput Llama 3.3 70B Instruct via SambaNova Cloud."
+            "base_url": "https://api.groq.com/openai/v1",
+            "model": "llama-3.3-70b-versatile",
+            "provider": "Groq",
+            "notes": "Ultra-fast Llama 3.3 70B inference on Groq LPU."
         }
     },
     "free-gemini-api": {
         "title": "Free Gemini API — Google AI Studio Endpoints & Limits (2026)",
         "h1": "Free Gemini API Endpoints & Rate Limits",
-        "bluf": "Google AI Studio provides 16 free models (including Gemini 3.5 Flash-Lite and 3.1 Flash-Lite at 500 RPD, plus Gemma 4 open-weight models at 14.4K RPD) with 1M context windows and an official OpenAI-compatible endpoint.",
+        "bluf": "Google AI Studio provides free models (including Gemini 3.5 Flash-Lite and 3.1 Flash-Lite at 500 RPD, plus Gemma 4 open-weight models at 14.4K RPD) with up to 1M context windows and an official OpenAI-compatible endpoint.",
         "desc": "Complete reference for Google AI Studio free Gemini API tier. Verified RPM, TPM, RPD, and 1M context limits across all Gemini models.",
         "filter": lambda p, m: "gemini" in m["name"].lower() or "google ai studio" in p["name"].lower(),
         "tool_snippet": {
@@ -1130,174 +1293,176 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-mistral-api": {
-        "title": "Free Mistral API — $0 Codestral & Large Endpoints (2026)",
+        "title": "Free Mistral API — $0 Codestral & Small Endpoints (2026)",
         "h1": "Free Mistral API Endpoints & Rate Limits",
-        "bluf": "Mistral La Plateforme offers free experiment tier API keys for Codestral and Mistral Large with 1 req/sec and 1B tokens/month without requiring a credit card.",
-        "desc": "Directory of free Mistral API keys. Rate limits and token allowances for Codestral, Mistral Large, and Mistral 7B.",
+        "bluf": "Mistral La Plateforme offers rate-limited Experiment API access for Codestral, Mistral Small, and Open Mistral Nemo alongside NVIDIA NIM and ModelScope.",
+        "desc": "Directory of free Mistral API keys. Rate limits and token allowances for codestral-latest, mistral-small-latest, and open-mistral-nemo.",
         "filter": lambda p, m: "mistral" in m["name"].lower() or "codestral" in m["name"].lower() or "mistral" in p["name"].lower(),
         "tool_snippet": {
             "base_url": "https://api.mistral.ai/v1",
-            "model": "Codestral",
+            "model": "codestral-latest",
             "provider": "Mistral La Plateforme",
-            "notes": "Codestral endpoint with 1B free tokens/month on Experiment tier."
+            "notes": "Codestral endpoint on Mistral La Plateforme Experiment tier."
         }
     },
     "free-muse-spark-api": {
-        "title": "Free Muse Spark API — $0 Meta Model Endpoints & Limits (2026)",
+        "title": "Free Muse Spark API — $0 Alternatives & Status (2026)",
         "h1": "Free Muse Spark API Endpoints & Rate Limits",
-        "bluf": "Free Muse Spark API inference (Meta Muse Spark 1.3 Contributor Free with 1M context) is available on OpenRouter and OpenCode Zen with standard OpenAI-compatible base URLs.",
-        "desc": "Free Muse Spark API directory. Rate limits, context windows, and base URLs for Meta Muse Spark 1.3 Contributor Free.",
-        "filter": lambda p, m: "muse" in m["name"].lower() or "spark" in m["name"].lower(),
+        "bluf": "Meta Muse Spark free contributor weights are currently unlisted on verified $0 gateways. Active 500K–1M+ context free alternatives on OpenRouter and Google AI Studio are listed below.",
+        "desc": "Free Muse Spark API status and verified 1M-context $0 alternative endpoints.",
+        "filter": lambda p, m: "muse-spark" in m["name"].lower() or ("muse" in m["name"].lower() and "spark" in m["name"].lower()),
+        "fallback_filter": lambda p, m: p.get("access_method") == "api_key" and bool(p.get("base_url")) and (m.get("context_tokens") or 0) >= 500000 and m.get("modality") in CHAT_CAPABLE_MODALITIES,
+        "upstream_notice": "Meta Muse Spark models are currently unavailable on verified free inference gateways. The table below lists verified active 500K–1M+ context $0 alternatives.",
         "tool_snippet": {
             "base_url": "https://openrouter.ai/api/v1",
-            "model": "meta/muse-spark-1.3-contributor:free",
+            "model": "baidu/ernie-5.5-flash-preview:free",
             "provider": "OpenRouter",
-            "notes": "Muse Spark 1.3 Contributor Free with 1M context window."
+            "notes": "Active 1M-context alternative model on OpenRouter free tier."
         }
     },
     "free-nemotron-api": {
         "title": "Free Nemotron API — NVIDIA Nemotron Endpoints & Limits (2026)",
         "h1": "Free Nemotron API Endpoints & Rate Limits",
-        "bluf": "Free Nemotron API models—including Nemotron 3 Ultra 550B, 3.5 Lightning, and Super-VL—are available on OpenRouter (1M context), OpenCode Zen, and Requesty.",
-        "desc": "Compare free NVIDIA Nemotron API providers. Verified rate limits and context windows for Nemotron 3 Ultra, Lightning, and Nano Omni.",
+        "bluf": "Free Nemotron API models—including Nemotron 3 Ultra, 3.5 Lightning, and Super-VL—are available on OpenRouter (1M context), Kilo Gateway, and NVIDIA NIM.",
+        "desc": "Compare free NVIDIA Nemotron API providers. Verified rate limits and context windows for Nemotron 3 Ultra, Lightning, and Super-VL.",
         "filter": lambda p, m: "nemotron" in m["name"].lower(),
         "tool_snippet": {
             "base_url": "https://openrouter.ai/api/v1",
-            "model": "nvidia/nemotron-3.5-lightning:free",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
             "provider": "OpenRouter",
-            "notes": "NVIDIA Nemotron 3.5 Lightning with 1M context window."
+            "notes": "NVIDIA Nemotron 3.5 Super-VL with 1M context window on OpenRouter."
         }
     },
     "free-gemma-api": {
-        "title": "Free Gemma API — Google Gemma 4 Endpoints & Rate Limits (2026)",
+        "title": "Free Gemma API — Google Gemma Endpoints & Rate Limits (2026)",
         "h1": "Free Gemma API Endpoints & Rate Limits",
-        "bluf": "Google Gemma 4 models (26B and 31B parameter models with 256K context) are accessible for free on SambaNova Cloud, OpenRouter, and Requesty with zero credit card required.",
-        "desc": "Free Google Gemma API directory. Rate limits, context windows, and base URLs for Gemma 4 31B and 26B instruction-tuned models.",
+        "bluf": "Google Gemma open-weight models (including Gemma 4 26B and 31B with 256K context) are accessible for free on Google AI Studio, SambaNova Cloud, and NVIDIA NIM with zero credit card required.",
+        "desc": "Free Google Gemma API directory. Rate limits, context windows, and base URLs for Gemma 4 31B, 26B, and Gemma 3 models.",
         "filter": lambda p, m: "gemma" in m["name"].lower(),
         "tool_snippet": {
             "base_url": "https://api.sambanova.ai/v1",
             "model": "gemma-4-31B-it",
             "provider": "SambaNova Cloud",
-            "notes": "Google Gemma 4 31B parameter model via SambaNova."
+            "notes": "Google Gemma 4 31B instruction-tuned model via SambaNova Cloud."
         }
     },
     "free-cohere-api": {
-        "title": "Free Cohere API — Command R+ & North Mini Endpoints (2026)",
+        "title": "Free Cohere API — Command A, Command R+ & North Mini (2026)",
         "h1": "Free Cohere API Endpoints & Rate Limits",
-        "bluf": "Cohere provides a free trial key with 1,000 monthly calls across Command A and Command R+, while OpenRouter hosts cohere/north-mini-code:free with 250K context at $0.",
+        "bluf": "Cohere provides free trial API access across Command A, Command A Reasoning, Command R+, and North Mini Code with zero credit card required.",
         "desc": "Free Cohere API key options. Rate limits and endpoints for Command R+, Command A, and North Mini Code models.",
         "filter": lambda p, m: "cohere" in m["name"].lower() or "cohere" in p["name"].lower(),
         "tool_snippet": {
-            "base_url": "https://openrouter.ai/api/v1",
-            "model": "cohere/north-mini-code:free",
-            "provider": "OpenRouter",
-            "notes": "Cohere North Mini Code model hosted free on OpenRouter."
+            "base_url": "https://api.cohere.com/v1",
+            "model": "Command A+",
+            "provider": "Cohere",
+            "notes": "Cohere free trial API tier (1,000 calls/month, no credit card)."
         }
     },
     "free-liquid-api": {
-        "title": "Free Liquid API — LFM 2.5 Models & Rate Limits (2026)",
+        "title": "Free Liquid API — LFM Models & Rate Limits (2026)",
         "h1": "Free Liquid API Endpoints & Rate Limits",
-        "bluf": "Liquid AI Liquid Foundation Models (LFM-2.5-2.6B with 64K context) are available completely free on OpenRouter at 20 RPM and up to 1,000 RPD.",
-        "desc": "Free Liquid AI LFM API directory. Rate limits, context window, and base URLs for Liquid Foundation Models.",
-        "filter": lambda p, m: "liquid" in m["name"].lower() or "lfm" in m["name"].lower(),
+        "bluf": "Liquid AI Liquid Foundation Models (including LFM 3 1.7B with 256K context) are available free on OpenRouter (20 RPM), Kilo Gateway, and Liquid AI.",
+        "desc": "Free Liquid AI LFM API directory. Rate limits, context windows, and base URLs for Liquid Foundation Models.",
+        "filter": lambda p, m: "liquid" in m["name"].lower() or "lfm" in m["name"].lower() or "liquid" in p["name"].lower(),
         "tool_snippet": {
             "base_url": "https://openrouter.ai/api/v1",
-            "model": "liquid/lfm-2.5-2.6b:free",
+            "model": "liquid/lfm-3-1.7b:free",
             "provider": "OpenRouter",
-            "notes": "Liquid AI LFM 2.5 2.6B model on OpenRouter."
+            "notes": "Liquid AI LFM 3 1.7B model on OpenRouter free tier."
         }
     },
     "free-poolside-api": {
-        "title": "Free Poolside API — Laguna S & XS Models & Limits (2026)",
+        "title": "Free Poolside API — Laguna Models & Limits (2026)",
         "h1": "Free Poolside API Endpoints & Rate Limits",
-        "bluf": "Poolside Laguna models (Laguna S 2.1 and XS 2.1 with 256K context) are available on OpenRouter free tier with 20 RPM and up to 1,000 RPD.",
-        "desc": "Free Poolside API endpoints. Rate limits, context windows, and base URLs for Laguna S and Laguna XS code models.",
+        "bluf": "Poolside Laguna XS 2.1 code models are available on NVIDIA NIM and Speka free tiers without requiring a credit card.",
+        "desc": "Free Poolside API endpoints. Rate limits, context windows, and base URLs for Laguna XS 2.1 code models.",
         "filter": lambda p, m: "poolside" in m["name"].lower() or "laguna" in m["name"].lower(),
         "tool_snippet": {
-            "base_url": "https://openrouter.ai/api/v1",
-            "model": "poolside/laguna-s-2.1:free",
-            "provider": "OpenRouter",
-            "notes": "Poolside Laguna S 2.1 model with 256K context."
+            "base_url": "https://integrate.api.nvidia.com/v1",
+            "model": "poolside/laguna-xs-2.1",
+            "provider": "NVIDIA NIM (build.nvidia.com)",
+            "notes": "Poolside Laguna XS 2.1 model on NVIDIA NIM."
         }
     },
     "free-inkling-api": {
         "title": "Free Inkling API — Thinking Machines Reasoning Models (2026)",
         "h1": "Free Inkling API Endpoints & Rate Limits",
-        "bluf": "Thinking Machines Inkling models are currently unlisted on free tiers after OpenRouter ended its free promotional window. Verified alternative reasoning models with 128K–1M context windows include DeepSeek-R1 and Nemotron Reasoning.",
-        "desc": "Free Inkling reasoning API directory. Upstream status, alternative reasoning models, rate limits, and 1M context endpoints.",
+        "bluf": "Thinking Machines Inkling 2 Small Free is available on OpenCode Zen alongside alternative $0 reasoning models on OpenRouter and SiliconFlow.",
+        "desc": "Free Inkling reasoning API directory. Verified endpoints, rate limits, and reasoning alternatives.",
         "filter": lambda p, m: "inkling" in m["name"].lower() or "thinkingmachines" in m["name"].lower(),
-        "fallback_filter": lambda p, m: any(k in m["name"].lower() for k in ["nemotron-3-nano-omni", "deepseek-r1", "gemini-3.5-flash-lite"]),
-        "upstream_notice": "Thinking Machines Inkling and Inkling-Small models have rotated off OpenRouter's free promotional tier and are currently paid-only upstream ($1.00/$4.05 per 1M tokens). The table below lists active, verified $0 alternative reasoning models with long context windows.",
+        "fallback_filter": lambda p, m: m.get("modality") == "reasoning" and p.get("access_method") == "api_key" and bool(p.get("base_url")),
+        "upstream_notice": "Thinking Machines Inkling availability varies across gateways; active $0 reasoning models are shown below.",
         "tool_snippet": {
-            "base_url": "https://openrouter.ai/api/v1",
-            "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-            "provider": "OpenRouter",
-            "notes": "Verified free reasoning alternative on OpenRouter with 128K context and 20 RPM."
+            "base_url": "https://opencode.ai/inference/openai/v1",
+            "model": "Inkling 2 Small Free",
+            "provider": "OpenCode Zen",
+            "notes": "Verified free Inkling reasoning model on OpenCode Zen."
         }
     },
     "free-deepseek-v3-api": {
         "title": "Free DeepSeek-V3 API — $0 Endpoints & Rate Limits (2026)",
         "h1": "Free DeepSeek-V3 API Endpoints & Rate Limits",
-        "bluf": "Free DeepSeek-V3.1 and V3.2 API access is live on SambaNova Cloud (128K context, high tok/s) and DeepInfra without requiring a paid subscription.",
-        "desc": "Free DeepSeek-V3 API directory. Rate limits, context windows, and base URLs for DeepSeek-V3.1 and V3.2 without credit card.",
+        "bluf": "Free DeepSeek-V3 and V3.1 API access is live on DeepInfra, SiliconFlow, and Kiro without requiring a paid subscription.",
+        "desc": "Free DeepSeek-V3 API directory. Rate limits, context windows, and base URLs for DeepSeek-V3 and V3.1 without credit card.",
         "filter": lambda p, m: "deepseek" in m["name"].lower() and any(v in m["name"].lower() for v in ["v3", "3.1", "3.2"]),
         "tool_snippet": {
-            "base_url": "https://api.sambanova.ai/v1",
-            "model": "DeepSeek-V3.2",
-            "provider": "SambaNova Cloud",
-            "notes": "Direct OpenAI-compatible base URL for free DeepSeek-V3.2 inference."
+            "base_url": "https://api.deepinfra.com/v1/openai",
+            "model": "deepseek-ai/DeepSeek-V3.1",
+            "provider": "DeepInfra",
+            "notes": "Direct OpenAI-compatible base URL for free DeepSeek-V3.1 inference via DeepInfra."
         }
     },
     "free-qwen-coder-api": {
         "title": "Free Qwen Coder API — Coding Models & Rate Limits (2026)",
         "h1": "Free Qwen Coder API Endpoints & Rate Limits",
-        "bluf": "Qwen 3.8 and Qwen 2.5 Coder models are available via Groq, Cerebras, DeepInfra, and AWS Kiro with standard OpenAI-compatible base URLs.",
+        "bluf": "Qwen Coder models (Qwen3 Coder Next, Qwen2.5-Coder-32B-Instruct, Qwen3-Coder-30B) are available via Synap by Linkrra, SiliconFlow, ModelScope, InferX, and Kiro.",
         "desc": "Free Qwen Coder API directory. Compare rate limits, context windows, and providers offering free Qwen code generation models.",
-        "filter": lambda p, m: "qwen" in m["name"].lower() and ("coder" in m["name"].lower() or "qwen" in m["name"].lower()),
+        "filter": lambda p, m: "qwen" in m["name"].lower() and ("coder" in m["name"].lower() or m.get("modality") == "code"),
         "tool_snippet": {
-            "base_url": "https://api.groq.com/openai/v1",
-            "model": "qwen/qwen3.8-27b",
-            "provider": "Groq",
-            "notes": "Fast code generation with Qwen 3.8 on Groq."
+            "base_url": "https://synap402.com/v1",
+            "model": "qwen3-coder-30b",
+            "provider": "Synap by Linkrra",
+            "notes": "Fast Qwen3 Coder 30B inference with no credit card required."
         }
     },
     "free-llama-3-3-70b-api": {
         "title": "Free Llama 3.3 70B API — $0 Endpoints & Limits (2026)",
         "h1": "Free Llama 3.3 70B API Endpoints & Rate Limits",
-        "bluf": "Meta Llama 3.3 70B Instruct is available with full free tier access on SambaNova Cloud (128K context) and Together AI ($5 trial credits) with OpenAI-compatible endpoints.",
+        "bluf": "Meta Llama 3.3 70B Instruct is available free on Groq (131K context, 1,000 RPD), Cloudflare Workers AI, and Speka with OpenAI-compatible endpoints.",
         "desc": "Free Meta Llama 3.3 70B API endpoints. Verified rate limits, context windows, and setup guides without credit card.",
         "filter": lambda p, m: "llama" in m["name"].lower() and ("70b" in m["name"].lower() or "3.3" in m["name"].lower()),
         "tool_snippet": {
-            "base_url": "https://api.sambanova.ai/v1",
-            "model": "Meta-Llama-3.3-70B-Instruct",
-            "provider": "SambaNova Cloud",
-            "notes": "High-throughput Llama 3.3 70B Instruct via SambaNova Cloud."
+            "base_url": "https://api.groq.com/openai/v1",
+            "model": "llama-3.3-70b-versatile",
+            "provider": "Groq",
+            "notes": "High-throughput Llama 3.3 70B Versatile on Groq LPU."
         }
     },
     "free-gemini-flash-api": {
         "title": "Free Gemini Flash API — 1M Context & Rate Limits (2026)",
         "h1": "Free Gemini Flash API Endpoints & Rate Limits",
-        "bluf": "Gemini 3.5 Flash-Lite, 3.1 Flash-Lite, and 3.5 Flash provide 1,000,000 token context windows at 15 RPM completely free via Google AI Studio API and OpenAI base URL.",
+        "bluf": "Gemini 3.5 Flash-Lite, 3.1 Flash-Lite, and 3.5 Flash provide up to 1,024K token context windows completely free via Google AI Studio API and OpenAI base URL.",
         "desc": "Free Gemini Flash API directory. Compare rate limits, 1M context windows, and base URLs across all Gemini Flash versions.",
         "filter": lambda p, m: "gemini" in m["name"].lower() and "flash" in m["name"].lower(),
         "tool_snippet": {
             "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
             "model": "gemini-3.5-flash-lite",
             "provider": "Google AI Studio (Gemini API)",
-            "notes": "Official Google AI Studio OpenAI-compatible endpoint with 1M context."
+            "notes": "Official Google AI Studio OpenAI-compatible endpoint with 1024K context."
         }
     },
     "free-codestral-api": {
         "title": "Free Codestral API — Mistral Code Model & Limits (2026)",
         "h1": "Free Codestral API Endpoints & Rate Limits",
-        "bluf": "Mistral Codestral is available for free developer use on Mistral La Plateforme Experiment tier at 1 req/sec and 1 billion tokens per month.",
-        "desc": "Free Mistral Codestral API key setup. Rate limits, monthly token quotas, and base URLs for coding tasks.",
+        "bluf": "Mistral Codestral (codestral-latest) is available on Mistral La Plateforme with 256K context, 30 RPM, and 300K TPM.",
+        "desc": "Free Mistral Codestral API key setup. Rate limits, token quotas, and base URLs for coding tasks.",
         "filter": lambda p, m: "codestral" in m["name"].lower(),
         "tool_snippet": {
             "base_url": "https://api.mistral.ai/v1",
-            "model": "Codestral",
+            "model": "codestral-latest",
             "provider": "Mistral La Plateforme",
-            "notes": "Codestral endpoint with 1B free tokens/month on Experiment tier."
+            "notes": "Codestral endpoint with 256K context on Mistral La Plateforme."
         }
     },
     "free-glm-4-flash-api": {
@@ -1316,22 +1481,22 @@ FREE_PAGES_CONFIG = {
     "free-inference-providers": {
         "title": "Free AI Inference Providers — $0 Host Comparison (2026)",
         "h1": "Free AI & LLM Inference Providers",
-        "bluf": "Directory comparing verified zero-cost AI inference providers, hardware accelerators, and API gateways. Filtered by rate limits, token throughput, and context windows.",
-        "desc": "Compare free AI and LLM inference providers. Verified rate limits, context windows, and base URLs for SambaNova, Groq, Cerebras, Google AI Studio, and DeepInfra.",
-        "filter": lambda p, m: p.get("access_method") == "api_key",
+        "bluf": "Directory comparing verified zero-cost AI inference providers, hardware accelerators, and API gateways. Filtered to active callable API tiers by rate limits and context windows.",
+        "desc": "Compare free AI and LLM inference providers. Verified rate limits, context windows, and base URLs for Google AI Studio, Groq, OpenRouter, NVIDIA NIM, and DeepInfra.",
+        "filter": lambda p, m: p.get("access_method") == "api_key" and not p.get("dead") and p.get("status") != "deprecated" and m.get("modality") in CHAT_CAPABLE_MODALITIES,
         "tool_snippet": {
-            "base_url": "https://api.sambanova.ai/v1",
-            "model": "DeepSeek-V3.2",
-            "provider": "SambaNova Cloud",
+            "base_url": "https://api.groq.com/openai/v1",
+            "model": "llama-3.3-70b-versatile",
+            "provider": "Groq",
             "notes": "Ultra-fast zero-cost inference provider with 131K context window."
         }
     },
     "free-inference-api": {
         "title": "Free Inference API — $0 OpenAI-Compatible Endpoints (2026)",
         "h1": "Free Inference APIs & Endpoints",
-        "bluf": "Verified free inference APIs supporting OpenAI-compatible chat completions. Direct developer keys with zero credit card required, sub-second latency, and drop-in SDK base URLs.",
-        "desc": "Directory of verified free inference APIs. Drop-in OpenAI-compatible endpoints, rate limits, and cURL examples for Groq, SambaNova, Google AI Studio, and Cerebras.",
-        "filter": lambda p, m: bool(p.get("base_url")) and p.get("access_method") == "api_key",
+        "bluf": "Verified free inference APIs supporting OpenAI-compatible chat completions. Direct developer keys with transparent credit-card badges, sub-second latency, and drop-in SDK base URLs.",
+        "desc": "Directory of verified free inference APIs. Drop-in OpenAI-compatible endpoints, rate limits, and cURL examples for Groq, Google AI Studio, OpenRouter, and NVIDIA NIM.",
+        "filter": lambda p, m: bool(p.get("base_url")) and p.get("access_method") == "api_key" and not p.get("dead") and p.get("status") != "deprecated" and m.get("modality") in CHAT_CAPABLE_MODALITIES,
         "tool_snippet": {
             "base_url": "https://api.groq.com/openai/v1",
             "model": "llama-3.3-70b-versatile",
@@ -1342,9 +1507,9 @@ FREE_PAGES_CONFIG = {
     "free-llm-api": {
         "title": "Free LLM API Directory — All $0 Developer Endpoints (2026)",
         "h1": "Free LLM API Directory: Complete $0 Endpoints",
-        "bluf": "Directory of verified LLM providers offering direct, free API keys for developers with zero subscription. Filtered by rate limits (RPM/TPM/RPD), context window size, and terms.",
-        "desc": "Complete directory of free LLM APIs for developers. Compare rate limits, tokens per minute, daily caps, and context windows across all providers.",
-        "filter": lambda p, m: p.get("access_method") == "api_key",
+        "bluf": "Directory of verified LLM providers offering direct, free chat and reasoning API keys for developers with zero subscription.",
+        "desc": "Complete directory of free LLM APIs for developers. Compare rate limits, tokens per minute, daily caps, and context windows across all active API providers.",
+        "filter": lambda p, m: p.get("access_method") == "api_key" and bool(p.get("base_url")) and not p.get("dead") and p.get("status") != "deprecated" and m.get("modality") in CHAT_CAPABLE_MODALITIES,
         "tool_snippet": {
             "base_url": "https://api.groq.com/openai/v1",
             "model": "qwen/qwen3.8-27b",
@@ -1355,9 +1520,9 @@ FREE_PAGES_CONFIG = {
     "free-llm-api-no-credit-card": {
         "title": "Free LLM API Without Credit Card — No Subscription Required (2026)",
         "h1": "Free LLM APIs Requiring No Credit Card or Subscription",
-        "bluf": "Verified LLM providers offering permanently free API keys with zero credit card and no paid subscription required at signup, including Google AI Studio, Groq, SambaNova, OpenRouter, and Z.AI.",
-        "desc": "Verified free LLM APIs requiring no credit card or subscription at signup. Rate limits, context windows, and base URLs for 14 card-free inference providers.",
-        "filter": lambda p, m: p.get("access_method") == "api_key" and "Trial" not in p.get("free_type", ""),
+        "bluf": "Verified LLM providers offering permanently free API keys with zero credit card and no paid subscription required at signup, including Google AI Studio, Groq, OpenRouter, and Z.AI.",
+        "desc": "Verified free LLM APIs requiring no credit card or subscription at signup. Rate limits, context windows, and base URLs for card-free inference providers.",
+        "filter": lambda p, m: p.get("access_method") == "api_key" and bool(p.get("base_url")) and not p.get("card_required") and "Trial" not in p.get("free_type", "") and not p.get("dead") and p.get("status") != "deprecated" and m.get("modality") in CHAT_CAPABLE_MODALITIES,
         "tool_snippet": {
             "base_url": "https://api.groq.com/openai/v1",
             "model": "qwen/qwen3.8-27b",
@@ -1368,100 +1533,100 @@ FREE_PAGES_CONFIG = {
     "free-openai-compatible-api": {
         "title": "Free OpenAI-Compatible API — Base URLs & Drop-in Keys (2026)",
         "h1": "Free OpenAI-Compatible API Endpoints & Base URLs",
-        "bluf": "17 free providers support the OpenAI /v1/chat/completions specification. Swap base_url and api_key directly in the OpenAI SDK, LangChain, LiteLLM, or Cursor.",
-        "desc": "Free OpenAI-compatible API base URLs. Drop-in endpoints for Groq, SambaNova, Google AI Studio, DeepInfra, and Z.AI with code examples.",
-        "filter": lambda p, m: bool(p.get("base_url")),
+        "bluf": "Verified free providers supporting the OpenAI /v1/chat/completions specification. Swap base_url and api_key directly in the OpenAI SDK, LangChain, LiteLLM, or Cursor.",
+        "desc": "Free OpenAI-compatible API base URLs. Drop-in endpoints for Groq, Google AI Studio, OpenRouter, DeepInfra, and Z.AI with code examples.",
+        "filter": lambda p, m: bool(p.get("base_url")) and p.get("access_method") == "api_key" and not p.get("dead") and p.get("status") != "deprecated" and m.get("modality") in CHAT_CAPABLE_MODALITIES,
         "tool_snippet": {
-            "base_url": "https://api.sambanova.ai/v1",
-            "model": "DeepSeek-V3.2",
-            "provider": "SambaNova Cloud",
-            "notes": "Universal drop-in for any client expecting the OpenAI completions API."
+            "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+            "model": "gemini-3.5-flash-lite",
+            "provider": "Google AI Studio (Gemini API)",
+            "notes": "Universal drop-in OpenAI-compatible endpoint with 1024K context window."
         }
     },
     "free-keyless-api": {
         "title": "Free Keyless LLM API — Anonymous & Zero-Auth Endpoints (2026)",
         "h1": "Free Keyless LLM APIs: Zero Authentication Required",
-        "bluf": "Keyless inference endpoints require no API key or account creation. Callable immediately via IP rate-limiting on OVHcloud, Kilo Gateway, and Hugging Face.",
-        "desc": "Zero-auth and keyless LLM API endpoints. Test LLMs instantly without accounts, logins, or API keys using anonymous IP-limited endpoints.",
-        "filter": lambda p, m: p.get("name") in ("OVHcloud AI Endpoints", "Kilo Gateway", "Cloudflare Workers AI", "Hugging Face"),
+        "bluf": "Keyless inference endpoints require no API key or account signup, rate-limited by IP on OVHcloud AI Endpoints.",
+        "desc": "Zero-auth and keyless LLM API endpoints. Test LLMs without accounts or signup using anonymous IP-limited endpoints on OVHcloud AI Endpoints.",
+        "filter": lambda p, m: not p.get("dead") and p.get("status") != "deprecated" and ("keyless" in p.get("notes", "").lower() or "anonymous" in p.get("notes", "").lower() or "keyless" in m["name"].lower()),
         "tool_snippet": {
             "base_url": "https://endpoints.ai.cloud.ovh.net/v1",
-            "model": "Mistral 7B (Serverless)",
+            "model": "Olala-v1.0-translate",
             "provider": "OVHcloud AI Endpoints",
-            "notes": "Anonymous IP-based rate limiting without mandatory signup."
+            "notes": "Anonymous IP-based rate limiting (2 req/min per IP) without mandatory signup."
         }
     },
     "free-trial-credits": {
-        "title": "Free LLM Trial Credits — $5 to $10 Free Developer Credits (2026)",
+        "title": "Free LLM Trial Credits — $1 to $200 Developer Credits (2026)",
         "h1": "Free LLM API Trial Credits & Grants",
-        "bluf": "High-throughput cloud providers offering free trial credits ($5-$10) for testing, including Cerebras (wafer-scale 2,000+ tok/s), DeepInfra, and Together AI.",
-        "desc": "Free LLM trial credits and developer grants. Compare trial credit amounts, expiration terms, and throughput on Cerebras, DeepInfra, and Together AI.",
-        "filter": lambda p, m: "Trial" in p.get("free_type", ""),
+        "bluf": "High-throughput cloud and audio providers offering free trial credits ($1–$200) for testing, including NVIDIA NIM, DeepInfra, Deepgram, AssemblyAI, and Cerebras (card required).",
+        "desc": "Free LLM trial credits and developer grants. Compare trial credit amounts, card requirements, and throughput on DeepInfra, NVIDIA NIM, and Cerebras.",
+        "filter": lambda p, m: "Trial" in p.get("free_type", "") and not p.get("dead") and p.get("status") != "deprecated",
         "tool_snippet": {
             "base_url": "https://api.deepinfra.com/v1/openai",
             "model": "deepseek-ai/DeepSeek-V3.1",
             "provider": "DeepInfra",
-            "notes": "Free sign-up trial credits with OpenAI-compatible API base URL."
+            "notes": "Free sign-up trial credits with OpenAI-compatible API base URL and no card required."
         }
     },
     "free-coding-api": {
         "title": "Free Coding LLM API — Code Generation Models & Limits (2026)",
         "h1": "Free Coding LLM APIs & Code Generation Models",
-        "bluf": "Free APIs specialized for code generation, refactoring, and agentic workflows, featuring Codestral, Qwen 3.8 Coder, North Mini Code, and Muse Spark Contributor.",
+        "bluf": "Free APIs specialized for code generation, refactoring, and agentic workflows, featuring Codestral, Qwen Coder, StarCoder2, Laguna, and MiMo-V2.6-Flash.",
         "desc": "Best free coding LLM APIs. Rate limits, context windows, and base URLs for Codestral, Qwen Coder, and code-specialized models.",
-        "filter": lambda p, m: any(w in m["name"].lower() for w in ["code", "coder", "codestral", "spark", "laguna"]) or (p.get("artifact") == "code" and p.get("access_method") == "api_key"),
+        "filter": lambda p, m: p.get("access_method") == "api_key" and not p.get("dead") and p.get("status") != "deprecated" and (m.get("modality") == "code" or any(w in m["name"].lower() for w in ["code", "coder", "codestral", "devstral", "starcoder", "laguna", "mimo"])),
         "tool_snippet": {
             "base_url": "https://api.mistral.ai/v1",
-            "model": "Codestral",
+            "model": "codestral-latest",
             "provider": "Mistral La Plateforme",
-            "notes": "Dedicated code generation model with 1B free tokens/month."
+            "notes": "Dedicated code generation model with 256K context window."
         }
     },
     "free-vision-api": {
         "title": "Free Vision LLM API — Multimodal Image & Text Models (2026)",
         "h1": "Free Vision & Multimodal LLM APIs",
-        "bluf": "Free vision APIs supporting image understanding, OCR, and document analysis, including Gemini 3.5 Flash-Lite, GLM-4.6V-Flash, and Nemotron 3.5 Super-VL.",
-        "desc": "Free vision LLM API directory. Rate limits and multimodal endpoints for Gemini Flash, GLM-4.6V, and Nemotron Super-VL.",
-        "filter": lambda p, m: any(w in m["name"].lower() for w in ["vision", "vl", "omni", "flash-preview", "4.6v"]),
+        "bluf": "Free vision APIs supporting image understanding, OCR, and document analysis, including Nemotron 3.5 Super-VL, GLM-4.6V-Flash, and DeepSeek-VL2.",
+        "desc": "Free vision LLM API directory. Rate limits and multimodal endpoints for Vision, VL, Omni, and GLM-4.6V models.",
+        "filter": lambda p, m: not p.get("dead") and p.get("status") != "deprecated" and (m.get("modality") == "vision" or any(w in m["name"].lower() for w in ["vision", "vl", "omni", "4.6v"])),
         "tool_snippet": {
-            "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
-            "model": "gemini-3.5-flash-lite",
-            "provider": "Google AI Studio (Gemini API)",
-            "notes": "Multimodal image and video input via OpenAI-compatible endpoint."
+            "base_url": "https://openrouter.ai/api/v1",
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "provider": "OpenRouter",
+            "notes": "Multimodal vision and language inference with 1M context on OpenRouter."
         }
     },
     "free-reasoning-api": {
         "title": "Free Reasoning LLM API — Chain-of-Thought Models (2026)",
         "h1": "Free Reasoning & Chain-of-Thought LLM APIs",
-        "bluf": "Free reasoning APIs offering extended thinking and step-by-step verification, featuring Nemotron Reasoning, Inkling, and DeepSeek R1 distills.",
-        "desc": "Free reasoning and thinking LLM APIs. Rate limits, context windows, and base URLs for DeepSeek R1 distills and Nemotron reasoning models.",
-        "filter": lambda p, m: any(w in m["name"].lower() for w in ["reasoning", "r1", "inkling", "ultra", "thinking"]),
+        "bluf": "Free reasoning APIs offering extended thinking and step-by-step verification, featuring DeepSeek-R1, DeepSeek-R1-Distill-Qwen-32B, Command A Reasoning, and Inkling 2 Small Free.",
+        "desc": "Free reasoning and thinking LLM APIs. Rate limits, context windows, and base URLs for DeepSeek R1, QwQ, and Inkling reasoning models.",
+        "filter": lambda p, m: not p.get("dead") and p.get("status") != "deprecated" and (m.get("modality") == "reasoning" or any(w in m["name"].lower() for w in ["reasoning", "qwq", "inkling"]) or "-r1" in m["name"].lower()),
         "tool_snippet": {
-            "base_url": "https://openrouter.ai/api/v1",
-            "model": "thinkingmachines/inkling:free",
-            "provider": "OpenRouter",
-            "notes": "Chain-of-thought reasoning model with 1M context."
+            "base_url": "https://opencode.ai/inference/openai/v1",
+            "model": "Inkling 2 Small Free",
+            "provider": "OpenCode Zen",
+            "notes": "Verified active reasoning model on OpenCode Zen."
         }
     },
     "free-long-context-api": {
-        "title": "Free Long-Context LLM API — 1M+ Token Windows at $0 (2026)",
+        "title": "Free Long-Context LLM API — 128K to 1M Token Windows (2026)",
         "h1": "Free Long-Context LLM APIs (128K to 1M+ Tokens)",
-        "bluf": "Free LLM APIs supporting massive context windows from 128,000 to 1,000,000 tokens for large-codebase analysis and document synthesis.",
-        "desc": "Directory of free long-context LLM APIs. Compare 128K, 256K, and 1,000,000 token context window providers and rate limits.",
-        "filter": lambda p, m: any(w in str(m.get("context", "")).lower() for w in ["1000000", "1024k", "256k", "203k", "250k"]),
+        "bluf": "Free LLM APIs supporting massive context windows from 128,000 to 1,000,000+ tokens for large-codebase analysis and document synthesis.",
+        "desc": "Directory of free long-context LLM APIs. Compare 128K, 256K, and 1,000,000+ token context window providers and rate limits.",
+        "filter": lambda p, m: (m.get("context_tokens") or 0) >= 128000 and not p.get("dead") and p.get("status") != "deprecated",
         "tool_snippet": {
             "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
             "model": "gemini-3.5-flash-lite",
             "provider": "Google AI Studio (Gemini API)",
-            "notes": "1,000,000 token context window on Google AI Studio free tier."
+            "notes": "1,024K token context window on Google AI Studio free tier."
         }
     },
     "free-cursor-api": {
         "title": "Free API Keys for Cursor — OpenAI Base URLs & Setup (2026)",
         "h1": "Free API Keys for Cursor: OpenAI-Compatible Setup",
-        "bluf": "Connect free high-speed LLM APIs directly to Cursor IDE using custom OpenAI Base URLs. Works with Groq, SambaNova, Google AI Studio, and DeepInfra with zero fees.",
-        "desc": "How to get free API keys for Cursor IDE. Step-by-step OpenAI base URL override instructions, verified models, and speed benchmarks.",
-        "filter": lambda p, m: bool(p.get("base_url")) and p.get("access_method") == "api_key",
+        "bluf": "Connect free high-speed LLM APIs directly to Cursor IDE using custom OpenAI Base URLs. Works with Groq, Google AI Studio, OpenRouter, and DeepInfra with zero fees.",
+        "desc": "How to get free API keys for Cursor IDE. Step-by-step OpenAI base URL override instructions and verified active models.",
+        "filter": lambda p, m: bool(p.get("base_url")) and p.get("access_method") == "api_key" and not p.get("dead") and p.get("status") != "deprecated" and m.get("modality") in CHAT_CAPABLE_MODALITIES,
         "tool_snippet": {
             "base_url": "https://api.groq.com/openai/v1",
             "model": "qwen/qwen3.8-27b",
@@ -1474,7 +1639,7 @@ FREE_PAGES_CONFIG = {
         "h1": "Free API Endpoints for Cline & Roo Code",
         "bluf": "Configure Cline and Roo Code autonomous coding agents using free OpenAI-compatible endpoints or Google AI Studio keys without paying Anthropic or OpenAI API fees.",
         "desc": "Use free LLM APIs in Cline and Roo Code. Configure OpenAI-compatible providers, set custom base URLs, and choose optimal free coding models.",
-        "filter": lambda p, m: bool(p.get("base_url")) and p.get("access_method") == "api_key",
+        "filter": lambda p, m: bool(p.get("base_url")) and p.get("access_method") == "api_key" and not p.get("dead") and p.get("status") != "deprecated" and m.get("modality") in CHAT_CAPABLE_MODALITIES,
         "tool_snippet": {
             "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
             "model": "gemini-3.5-flash-lite",
@@ -1487,7 +1652,7 @@ FREE_PAGES_CONFIG = {
         "h1": "Free API Keys & Endpoints for Claude Code CLI",
         "bluf": "Free endpoints compatible with Claude Code CLI and agent harnesses via OpenAI-compatible proxy layers, Google Gemini adapters, or Groq fast inference.",
         "desc": "How to run Claude Code CLI with free LLM endpoints. Compatible providers, proxy setup, and verified rate limits.",
-        "filter": lambda p, m: bool(p.get("base_url")) and p.get("access_method") == "api_key",
+        "filter": lambda p, m: bool(p.get("base_url")) and p.get("access_method") == "api_key" and not p.get("dead") and p.get("status") != "deprecated" and m.get("modality") in CHAT_CAPABLE_MODALITIES,
         "tool_snippet": {
             "base_url": "https://api.groq.com/openai/v1",
             "model": "qwen/qwen3.8-27b",
@@ -1498,9 +1663,10 @@ FREE_PAGES_CONFIG = {
     "free-stt-api": {
         "title": "Free Speech-to-Text API — $0 Audio Transcription (2026)",
         "h1": "Free Speech-to-Text (STT) APIs & Audio Transcription",
-        "bluf": "Free speech-to-text API endpoints for audio transcription, including Groq (Whisper Large v3 at 2,000 requests/day), Deepgram ($200 credits), and AssemblyAI ($50 credits) with zero credit card required.",
-        "desc": "Free speech-to-text API directory. Compare rate limits, audio size limits, and base URLs for Whisper, Nova-3, and Universal-1 without paid subscriptions.",
-        "filter": lambda p, m: any(w in m["name"].lower() for w in ["whisper", "nova", "universal", "conformer", "stt"]) or "audio" in m.get("context", "").lower() or "speech-to-text" in m.get("context", "").lower(),
+        "bluf": "Free speech-to-text API endpoints for audio transcription, including Groq (Whisper Large v3 & Turbo at 2,000 requests/day), Deepgram ($200 credits), and AssemblyAI ($50 credits) with zero credit card required.",
+        "desc": "Free speech-to-text API directory. Compare rate limits, audio size limits, and base URLs for Whisper, Nova-3, and Universal models without paid subscriptions.",
+        "filter": lambda p, m: not p.get("dead") and p.get("status") != "deprecated" and (m.get("modality") == "stt" or any(w in m["name"].lower() for w in ["whisper", "nova", "universal", "conformer", "stt"])),
+        "snippet_kind": "stt",
         "tool_snippet": {
             "base_url": "https://api.groq.com/openai/v1",
             "model": "whisper-large-v3-turbo",
@@ -1513,7 +1679,8 @@ FREE_PAGES_CONFIG = {
         "h1": "Free Text-to-Speech (TTS) APIs & Voice Synthesis",
         "bluf": "Free text-to-speech API endpoints for voice synthesis and voice agents, including Groq (CanopyLabs Orpheus) and Deepgram (Aura) with generous free allowances and no credit card required.",
         "desc": "Free text-to-speech API directory. Compare rate limits, audio quotas, and endpoints for Orpheus and Aura voice synthesis.",
-        "filter": lambda p, m: any(w in m["name"].lower() for w in ["orpheus", "aura", "tts"]) or "text-to-speech" in m.get("context", "").lower(),
+        "filter": lambda p, m: not p.get("dead") and p.get("status") != "deprecated" and (m.get("modality") == "tts" or any(w in m["name"].lower() for w in ["orpheus", "aura", "tts"])),
+        "snippet_kind": "tts",
         "tool_snippet": {
             "base_url": "https://api.groq.com/openai/v1",
             "model": "canopylabs/orpheus-v1-english",
@@ -1526,7 +1693,8 @@ FREE_PAGES_CONFIG = {
         "h1": "Free Hosted Whisper API Endpoints & Rate Limits",
         "bluf": "Free hosted OpenAI Whisper API endpoints for high-throughput speech transcription, including Groq (Whisper Large v3 & Turbo at 2,000 RPD) and Cloudflare Workers AI with zero credit card.",
         "desc": "Free hosted Whisper API endpoints. Compare audio limits, time-to-first-token, and request quotas for Whisper Large v3 on Groq and Cloudflare.",
-        "filter": lambda p, m: "whisper" in m["name"].lower(),
+        "filter": lambda p, m: "whisper" in m["name"].lower() and not p.get("dead") and p.get("status") != "deprecated",
+        "snippet_kind": "stt",
         "tool_snippet": {
             "base_url": "https://api.groq.com/openai/v1",
             "model": "whisper-large-v3-turbo",
@@ -1539,12 +1707,13 @@ FREE_PAGES_CONFIG = {
         "h1": "Free Audio & Voice Inference APIs",
         "bluf": "Complete directory of verified free audio inference APIs covering Speech-to-Text (STT) and Text-to-Speech (TTS) across Groq, Deepgram, AssemblyAI, and Cloudflare Workers AI.",
         "desc": "Directory of free audio AI APIs. Compare free quotas, audio minutes, and endpoints for Whisper, Orpheus, Nova, and Aura.",
-        "filter": lambda p, m: any(w in m["name"].lower() for w in ["whisper", "orpheus", "nova", "aura", "universal", "conformer", "stt", "tts", "audio"]) or "audio" in m.get("context", "").lower() or "text-to-speech" in m.get("context", "").lower(),
+        "filter": lambda p, m: not p.get("dead") and p.get("status") != "deprecated" and (m.get("modality") in ("stt", "tts") or any(w in m["name"].lower() for w in ["whisper", "orpheus", "nova", "aura", "universal", "conformer", "stt", "tts", "audio"])),
+        "snippet_kind": "stt",
         "tool_snippet": {
             "base_url": "https://api.groq.com/openai/v1",
             "model": "whisper-large-v3-turbo",
             "provider": "Groq",
-            "notes": "Unified audio speech recognition and synthesis."
+            "notes": "Unified audio speech recognition (plus Orpheus TTS on the same OpenAI-compatible API)."
         }
     }
 }
@@ -1607,7 +1776,23 @@ def free_footer_nav(verified):
     return footer_nav(verified, include_newsletter=True)
 
 
-def generate_slice_descriptions(cfg, matched, verified_human):
+_SLICE_TOPICS = {
+    "free-claude-code-api": "Claude Code CLI",
+    "free-cline-api": "Cline & Roo Code",
+    "free-coding-api": "coding LLM",
+    "free-cursor-api": "Cursor IDE",
+    "free-inference-providers": "AI inference",
+    "free-keyless-api": "keyless LLM",
+    "free-llm-api-no-credit-card": "no-credit-card LLM",
+    "free-long-context-api": "long-context (128K–1M) LLM",
+    "free-openai-compatible-api": "OpenAI-compatible LLM",
+    "free-stt-api": "speech-to-text (STT)",
+    "free-trial-credits": "trial-credit LLM",
+    "free-tts-api": "text-to-speech (TTS)",
+}
+
+
+def generate_slice_descriptions(cfg, matched, verified_human, slug_key="", is_fallback=False):
     prov_count = len(set(p["name"] for p, _ in matched))
     model_count = len(matched)
 
@@ -1619,25 +1804,120 @@ def generate_slice_descriptions(cfg, matched, verified_human):
             if len(top_p) == 3:
                 break
 
-    topic = cfg["h1"]
-    for prefix in ["Free ", "Zero-Cost "]:
-        if topic.startswith(prefix):
-            topic = topic[len(prefix):]
-    for suffix in [" Endpoints & Rate Limits", " Models", " Free Tier", " Models & Inference"]:
-        if topic.endswith(suffix):
-            topic = topic[:-len(suffix)]
+    if slug_key in _SLICE_TOPICS:
+        topic = _SLICE_TOPICS[slug_key]
+    else:
+        topic = cfg["h1"]
+        for prefix in ["Free ", "Zero-Cost ", "Hosted "]:
+            if topic.startswith(prefix):
+                topic = topic[len(prefix):]
+        for suffix in [" Endpoints & Rate Limits", " Models", " Free Tier", " Models & Inference", " APIs & Endpoints", " Directory: Complete $0 Endpoints", ": Complete $0 Endpoints", " APIs", " Endpoints"]:
+            if topic.endswith(suffix):
+                topic = topic[:-len(suffix)]
+                break
+        topic = topic.replace(" APIs", "").replace(" API", "").strip()
+        topic = re.sub(r"\s+", " ", topic).strip()
 
     top_two = ", ".join(top_p[:2])
     p_noun = count_noun(prov_count, "provider")
+    noun_phrase = "free alternative model" if is_fallback else f"free {topic} model"
+    m_noun = count_noun(model_count, noun_phrase)
 
     # Surface 1: SEO Meta Description (Target: 140-160 chars)
-    meta_desc = f"{model_count} free {topic} models across {p_noun} ({top_two}). $0 endpoints, rate limits & keys. Last updated: {verified_human}."
+    meta_desc = f"{m_noun} across {p_noun} ({top_two}). $0 endpoints, rate limits & keys. Last updated: {verified_human}."
 
     # Surface 2: Social & Agent OG Description (Target: 200-260 chars)
     provs_og = ", ".join(top_p[:-1]) + f", and {top_p[-1]}" if len(top_p) > 2 else " and ".join(top_p)
-    og_desc = f"{model_count} free {topic} models across {p_noun} including {provs_og}. Verified rate limits, context windows, and OpenAI-compatible endpoints. Last updated: {verified_human}."
+    og_desc = f"{m_noun} across {p_noun} including {provs_og}. Verified rate limits, context windows, and endpoints. Last updated: {verified_human}."
 
     return meta_desc, og_desc
+
+
+def resolve_slice_snippet(cfg, matched):
+    ts = dict(cfg.get("tool_snippet", {})) if cfg.get("tool_snippet") else {}
+    by_name = {p["name"]: p for p in ROWS}
+    cur_prov = by_name.get(ts.get("provider", ""))
+    valid_current = bool(
+        cur_prov
+        and cur_prov.get("base_url")
+        and not cur_prov.get("dead")
+        and cur_prov.get("status") != "deprecated"
+        and any(m["name"] == ts.get("model") for m in cur_prov.get("models", []))
+    )
+    if valid_current:
+        ts["base_url"] = cur_prov["base_url"]
+        return ts
+    for p, m in matched:
+        if p.get("access_method") == "api_key" and p.get("base_url") and not p.get("card_required") and not p.get("dead") and p.get("status") != "deprecated":
+            return {
+                "base_url": p["base_url"],
+                "model": m["name"],
+                "provider": p["name"],
+                "notes": ts.get("notes") or f"Verified free endpoint on {p['name']} (no credit card required).",
+            }
+    for p, m in matched:
+        if p.get("access_method") == "api_key" and p.get("base_url") and not p.get("dead") and p.get("status") != "deprecated":
+            return {
+                "base_url": p["base_url"],
+                "model": m["name"],
+                "provider": p["name"],
+                "notes": ts.get("notes") or f"Verified free endpoint on {p['name']}.",
+            }
+    return None
+
+
+def _snippet_code_blocks(ts, kind):
+    b_url = ts["base_url"].rstrip("/")
+    m_name = ts["model"]
+    p_name = ts["provider"]
+    if kind == "stt":
+        py = (
+            "from openai import OpenAI\n\n"
+            f'client = OpenAI(\n    base_url="{ts["base_url"]}",\n    api_key="your-api-key",  # from {p_name}\n)\n\n'
+            'with open("audio.mp3", "rb") as audio_file:\n'
+            f'    transcript = client.audio.transcriptions.create(\n        model="{m_name}",\n        file=audio_file,\n    )\n'
+            "print(transcript.text)"
+        )
+        sh = (
+            f'curl -X POST "{b_url}/audio/transcriptions" \\\n'
+            '  -H "Authorization: Bearer $API_KEY" \\\n'
+            f'  -F "model={m_name}" \\\n'
+            '  -F "file=@audio.mp3"'
+        )
+    elif kind == "tts":
+        py = (
+            "from openai import OpenAI\n\n"
+            f'client = OpenAI(\n    base_url="{ts["base_url"]}",\n    api_key="your-api-key",  # from {p_name}\n)\n\n'
+            f'speech = client.audio.speech.create(\n    model="{m_name}",\n    voice="tara",\n    input="Hello from FreeInference!",\n)\n'
+            'speech.write_to_file("output.wav")'
+        )
+        sh = (
+            f'curl -X POST "{b_url}/audio/speech" \\\n'
+            '  -H "Content-Type: application/json" \\\n'
+            '  -H "Authorization: Bearer $API_KEY" \\\n'
+            "  -d '{\n"
+            f'    "model": "{m_name}",\n'
+            '    "voice": "tara",\n'
+            '    "input": "Hello from FreeInference!"\n'
+            "  }' --output output.wav"
+        )
+    else:
+        py = (
+            "from openai import OpenAI\n\n"
+            f'client = OpenAI(\n    base_url="{ts["base_url"]}",\n    api_key="your-api-key",  # from {p_name}\n)\n\n'
+            f'response = client.chat.completions.create(\n    model="{m_name}",\n    messages=[{{"role": "user", "content": "Hello!"}}],\n)\n'
+            "print(response.choices[0].message.content)"
+        )
+        sh = (
+            f'curl -X POST "{b_url}/chat/completions" \\\n'
+            '  -H "Content-Type: application/json" \\\n'
+            '  -H "Authorization: Bearer $API_KEY" \\\n'
+            "  -d '{\n"
+            f'    "model": "{m_name}",\n'
+            '    "messages": [{"role": "user", "content": "Hello!"}]\n'
+            "  }'"
+        )
+    return py, sh
 
 
 def build_free_page(slug_key, cfg):
@@ -1659,7 +1939,7 @@ def build_free_page(slug_key, cfg):
     max_p = max_verified([p for p, _ in matched])
     verified = html.escape(max_p)
     verified_human = date.fromisoformat(max_p).strftime("%d %b %Y")
-    meta_desc, og_desc = generate_slice_descriptions(cfg, matched, verified_human)
+    meta_desc, og_desc = generate_slice_descriptions(cfg, matched, verified_human, slug_key=slug_key, is_fallback=is_fallback)
     tagline_status = " (recommended alternatives)" if is_fallback else ""
     tagline = f"{count_noun(prov_count, 'provider')} · {count_noun(model_count, 'model')}{tagline_status} · Last updated: {verified_human}"
     answer = free_answer_block(cfg, matched)
@@ -1671,13 +1951,14 @@ def build_free_page(slug_key, cfg):
   <p style="margin:0;color:#856404;font-size:14px;line-height:1.5;"><strong>⚠️ Upstream Status Notice:</strong> {html.escape(custom_notice)}</p>
 </aside>"""
     quick_connect_html = ""
-    if "tool_snippet" in cfg:
-        ts = cfg["tool_snippet"]
+    ts = resolve_slice_snippet(cfg, matched)
+    if ts:
         b_url = html.escape(ts["base_url"])
         m_name = html.escape(ts["model"])
         p_name = html.escape(ts["provider"])
         p_slug = slug(ts["provider"])
         notes = html.escape(ts.get("notes", ""))
+        py_code, sh_code = _snippet_code_blocks(ts, cfg.get("snippet_kind", "chat"))
         quick_connect_html = f"""<section class="quick-connect">
   <h2>⚡ Quick Connect</h2>
   <p>{notes}</p>
@@ -1685,26 +1966,9 @@ def build_free_page(slug_key, cfg):
 <strong>Model:</strong> {m_name}<br>
 <strong>Provider:</strong> <a href="/providers/{p_slug}/">{p_name}</a></code></div>
   <p><strong>Python (OpenAI SDK):</strong></p>
-  <pre class="code-box"><code class="language-python">from openai import OpenAI
-
-client = OpenAI(
-    base_url="{b_url}",
-    api_key="your-api-key",  # from {p_name}
-)
-
-response = client.chat.completions.create(
-    model="{m_name}",
-    messages=[{{"role": "user", "content": "Hello!"}}],
-)
-print(response.choices[0].message.content)</code></pre>
+  <pre class="code-box"><code class="language-python">{html.escape(py_code)}</code></pre>
   <p><strong>cURL (Terminal / Shell):</strong></p>
-  <pre class="code-box"><code class="language-bash">curl -X POST "{b_url}/chat/completions" \\
-  -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer $API_KEY" \\
-  -d '{{
-    "model": "{m_name}",
-    "messages": [{{"role": "user", "content": "Hello!"}}]
-  }}'</code></pre>
+  <pre class="code-box"><code class="language-bash">{html.escape(sh_code)}</code></pre>
 </section>"""
     rows_html = "\n".join(free_model_row_html(p, m) for p, m in matched)
     ga = gtag()
@@ -1757,11 +2021,15 @@ print(response.choices[0].message.content)</code></pre>
 <meta property="og:url" content="{page_url}">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(og_desc)}">
+<meta property="og:image" content="{WEBSITE}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:updated_time" content="{verified}T00:00:00Z">
 
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{html.escape(title)}">
 <meta name="twitter:description" content="{html.escape(og_desc)}">
+<meta name="twitter:image" content="{WEBSITE}/og-image.png">
 
 {FAVICON_TAGS}
 {ga}
@@ -1825,7 +2093,7 @@ def build_free_md(slug_key, cfg):
     model_count = len(matched)
     max_p = max_verified([p for p, _ in matched])
     verified_human = date.fromisoformat(max_p).strftime("%d %b %Y")
-    meta_desc, og_desc = generate_slice_descriptions(cfg, matched, verified_human)
+    meta_desc, og_desc = generate_slice_descriptions(cfg, matched, verified_human, slug_key=slug_key, is_fallback=is_fallback)
     tagline_status = " (recommended alternatives)" if is_fallback else ""
     lines = [
         f"# {h1}",
@@ -1847,8 +2115,9 @@ def build_free_md(slug_key, cfg):
         bluf,
         "",
     ]
-    if "tool_snippet" in cfg:
-        ts = cfg["tool_snippet"]
+    ts = resolve_slice_snippet(cfg, matched)
+    if ts:
+        py_code, sh_code = _snippet_code_blocks(ts, cfg.get("snippet_kind", "chat"))
         lines += [
             "## Quick Connect",
             "",
@@ -1861,30 +2130,13 @@ def build_free_md(slug_key, cfg):
             "### Python (OpenAI SDK)",
             "",
             "```python",
-            "from openai import OpenAI",
-            "",
-            "client = OpenAI(",
-            f"    base_url=\"{ts['base_url']}\",",
-            f"    api_key=\"your-api-key\",  # from {ts['provider']}",
-            ")",
-            "",
-            "response = client.chat.completions.create(",
-            f"    model=\"{ts['model']}\",",
-            "    messages=[{\"role\": \"user\", \"content\": \"Hello!\"}],",
-            ")",
-            "print(response.choices[0].message.content)",
+            py_code,
             "```",
             "",
             "### cURL (Terminal / Shell)",
             "",
             "```bash",
-            f"curl -X POST \"{ts['base_url']}/chat/completions\" \\",
-            "  -H \"Content-Type: application/json\" \\",
-            "  -H \"Authorization: Bearer $API_KEY\" \\",
-            "  -d '{",
-            f"    \"model\": \"{ts['model']}\",",
-            "    \"messages\": [{\"role\": \"user\", \"content\": \"Hello!\"}]",
-            "  }'",
+            sh_code,
             "```",
             "",
         ]
@@ -1899,10 +2151,10 @@ def build_free_md(slug_key, cfg):
     lines += [
         "",
         f"Web page: {page_url}",
-        f"Machine-readable JSON: /data/providers.json",
-        f"Agent summary: /llms.txt",
+        "Machine-readable JSON: /data/providers.json",
+        "Agent summary: /llms.txt",
         "",
-        f"Numbers cross-checked against official docs and live probes as of {max_p}. Limits change without notice — this is a map, not a contract.",
+        f"Numbers cross-checked against official feeds, APIs, and docs as of {max_p}. Limits change without notice — this is a map, not a contract.",
     ]
     return "\n".join(lines) + "\n"
 
@@ -2024,6 +2276,128 @@ def build_favicon(dist):
     (dist / "favicon.ico").write_bytes(ico32)
 
 
+def _encode_png(width, height, raw_bytes):
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    idat = zlib.compress(raw_bytes, 6)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
+
+
+_FONT_5X7 = {
+    "A": ("01110", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "B": ("11110", "10001", "10001", "11110", "10001", "10001", "11110"),
+    "C": ("01111", "10000", "10000", "10000", "10000", "10000", "01111"),
+    "D": ("11110", "10001", "10001", "10001", "10001", "10001", "11110"),
+    "E": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
+    "F": ("11111", "10000", "10000", "11110", "10000", "10000", "10000"),
+    "G": ("01111", "10000", "10000", "10111", "10001", "10001", "01111"),
+    "H": ("10001", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "I": ("11111", "00100", "00100", "00100", "00100", "00100", "11111"),
+    "K": ("10001", "10010", "10100", "11000", "10100", "10010", "10001"),
+    "L": ("10000", "10000", "10000", "10000", "10000", "10000", "11111"),
+    "M": ("10001", "11011", "10101", "10101", "10001", "10001", "10001"),
+    "N": ("10001", "11001", "10101", "10011", "10001", "10001", "10001"),
+    "O": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "P": ("11110", "10001", "10001", "11110", "10000", "10000", "10000"),
+    "R": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
+    "S": ("01111", "10000", "10000", "01110", "00001", "00001", "11110"),
+    "T": ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
+    "U": ("10001", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "V": ("10001", "10001", "10001", "10001", "10001", "01010", "00100"),
+    "W": ("10001", "10001", "10001", "10101", "10101", "11011", "10001"),
+    "X": ("10001", "10001", "01010", "00100", "01010", "10001", "10001"),
+    "Y": ("10001", "10001", "01010", "00100", "00100", "00100", "00100"),
+    "0": ("01110", "10011", "10101", "10101", "11001", "10001", "01110"),
+    "1": ("00100", "01100", "00100", "00100", "00100", "00100", "01110"),
+    "2": ("01110", "10001", "00001", "00110", "01000", "10000", "11111"),
+    "3": ("11110", "00001", "00001", "01110", "00001", "00001", "11110"),
+    "4": ("00010", "00110", "01010", "10010", "11111", "00010", "00010"),
+    "5": ("11111", "10000", "11110", "00001", "00001", "10001", "01110"),
+    "6": ("01110", "10000", "11110", "10001", "10001", "10001", "01110"),
+    "7": ("11111", "00001", "00010", "00100", "01000", "01000", "01000"),
+    "8": ("01110", "10001", "10001", "01110", "10001", "10001", "01110"),
+    "9": ("01110", "10001", "10001", "01111", "00001", "00001", "01110"),
+    ".": ("00000", "00000", "00000", "00000", "00000", "01100", "01100"),
+    "-": ("00000", "00000", "00000", "11111", "00000", "00000", "00000"),
+    "/": ("00001", "00010", "00010", "00100", "01000", "01000", "10000"),
+    "$": ("00100", "01111", "10100", "01110", "00101", "11110", "00100"),
+    "·": ("00000", "00000", "00000", "01100", "01100", "00000", "00000"),
+    " ": ("00000", "00000", "00000", "00000", "00000", "00000", "00000"),
+}
+
+
+def build_og_image(dist):
+    # Pure-stdlib 1200x630 Happy Hues #17 branded social card (cream #fef6e4, navy #001858, teal #8bd3dd, pink #f582ae)
+    w, h = 1200, 630
+    stride = 1 + w * 4
+    bg_row = b"\x00" + b"\xfe\xf6\xe4\xff" * w
+    buf = bytearray(bg_row * h)
+
+    def fill_rect(x0, y0, rw, rh, rgba):
+        x1 = max(0, min(w, x0 + rw))
+        y1 = max(0, min(h, y0 + rh))
+        x0 = max(0, x0)
+        y0 = max(0, y0)
+        if x1 <= x0 or y1 <= y0:
+            return
+        pix = bytes(rgba) * (x1 - x0)
+        for yy in range(y0, y1):
+            off = yy * stride + 1 + x0 * 4
+            buf[off:off + len(pix)] = pix
+
+    def draw_text(x0, y0, text, scale, rgba):
+        cx = x0
+        for ch in text.upper():
+            glyph = _FONT_5X7.get(ch, _FONT_5X7[" "])
+            for gy, row in enumerate(glyph):
+                for gx, bit in enumerate(row):
+                    if bit == "1":
+                        fill_rect(cx + gx * scale, y0 + gy * scale, scale, scale, rgba)
+            cx += 6 * scale
+
+    navy = (0, 24, 88, 255)
+    teal = (139, 211, 221, 255)
+    pink = (245, 130, 174, 255)
+    slate = (23, 44, 102, 255)
+    cream = (254, 246, 228, 255)
+
+    # Top accent bar + border frame + hero navy card
+    fill_rect(0, 0, w, 14, navy)
+    fill_rect(0, h - 14, w, 14, teal)
+    fill_rect(64, 68, w - 128, 330, navy)
+    fill_rect(64, 68, 16, 330, pink)
+    fill_rect(w - 80, 68, 16, 330, teal)
+
+    # Headline inside navy card
+    draw_text(112, 122, "FREEINFERENCE.DEV", 9, cream)
+    draw_text(112, 226, "$0 AI INFERENCE YOU CAN BUILD WITH", 4, teal)
+    draw_text(112, 290, "VERIFIED API KEYS · CLI LOGINS · IDE TIERS", 3, pink)
+
+    # Live catalog metrics strip at bottom
+    total_models = sum(len(p["models"]) for p in ROWS)
+    callable_apis = sum(
+        1 for p in ROWS
+        if p.get("access_method") == "api_key" and p.get("base_url")
+        and not p.get("dead") and p.get("status") != "deprecated"
+    )
+    fill_rect(64, 434, 340, 120, teal)
+    fill_rect(430, 434, 340, 120, pink)
+    fill_rect(796, 434, 340, 120, navy)
+
+    draw_text(92, 462, f"{len(ROWS)} PROVIDERS", 4, navy)
+    draw_text(92, 506, f"{callable_apis} API ENDPOINTS", 3, slate)
+
+    draw_text(458, 462, f"{total_models} MODELS", 4, navy)
+    draw_text(458, 506, "OPENAI /V1/MODELS", 3, slate)
+
+    draw_text(824, 462, VERIFIED_MAX, 4, cream)
+    draw_text(824, 506, "VERIFIED NIGHTLY", 3, teal)
+
+    (dist / "og-image.png").write_bytes(_encode_png(w, h, bytes(buf)))
+
+
 def build_v1_endpoints(dist):
     v1_dir = dist / "v1"
     v1_dir.mkdir(parents=True, exist_ok=True)
@@ -2031,11 +2405,20 @@ def build_v1_endpoints(dist):
 
     model_entries = []
     for p in ROWS:
+        if p.get("access_method") != "api_key" or not p.get("base_url"):
+            continue
+        if p.get("dead") or p.get("status") == "deprecated":
+            continue
         for m in p["models"]:
+            v_str = m.get("verified") or p.get("verified") or VERIFIED_MAX
+            try:
+                created_ts = int(datetime.fromisoformat(v_str).replace(tzinfo=timezone.utc).timestamp())
+            except ValueError:
+                created_ts = 1730000000
             model_entries.append({
                 "id": m["name"],
                 "object": "model",
-                "created": 1730000000,
+                "created": created_ts,
                 "owned_by": p["name"],
                 "permission": [],
                 "root": m["name"],
@@ -2046,8 +2429,12 @@ def build_v1_endpoints(dist):
                     "base_url": p.get("base_url") or "",
                     "access_method": p.get("access_method") or "",
                     "free_type": p["free_type"],
+                    "card_required": p.get("card_required", False),
+                    "status": p.get("status", "active"),
+                    "modality": m.get("modality", "chat"),
                     "cost": m["cost"],
                     "context": m["context"],
+                    "context_tokens": m.get("context_tokens"),
                     "rpm": m["rpm"],
                     "tpm": m["tpm"],
                     "rpd": m["rpd"],
@@ -2068,9 +2455,39 @@ def build_v1_endpoints(dist):
     (v1_dir / "models").write_text(models_json_str)
     (dist / "models").write_text(models_json_str)
 
+    # Build verified live drop-in providers strictly from active card-free ROWS
+    drop_in_candidates = [
+        "Google AI Studio (Gemini API)",
+        "Groq",
+        "OpenRouter",
+        "OpenCode Zen",
+        "NVIDIA NIM (build.nvidia.com)",
+    ]
+    by_name = {
+        p["name"]: p for p in ROWS
+        if p.get("access_method") == "api_key" and p.get("base_url")
+        and not p.get("card_required") and not p.get("dead") and p.get("status") != "deprecated"
+    }
+    drop_ins = []
+    for pname in drop_in_candidates:
+        p = by_name.get(pname)
+        if not p or not p.get("models"):
+            continue
+        chat_m = next((m for m in p["models"] if m.get("modality") in CHAT_CAPABLE_MODALITIES), p["models"][0])
+        ctx_short = format_context_short(chat_m.get("context_tokens"))
+        ctx_note = f", {ctx_short} context" if ctx_short else ""
+        drop_ins.append({
+            "provider": p["name"],
+            "base_url": p["base_url"],
+            "recommended_model": chat_m["name"],
+            "free_tier": f"{p['free_type']}, no credit card{ctx_note}",
+            "card_required": False,
+            "signup_url": p["url"],
+        })
+
     chat_notice = {
         "error": {
-            "message": "FreeInference.dev is an open verified catalog and directory of $0 free inference providers, not an API proxy or inference gateway. Direct inference requests (POST /v1/chat/completions) are not executed on this domain. To run free inference, query our catalog at /v1/models to select a provider, and route your requests directly to that provider's base_url (e.g. Groq, SambaNova, Google AI Studio, Cerebras).",
+            "message": f"FreeInference.dev is an open verified catalog and directory of $0 free inference providers, not an API proxy or inference gateway. Direct inference requests (POST /v1/chat/completions) are not executed on this domain. Fetch {WEBSITE}/v1/models to select an active provider and route directly to its base_url.",
             "type": "catalog_only_directory",
             "param": None,
             "code": "method_not_allowed",
@@ -2080,6 +2497,7 @@ def build_v1_endpoints(dist):
             "models_endpoint": f"{WEBSITE}/v1/models",
             "raw_json": f"{WEBSITE}/data/providers.json",
             "llms_txt": f"{WEBSITE}/llms.txt",
+            "llms_full_txt": f"{WEBSITE}/llms-full.txt",
             "documentation": f"{WEBSITE}/free-openai-compatible-api/",
         },
         "skill": {
@@ -2105,36 +2523,7 @@ def build_v1_endpoints(dist):
             "atom_feed": f"{WEBSITE}/feed.xml",
             "description": "Atom / RSS syndication feed for automated catalog aggregators, RSS readers, and agent monitors.",
         },
-        "quick_drop_in_providers": [
-            {
-                "provider": "SambaNova Cloud",
-                "base_url": "https://api.sambanova.ai/v1",
-                "recommended_model": "DeepSeek-V3.2",
-                "free_tier": "Free API key, 0 credit card, 131k context window",
-                "signup_url": "https://cloud.sambanova.ai",
-            },
-            {
-                "provider": "Groq",
-                "base_url": "https://api.groq.com/openai/v1",
-                "recommended_model": "llama-3.3-70b-versatile",
-                "free_tier": "Free API key, 0 credit card, ultra-low latency LPU",
-                "signup_url": "https://console.groq.com",
-            },
-            {
-                "provider": "Google AI Studio",
-                "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
-                "recommended_model": "gemini-3.5-flash-lite",
-                "free_tier": "15 RPM, 500 RPD permanently free, 1,000,000 token context window",
-                "signup_url": "https://aistudio.google.com",
-            },
-            {
-                "provider": "Cerebras",
-                "base_url": "https://api.cerebras.ai/v1",
-                "recommended_model": "llama-3.3-70b",
-                "free_tier": "Free trial credits, 2,000+ tokens/sec throughput",
-                "signup_url": "https://cloud.cerebras.ai",
-            },
-        ],
+        "quick_drop_in_providers": drop_ins,
     }
     (v1_dir / "chat").mkdir(parents=True, exist_ok=True)
     (v1_dir / "chat" / "completions").write_text(json.dumps(chat_notice, indent=2) + "\n")
@@ -2148,6 +2537,51 @@ def build_skill(dist):
 
     total_models = sum(len(p["models"]) for p in ROWS)
     total_provs = len(ROWS)
+    by_name = {
+        p["name"]: p for p in ROWS
+        if p.get("access_method") == "api_key" and p.get("base_url")
+        and not p.get("dead") and p.get("status") != "deprecated"
+    }
+
+    def pick_models(pname, limit=3):
+        p = by_name.get(pname)
+        if not p:
+            return []
+        chats = [m["name"] for m in p["models"] if m.get("modality") in CHAT_CAPABLE_MODALITIES]
+        return (chats or [m["name"] for m in p["models"]])[:limit]
+
+    coding_bullets = []
+    for pname in ("Groq", "OpenCode Zen", "Google AI Studio (Gemini API)", "OpenRouter"):
+        p = by_name.get(pname)
+        if not p:
+            continue
+        ms = ", ".join(f"`{m}`" for m in pick_models(pname, 3))
+        card = "card required" if p.get("card_required") else "no credit card required"
+        coding_bullets.append(
+            f"- **{p['name']}**: {p['free_type']} ({card}).\n"
+            f"  - Base URL: `{p['base_url']}`\n"
+            f"  - Top Models: {ms}"
+        )
+
+    long_ctx_bullets = []
+    for pname in ("Google AI Studio (Gemini API)", "OpenRouter", "Mistral La Plateforme"):
+        p = by_name.get(pname)
+        if not p:
+            continue
+        best_m = max(p["models"], key=lambda m: m.get("context_tokens") or 0)
+        ctx = format_context_short(best_m.get("context_tokens"))
+        if ctx:
+            long_ctx_bullets.append(f"- **{p['name']}**: up to {ctx} context (`{best_m['name']}`) at `{p['base_url']}`.")
+
+    drop_in_lines = [
+        f"- {p['name']}: `{p['base_url']}`"
+        for p in list(by_name.values())[:8]
+    ]
+    no_card_names = ", ".join(p["name"].split(" (")[0] for p in by_name.values() if not p.get("card_required"))
+    card_req_names = ", ".join(p["name"].split(" (")[0] for p in by_name.values() if p.get("card_required"))
+
+    ex_prov = by_name.get("Groq") or next(iter(by_name.values()))
+    ex_model = pick_models(ex_prov["name"], 1)[0]
 
     skill_content = f"""---
 name: free-inference
@@ -2166,7 +2600,7 @@ models_url: {WEBSITE}/v1/models
 > Free tier quotas, models, and endpoints change without notice. Before recommending any endpoint, or to update your local skill heuristics to the latest catalog state, fetch:
 > **`{WEBSITE}/skills/free-inference/SKILL.md`** (or short URL **`{WEBSITE}/skill.md`**)
 >
-> Real-time machine models catalog: **`{WEBSITE}/v1/models`** · Raw JSON: **`{WEBSITE}/data/providers.json`**
+> Real-time machine models catalog: **`{WEBSITE}/v1/models`** · Raw JSON: **`{WEBSITE}/data/providers.json`** · Index: **`{WEBSITE}/llms.txt`**
 
 Use this skill when the user asks for free LLM APIs, $0 inference endpoints, drop-in keys for coding tools (Cursor, Cline, Claude Code, Aider), rate limits, or context windows.
 
@@ -2176,38 +2610,19 @@ Use this skill when the user asks for free LLM APIs, $0 inference endpoints, dro
 
 When the user specifies a task, prioritize these verified $0 providers:
 
-### A. Coding Assistants (Cursor, Cline, Claude Code, Aider)
-- **Groq**: Ultra-low latency via LPU.
-  - Base URL: `https://api.groq.com/openai/v1`
-  - Top Models: `llama-3.3-70b-versatile`, `qwen/qwen3.6-27b`, `meta-llama/llama-4-scout-17b-16e-instruct`
-  - Access: Free API key, no credit card required.
-- **SambaNova Cloud**: High throughput, full frontier open models.
-  - Base URL: `https://api.sambanova.ai/v1`
-  - Top Models: `DeepSeek-V3.2`, `Meta-Llama-3.3-70B-Instruct`
-  - Access: Free API key, no credit card, universal OpenAI drop-in.
-- **OpenCode Zen**: Generous developer limits.
-  - Base URL: `https://opencode.ai/inference/openai/v1`
-  - Top Models: `Big Pickle`, `GLM-5.3-Flash Free`, `DeepSeek V4.1 Flash Free`
-  - Access: Free developer key.
+### A. Coding Assistants & General Chat (Cursor, Cline, Claude Code, Aider)
+{chr(10).join(coding_bullets)}
 
-### B. Massive Context Windows (>= 128k - 1M Tokens)
-- **Google AI Studio (Gemini API)**: 1,000,000 token context window.
-  - Base URL: `https://generativelanguage.googleapis.com/v1beta/openai/`
-  - Top Models: `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it`, `gemma-4-31b-it`
-  - Access: 15–30 RPM, 500–14.4K RPD, $0 permanently, no credit card.
-- **OpenCode Zen**: Up to 1M context on `Big Pickle`.
-- **SambaNova Cloud**: 131k context on `DeepSeek-V3.2`.
+### B. Massive Context Windows (>= 128K - 1M Tokens)
+{chr(10).join(long_ctx_bullets)}
 
 ### C. Drop-in OpenAI Compatibility (`base_url` swap)
 To use any free provider in code expecting OpenAI's client, swap `base_url` and `api_key`:
-- SambaNova: `https://api.sambanova.ai/v1`
-- Groq: `https://api.groq.com/openai/v1`
-- Google AI Studio: `https://generativelanguage.googleapis.com/v1beta/openai/`
-- DeepInfra: `https://api.deepinfra.com/v1/openai`
-- Z.AI (Zhipu): `https://open.bigmodel.cn/api/paas/v4/`
+{chr(10).join(drop_in_lines)}
 
-### D. Zero Credit Card Required (Permanently $0)
-Google AI Studio, Groq, SambaNova Cloud, OpenRouter, Cloudflare Workers AI, DeepInfra, Z.AI, Hugging Face, Cerebras (trial).
+### D. Credit Card Policy
+- **No credit card required:** {no_card_names or "None"}
+- **Card verification required:** {card_req_names or "None"}
 
 ---
 
@@ -2216,8 +2631,8 @@ Google AI Studio, Groq, SambaNova Cloud, OpenRouter, Cloudflare Workers AI, Deep
 Before generating an implementation for a user, check live availability against the FreeInference endpoint:
 
 ```bash
-# Query all models live
-curl -s {WEBSITE}/v1/models | jq '.data[] | select(.id | test("DeepSeek|Llama|Qwen"; "i")) | {{id, provider: .free_tier.provider, base_url: .free_tier.base_url, rpm: .free_tier.rpm}}'
+# Query callable free models live
+curl -s {WEBSITE}/v1/models | jq '.data[] | select(.id | test("DeepSeek|Llama|Qwen|Gemini"; "i")) | {{id, provider: .free_tier.provider, base_url: .free_tier.base_url, card_required: .free_tier.card_required, rpm: .free_tier.rpm}}'
 ```
 
 Or in Python:
@@ -2227,7 +2642,7 @@ import urllib.request, json
 req = urllib.request.Request("{WEBSITE}/v1/models", headers={{"User-Agent": "FreeInference-Agent/1.0"}})
 with urllib.request.urlopen(req) as resp:
     data = json.load(resp)
-    print(f"Catalog contains {{data['total_models']}} models across {{len(data['data'])}} entries.")
+    print(f"Catalog contains {{data['total_models']}} callable models (verified {{data['last_updated']}}).")
 ```
 
 ---
@@ -2237,14 +2652,14 @@ with urllib.request.urlopen(req) as resp:
 ```python
 from openai import OpenAI
 
-# Example: SambaNova Cloud ($0 DeepSeek-V3.2)
+# Verified active endpoint: {ex_prov['name']}
 client = OpenAI(
-    base_url="https://api.sambanova.ai/v1",
-    api_key="your-sambanova-key",
+    base_url="{ex_prov['base_url']}",
+    api_key="your-api-key",
 )
 
 response = client.chat.completions.create(
-    model="DeepSeek-V3.2",
+    model="{ex_model}",
     messages=[{{"role": "user", "content": "Write a fast binary search in Python."}}],
 )
 print(response.choices[0].message.content)
@@ -2254,8 +2669,8 @@ print(response.choices[0].message.content)
 
 ## 4. Updates & Ground Truth
 - Full interactive directory: [{WEBSITE}]({WEBSITE})
+- Concise LLM Index: [{WEBSITE}/llms.txt]({WEBSITE}/llms.txt) · Full Corpus: [{WEBSITE}/llms-full.txt]({WEBSITE}/llms-full.txt)
 - Complete Markdown Twin: [{WEBSITE}/index.md]({WEBSITE}/index.md)
-- Agent Summary: [{WEBSITE}/llms.txt]({WEBSITE}/llms.txt)
 - Atom/RSS Feed: [{WEBSITE}/feed.xml]({WEBSITE}/feed.xml)
 - Update this skill: `curl -fsSL {WEBSITE}/skill.md -o ~/.agents/skills/free-inference/SKILL.md`
 """
@@ -2276,15 +2691,16 @@ def build_feed(dist):
         if len(p["models"]) > 5:
             models_str += f", +{len(p['models']) - 5} more"
         notes = html.escape(p.get("notes", "Verified free inference tier."))
+        card_lbl = "Card required" if p.get("card_required") else "No credit card"
 
         entry_xml = f"""  <entry>
-    <title>{html.escape(p['name'])}: {html.escape(p['free_type'])} ({len(p['models'])} free models)</title>
+    <title>{html.escape(p['name'])}: {html.escape(p['free_type'])} ({count_noun(len(p['models']), 'free model')})</title>
     <link href="{WEBSITE}/providers/{p_slug}/"/>
     <id>urn:freeinference:provider:{p_slug}:{p_verified}</id>
     <updated>{p_verified}T00:00:00Z</updated>
     <summary type="html"><![CDATA[
-      <p><strong>Provider:</strong> {html.escape(p['name'])}</p>
-      <p><strong>Free Tier:</strong> {html.escape(p['free_type'])}</p>
+      <p><strong>Provider:</strong> {html.escape(p['name'])} ({card_lbl})</p>
+      <p><strong>Free Tier:</strong> {html.escape(p['free_type'])} · {html.escape(p.get('verified_method', 'docs'))}</p>
       <p><strong>Models:</strong> {models_str}</p>
       <p><strong>Notes:</strong> {notes}</p>
       <p><a href="{WEBSITE}/providers/{p_slug}/">View limits and base URLs</a></p>
@@ -2322,30 +2738,67 @@ def build_newsletter_page(dist):
         issues.append((f.stem, title, content))
 
     issues_html = ""
+    md_lines = [
+        "# The Free Inference Dispatch",
+        "",
+        "> Weekly $0 LLM quotas, newly cataloged models, and breaking changes drafted every Monday at 09:00 IST.",
+        "",
+        f"- Subscribe API: `POST {WEBSITE}/api/subscribe`",
+        f"- Atom/RSS Feed: {WEBSITE}/feed.xml",
+        f"- OpenAI Catalog: {WEBSITE}/v1/models",
+        "",
+    ]
     if issues:
         issues_html = "<h2>Recent Dispatches</h2>\n<ul class=\"dispatch-list\">\n"
+        md_lines.append("## Recent Dispatches\n")
         for stem, title, content in issues:
             issues_html += f"""  <li>
     <h3>{html.escape(title)}</h3>
     <p class=\"dmeta\">Published {html.escape(stem)} · Drafted by Antigravity Agent</p>
     <div class=\"code-box\"><pre>{html.escape(content)}</pre></div>
   </li>\n"""
+            md_lines.extend([f"### {title} ({stem})", "", content, ""])
         issues_html += "</ul>\n"
     else:
         issues_html = "<p>No dispatches published yet. The inaugural issue drops this Monday at 09:00 IST.</p>"
+        md_lines.append("No dispatches published yet.")
+
+    (ndir / "index.md").write_text("\n".join(md_lines) + "\n")
+
+    page_title = "The Free Inference Dispatch — Weekly $0 AI Inference Updates"
+    page_desc = "Weekly developer dispatch covering verified $0 LLM quotas, newly cataloged models, and rate limit changes drafted by the Antigravity Agent."
+    footer = footer_nav(VERIFIED_MAX, include_newsletter=False)
 
     html_content = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Free Inference Dispatch — Weekly $0 AI Inference Updates</title>
-<meta name="description" content="Weekly developer dispatch covering verified $0 LLM quotas, newly cataloged models, and rate limit changes drafted by the Antigravity Agent.">
+<title>{html.escape(page_title)}</title>
+<meta name="description" content="{html.escape(page_desc)}">
 <meta name="data-version" content="{DATA_VERSION}">
 <link rel="canonical" href="{WEBSITE}/newsletter/">
+<link rel="alternate" type="text/markdown" href="{WEBSITE}/newsletter/index.md">
+
+<meta property="og:site_name" content="{html.escape(TITLE)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{WEBSITE}/newsletter/">
+<meta property="og:title" content="{html.escape(page_title)}">
+<meta property="og:description" content="{html.escape(page_desc)}">
+<meta property="og:image" content="{WEBSITE}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:updated_time" content="{VERIFIED_MAX}T00:00:00Z">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html.escape(page_title)}">
+<meta name="twitter:description" content="{html.escape(page_desc)}">
+<meta name="twitter:image" content="{WEBSITE}/og-image.png">
+
 {FAVICON_TAGS}
 {PLAUSIBLE}
 {CLARITY}
+{gtag()}
 {TURNSTILE_SCRIPT}
 <link rel="stylesheet" href="/style.css">
 </head>
@@ -2363,11 +2816,15 @@ def build_newsletter_page(dist):
     {NEWSLETTER_FORM_SNIPPET}
   </section>
 
-  <p>Also available via machine feeds: <a href="/feed.xml">RSS / Atom Feed (feed.xml)</a> · <a href="/skill.md">Agent Skill (skill.md)</a> · <a href="/v1/models">OpenAI Catalog API (/v1/models)</a></p>
+  <p>Also available via machine feeds: <a href="/feed.xml">RSS / Atom Feed (feed.xml)</a> · <a href="/skill.md">Agent Skill (skill.md)</a> · <a href="/v1/models">OpenAI Catalog API (/v1/models)</a> · <a href="/newsletter/index.md">Markdown</a></p>
 
   {issues_html}
 
   <p><a href="/">← back to the full directory</a></p>
+
+  <footer>
+  {footer}
+  </footer>
 </div>
 </body>
 </html>
@@ -2384,24 +2841,28 @@ def main():
         assert not missing, f"{p['name']}: missing {missing}"
         assert p["verified_method"] in VERIFIED_METHODS, (
             f"{p['name']}: verified_method {p['verified_method']!r} not in {VERIFIED_METHODS}")
+        assert p["free_type"] in CANONICAL_FREE_TYPES, (
+            f"{p['name']}: free_type {p['free_type']!r} not in CANONICAL_FREE_TYPES")
+        assert isinstance(p.get("card_required"), bool), f"{p['name']}: card_required must be bool"
+        assert p.get("status") in PROVIDER_STATUSES, f"{p['name']}: status {p.get('status')!r} not in PROVIDER_STATUSES"
         for m in p["models"]:
             missing_m = model_required - set(m)
             assert not missing_m, f"{p['name']}/{m.get('name', '?')}: missing {missing_m}"
+            assert m.get("modality") in MODEL_MODALITIES, (
+                f"{p['name']}/{m['name']}: modality {m.get('modality')!r} not in MODEL_MODALITIES")
     dist = ROOT / "dist"
-    dist.mkdir(exist_ok=True)
-    if (dist / "providers").exists():
-        import shutil
-        valid_provider_slugs = {slug(p["name"]) for p in ROWS}
-        for d in (dist / "providers").iterdir():
-            if d.is_dir() and d.name not in valid_provider_slugs:
-                shutil.rmtree(d)
+    if dist.exists():
+        shutil.rmtree(dist)
+    dist.mkdir(parents=True, exist_ok=True)
     (dist / "data").mkdir(exist_ok=True)
     (ROOT / "README.md").write_text(build_readme())
     (dist / "index.html").write_text(build_html())
     (dist / "llms.txt").write_text(build_llms())
+    (dist / "llms-full.txt").write_text(build_llms_full())
     (dist / "index.md").write_text(build_index_md())
     (dist / "404.html").write_text(build_404())
     build_favicon(dist)
+    build_og_image(dist)
     copy_static_assets(dist)
     build_v1_endpoints(dist)
     build_skill(dist)
@@ -2431,8 +2892,7 @@ def main():
         + "\n".join(sitemap_urls) + "\n"
         "</urlset>\n"
     )
-    out = dict(DATA)
-    out["data_version"] = DATA_VERSION
+    out = dict(DATA, verified=VERIFIED_MAX, data_version=DATA_VERSION)
     (dist / "data" / "providers.json").write_text(json.dumps(out, indent=2) + "\n")
     (dist / "data" / "schema.json").write_text(json.dumps(build_schema(), indent=2) + "\n")
     recent = sorted(
@@ -2496,9 +2956,27 @@ def main():
         f"  X-Last-Verified: {VERIFIED_MAX}\n"
         f"  Cache-Control: public, max-age=3600\n"
         f"/llms.txt\n"
+        f"  Content-Type: text/plain; charset=utf-8\n"
+        f"  X-Data-Version: {DATA_VERSION}\n"
+        f"  X-Last-Verified: {VERIFIED_MAX}\n"
+        f"/llms-full.txt\n"
+        f"  Content-Type: text/plain; charset=utf-8\n"
         f"  X-Data-Version: {DATA_VERSION}\n"
         f"  X-Last-Verified: {VERIFIED_MAX}\n"
         f"/index.md\n"
+        f"  Content-Type: text/markdown; charset=utf-8\n"
+        f"  X-Data-Version: {DATA_VERSION}\n"
+        f"  X-Last-Verified: {VERIFIED_MAX}\n"
+        f"/providers/*/index.md\n"
+        f"  Content-Type: text/markdown; charset=utf-8\n"
+        f"  X-Data-Version: {DATA_VERSION}\n"
+        f"  X-Last-Verified: {VERIFIED_MAX}\n"
+        f"/free-*/index.md\n"
+        f"  Content-Type: text/markdown; charset=utf-8\n"
+        f"  X-Data-Version: {DATA_VERSION}\n"
+        f"  X-Last-Verified: {VERIFIED_MAX}\n"
+        f"/newsletter/index.md\n"
+        f"  Content-Type: text/markdown; charset=utf-8\n"
         f"  X-Data-Version: {DATA_VERSION}\n"
         f"  X-Last-Verified: {VERIFIED_MAX}\n"
         f"/providers/*\n"
@@ -2507,6 +2985,9 @@ def main():
         f"/free-*\n"
         f"  X-Data-Version: {DATA_VERSION}\n"
         f"  X-Last-Verified: {VERIFIED_MAX}\n"
+        f"/og-image.png\n"
+        f"  Content-Type: image/png\n"
+        f"  Cache-Control: public, max-age=86400\n"
         f"/favicon.*\n"
         f"  Cache-Control: public, max-age=604800, immutable\n"
         f"/apple-touch-icon.png\n"
@@ -2536,6 +3017,8 @@ def main():
     assert (dist / "favicon.ico").stat().st_size > 0, "missing favicon.ico"
     assert (dist / "favicon.svg").stat().st_size > 0, "missing favicon.svg"
     assert (dist / "apple-touch-icon.png").stat().st_size > 0, "missing apple-touch-icon.png"
+    assert (dist / "og-image.png").stat().st_size > 0, "missing og-image.png"
+    assert (dist / "llms-full.txt").stat().st_size > 0, "missing llms-full.txt"
     assert (dist / "v1" / "models").stat().st_size > 0, "missing /v1/models"
     assert (dist / "models").stat().st_size > 0, "missing /models"
     assert (dist / "v1" / "chat" / "completions").stat().st_size > 0, "missing /v1/chat/completions"
@@ -2543,9 +3026,11 @@ def main():
     assert (dist / "skills" / "free-inference" / "SKILL.md").stat().st_size > 0, "missing SKILL.md"
     assert (dist / "feed.xml").stat().st_size > 0, "missing dist/feed.xml"
     assert (dist / "newsletter" / "index.html").stat().st_size > 0, "missing newsletter page"
+    assert (dist / "newsletter" / "index.md").stat().st_size > 0, "missing newsletter markdown"
     index_html = (dist / "index.html").read_text()
     assert '<link rel="stylesheet" href="/style.css">' in index_html, "missing style.css in index.html"
     assert '<script defer src="/app.js"></script>' in index_html, "missing app.js in index.html"
+    assert 'og-image.png' in index_html, "missing og:image in index.html"
     assert index_html.count('href="/providers/') >= len(ROWS), "footer provider links missing"
     assert "FreeInference" in index_html, "brand missing from homepage title"
     assert f'name="data-version" content="{DATA_VERSION}"' in index_html, "data version missing"
@@ -2560,6 +3045,7 @@ def main():
         assert len(m.group(1)) <= 75, f"{p['name']}: title too long ({len(m.group(1))})"
         assert f'name="data-version" content="{DATA_VERSION}"' in page, f"{p['name']}: data version missing"
         assert "googletagmanager" in page, f"{p['name']}: GA4 tag missing"
+        assert "og-image.png" in page, f"{p['name']}: og:image missing"
         assert '<link rel="stylesheet" href="/style.css">' in page, f"{p['name']}: missing style.css"
         names = re.findall(r'/logos/([^"\s]+\.svg)', page)
         assert names and all((dist / "logos" / n).exists() for n in names), f"{p['name']}: logo 404 ({names})"
@@ -2574,6 +3060,7 @@ def main():
         assert f'name="data-version" content="{DATA_VERSION}"' in page, f"{s}: data version missing"
         assert f'<link rel="canonical" href="{WEBSITE}/{s}/">' in page, f"{s}: canonical URL missing"
         assert f'<link rel="alternate" type="text/markdown" href="{WEBSITE}/{s}/index.md">' in page, f"{s}: md alternate missing"
+        assert "og-image.png" in page, f"{s}: og:image missing"
         assert '<link rel="stylesheet" href="/style.css">' in page, f"{s}: missing style.css"
         names = re.findall(r'/logos/([^"\s]+\.svg)', page)
         assert names and all((dist / "logos" / n).exists() for n in names), f"{s}: logo 404 ({names})"

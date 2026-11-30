@@ -1,8 +1,8 @@
 ---
 name: free-inference
-description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 370 models.
+description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 386 models.
 version: 1.0.0
-updated: 2026-11-29
+updated: 2026-11-30
 homepage: https://freeinference.dev
 update_url: https://freeinference.dev/skills/free-inference/SKILL.md
 short_url: https://freeinference.dev/skill.md
@@ -31,7 +31,7 @@ When the user specifies a task, prioritize these verified $0 providers:
   - Top Models: `llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, `openai/gpt-oss-120b`
 - **OpenCode Zen**: Promo free (limited time) (no credit card required).
   - Base URL: `https://opencode.ai/inference/openai/v1`
-  - Top Models: `Big Pickle`, `Iceman Free`, `Inkling 2 Small Free`
+  - Top Models: `Big Pickle`, `Tidepool Alpha Free`, `Seaglass Alpha Free`
 - **Google AI Studio (Gemini API)**: Rate-limited free (no credit card required).
   - Base URL: `https://generativelanguage.googleapis.com/v1beta/openai/`
   - Top Models: `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it`
@@ -57,7 +57,7 @@ To use any free provider in code expecting OpenAI's client, swap `base_url` and 
 
 ### D. Credit Card Policy
 - **No credit card required:** Synap by Linkrra, OpenCode Zen, OpenRouter, Google AI Studio, Groq, Cloudflare Workers AI, Mistral La Plateforme, SambaNova Cloud, NVIDIA NIM, Z.AI, DeepInfra, Kilo Gateway, Nous Portal, Cohere, Requesty, OVHcloud AI Endpoints, SiliconFlow, Braintrust, Deepgram, AssemblyAI, Dots Studio, Liquid AI, Speka, Alibaba DashScope, ModelScope, AMD Developer Cloud, InferX, SCNet, AIHubMix
-- **Card verification required:** Cerebras, DeepSeek Platform, Kimi For Coding
+- **Card verification required:** Cerebras
 
 ---
 

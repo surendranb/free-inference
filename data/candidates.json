@@ -1,352 +1,70 @@
 [
   {
-    "id": "duo-chat-opus-4-8",
-    "name": "Agentic Chat (Claude Opus 4.8)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 128000,
+    "id": "google/gemma-4-31b",
+    "name": "Gemma-4-31B",
+    "provider": "Poe",
+    "provider_id": "poe",
+    "context_length": 262144,
+    "output_limit": 8192,
+    "reasoning": false,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://creator.poe.com/docs/external-applications/openai-compatible-api",
+    "api": "https://api.poe.com/v1",
+    "source": "Models.dev API",
+    "evaluation": {
+      "is_valid_free_tier": false,
+      "provider_name": "Poe",
+      "free_tier_type": "None",
+      "summary": "Poe allows users to use their existing subscription points with the API at no additional setup cost, but does not offer a standalone free developer API tier or free trial credits without a paid subscription."
+    }
+  },
+  {
+    "id": "openai/gpt-5.3-codex-spark",
+    "name": "GPT-5.3-Codex-Spark",
+    "provider": "Poe",
+    "provider_id": "poe",
+    "context_length": 128000,
+    "output_limit": 16384,
     "reasoning": true,
     "tool_call": true,
     "structured_output": false,
     "open_weights": false,
     "modalities": {
       "input": [
-        "text",
-        "image",
-        "pdf"
+        "text"
       ],
       "output": [
         "text"
       ]
     },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
+    "doc": "https://creator.poe.com/docs/external-applications/openai-compatible-api",
+    "api": "https://api.poe.com/v1",
     "source": "Models.dev API",
     "evaluation": {
       "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
+      "provider_name": "Poe",
       "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
+      "summary": "Poe allows users to use their existing subscription points with the API at no additional setup cost, but does not offer a standalone free developer API tier or free trial credits without a paid subscription."
     }
   },
   {
-    "id": "duo-chat-opus-4-5",
-    "name": "Agentic Chat (Claude Opus 4.5)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 200000,
-    "output_limit": 64000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-gpt-5-6-sol",
-    "name": "Agentic Chat (GPT-5.6 Sol)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1050000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-gpt-6-1-sol",
-    "name": "Agentic Chat (GPT-6.1 Sol)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1050000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-opus-5",
-    "name": "Agentic Chat (Claude Opus 5)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-haiku-4-5",
-    "name": "Agentic Chat (Claude Haiku 4.5)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 200000,
-    "output_limit": 64000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-gpt-6-astra",
-    "name": "Agentic Chat (GPT-6 Astra)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1050000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-gpt-5-4",
-    "name": "Agentic Chat (GPT-5.4)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1050000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-sonnet-5",
-    "name": "Agentic Chat (Claude Sonnet 5)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 64000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-gpt-5-6-terra",
-    "name": "Agentic Chat (GPT-5.6 Terra)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1050000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-fable-5-1",
-    "name": "Agentic Chat (Claude Fable 5.1)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-gpt-5-4-mini",
-    "name": "Agentic Chat (GPT-5.4 Mini)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 400000,
-    "output_limit": 128000,
+    "id": "sensenova-6.8-flash-lite",
+    "name": "SenseNova 6.8 Flash Lite",
+    "provider": "SenseNova (China)",
+    "provider_id": "sensenova",
+    "context_length": 262144,
+    "output_limit": 65536,
     "reasoning": true,
     "tool_call": true,
     "structured_output": true,
@@ -360,397 +78,55 @@
         "text"
       ]
     },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
+    "doc": "https://platform.sensenova.cn/docs",
+    "api": "https://token.sensenova.cn/v1",
     "source": "Models.dev API",
     "evaluation": {
       "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
+      "provider_name": "SenseNova",
       "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
+      "summary": "SenseNova provides an LLM API service platform in China, but there is no explicit mention of a permanent rate-limited free tier or free developer trial credits without a mandatory paid setup in the provided documentation snippet."
     }
   },
   {
-    "id": "duo-chat-sonnet-5-5",
-    "name": "Agentic Chat (Claude Sonnet 5.5)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 64000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-opus-4-7",
-    "name": "Agentic Chat (Claude Opus 4.7)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-sonnet-4-6",
-    "name": "Agentic Chat (Claude Sonnet 4.6)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-fable-5",
-    "name": "Agentic Chat (Claude Fable 5)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-gpt-5-2",
-    "name": "Agentic Chat (GPT-5.2)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 400000,
-    "output_limit": 128000,
+    "id": "reflection/beam",
+    "name": "Beam 1.0",
+    "provider": "Vercel AI Gateway",
+    "provider_id": "vercel",
+    "context_length": 1048576,
+    "output_limit": 131072,
     "reasoning": true,
     "tool_call": true,
     "structured_output": true,
-    "open_weights": false,
+    "open_weights": true,
     "modalities": {
       "input": [
-        "text",
-        "image"
+        "text"
       ],
       "output": [
         "text"
       ]
     },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "doc": "https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
     "api": "",
     "source": "Models.dev API",
     "evaluation": {
       "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
+      "provider_name": "Vercel AI Gateway",
       "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
+      "summary": "The Vercel AI Gateway is an integration interface within the Vercel AI SDK to route requests to various LLM providers. It does not provide its own free tier or inference credits; users typically need to configure their own provider API keys."
     }
   },
   {
-    "id": "duo-chat-gpt-6-sol",
-    "name": "Agentic Chat (GPT-6 Sol)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1050000,
-    "output_limit": 128000,
+    "id": "glm-5.4",
+    "name": "GLM-5.4",
+    "provider": "Zhipu AI Coding Plan",
+    "provider_id": "zhipuai-coding-plan",
+    "context_length": 1000000,
+    "output_limit": 131072,
     "reasoning": true,
     "tool_call": true,
     "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-gpt-5-5",
-    "name": "Agentic Chat (GPT-5.5)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1050000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-opus-4-6",
-    "name": "Agentic Chat (Claude Opus 4.6)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-gpt-5-6-luna",
-    "name": "Agentic Chat (GPT-5.6 Luna)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1050000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-haiku-5-5",
-    "name": "Agentic Chat (Claude Haiku 5.5)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-opus-5-5",
-    "name": "Agentic Chat (Claude Opus 5.5)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1000000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "duo-chat-gpt-6-luna",
-    "name": "Agentic Chat (GPT-6 Luna)",
-    "provider": "GitLab Duo",
-    "provider_id": "gitlab",
-    "context_length": 1050000,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
-    "api": "",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "GitLab Duo",
-      "free_tier_type": "None",
-      "summary": "GitLab Duo requires paid tiers (Premium or Ultimate) or the purchase of GitLab Credits even to access features on the GitLab Free tier, meaning there is no genuine free developer API tier."
-    }
-  },
-  {
-    "id": "nova-2-pro-v1",
-    "name": "Nova 2 Pro",
-    "provider": "Nova",
-    "provider_id": "nova",
-    "context_length": 1000000,
-    "output_limit": 64000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
     "open_weights": false,
     "modalities": {
       "input": [
@@ -763,53 +139,15 @@
         "text"
       ]
     },
-    "doc": "https://nova.amazon.com/dev/documentation",
-    "api": "https://api.nova.amazon.com/v1",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "Nova",
-      "free_tier_type": "None",
-      "summary": "The provided documentation page requires JavaScript to load and does not provide verifiable information regarding a free developer API tier for Amazon Nova."
-    }
+    "doc": "https://docs.bigmodel.cn/cn/coding-plan/overview",
+    "api": "https://open.bigmodel.cn/api/coding/paas/v4",
+    "source": "Models.dev API"
   },
   {
-    "id": "nova-2-lite-v1",
-    "name": "Nova 2 Lite",
-    "provider": "Nova",
-    "provider_id": "nova",
-    "context_length": 1000000,
-    "output_limit": 64000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "video",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://nova.amazon.com/dev/documentation",
-    "api": "https://api.nova.amazon.com/v1",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "Nova",
-      "free_tier_type": "None",
-      "summary": "The provided documentation page requires JavaScript to load and does not provide verifiable information regarding a free developer API tier for Amazon Nova."
-    }
-  },
-  {
-    "id": "qwen3.6:27b",
-    "name": "Qwen3.6 27B",
-    "provider": "Pendra",
-    "provider_id": "pendra",
+    "id": "qwen3.6",
+    "name": "Qwen3.6 35B-A3B",
+    "provider": "NaN",
+    "provider_id": "nan",
     "context_length": 262144,
     "output_limit": 65536,
     "reasoning": true,
@@ -825,48 +163,19 @@
         "text"
       ]
     },
-    "doc": "https://pendra.ai/docs/integrations/opencode",
-    "api": "https://api.pendra.ai/api/v1",
-    "source": "Models.dev API",
-    "evaluation": {
-      "is_valid_free_tier": false,
-      "provider_name": "Pendra",
-      "free_tier_type": "None",
-      "summary": "The provided documentation details how to integrate Pendra with OpenCode using an API key (starting with pdr_sk_), but contains no mention of a free tier, rate-limited free API, or trial credits."
-    }
-  },
-  {
-    "id": "mini_lm_l12_v2",
-    "name": "All-MiniLM-L12-v2",
-    "provider": "Infomaniak",
-    "provider_id": "infomaniak",
-    "context_length": 128,
-    "output_limit": 384,
-    "reasoning": false,
-    "tool_call": false,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.infomaniak.com/en/hosting/ai-services/open-source-models",
-    "api": "https://api.infomaniak.com/2/ai/${INFOMANIAK_PRODUCT_ID}/openai/v1",
+    "doc": "https://nan.builders/docs/models",
+    "api": "https://api.nan.builders/v1",
     "source": "Models.dev API"
   },
   {
-    "id": "auto-model",
-    "name": "Auto model",
+    "id": "nano-gpt-help",
+    "name": "NanoGPT Help",
     "provider": "NanoGPT",
     "provider_id": "nano-gpt",
-    "context_length": 1000000,
-    "output_limit": 1000000,
+    "context_length": 6000,
+    "output_limit": 512,
     "reasoning": false,
-    "tool_call": true,
+    "tool_call": false,
     "structured_output": false,
     "open_weights": false,
     "modalities": {
@@ -882,14 +191,14 @@
     "source": "Models.dev API"
   },
   {
-    "id": "nano-gpt-help",
-    "name": "NanoGPT Help",
+    "id": "auto-model",
+    "name": "Auto model",
     "provider": "NanoGPT",
     "provider_id": "nano-gpt",
-    "context_length": 6000,
-    "output_limit": 512,
+    "context_length": 1000000,
+    "output_limit": 1000000,
     "reasoning": false,
-    "tool_call": false,
+    "tool_call": true,
     "structured_output": false,
     "open_weights": false,
     "modalities": {
@@ -929,170 +238,78 @@
     "source": "Models.dev API"
   },
   {
-    "id": "lynkr-auto",
-    "name": "Lynkr Auto (complexity routing)",
-    "provider": "Lynkr",
-    "provider_id": "lynkr",
-    "context_length": 128000,
-    "output_limit": 8192,
-    "reasoning": false,
+    "id": "nova-2-lite-v1",
+    "name": "Nova 2 Lite",
+    "provider": "Nova",
+    "provider_id": "nova",
+    "context_length": 1000000,
+    "output_limit": 64000,
+    "reasoning": true,
     "tool_call": true,
     "structured_output": false,
     "open_weights": false,
     "modalities": {
       "input": [
-        "text"
+        "text",
+        "image",
+        "video",
+        "pdf"
       ],
       "output": [
         "text"
       ]
     },
-    "doc": "https://github.com/Fast-Editor/Lynkr",
-    "api": "http://127.0.0.1:8081/v1",
+    "doc": "https://nova.amazon.com/dev/documentation",
+    "api": "https://api.nova.amazon.com/v1",
     "source": "Models.dev API"
   },
   {
-    "id": "qwen3.6",
-    "name": "Qwen3.6 35B-A3B",
-    "provider": "NaN",
-    "provider_id": "nan",
-    "context_length": 262144,
-    "output_limit": 65536,
+    "id": "nova-2-pro-v1",
+    "name": "Nova 2 Pro",
+    "provider": "Nova",
+    "provider_id": "nova",
+    "context_length": 1000000,
+    "output_limit": 64000,
     "reasoning": true,
     "tool_call": true,
-    "structured_output": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://nova.amazon.com/dev/documentation",
+    "api": "https://api.nova.amazon.com/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "mini_lm_l12_v2",
+    "name": "All-MiniLM-L12-v2",
+    "provider": "Infomaniak",
+    "provider_id": "infomaniak",
+    "context_length": 128,
+    "output_limit": 384,
+    "reasoning": false,
+    "tool_call": false,
+    "structured_output": false,
     "open_weights": true,
     "modalities": {
       "input": [
-        "text",
-        "image"
+        "text"
       ],
       "output": [
         "text"
       ]
     },
-    "doc": "https://nan.builders/docs/models",
-    "api": "https://api.nan.builders/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "jad-ai",
-    "name": "Jad CoWork",
-    "provider": "Jad AI",
-    "provider_id": "jad-ai",
-    "context_length": 65000,
-    "output_limit": 32000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://jadai.freesrv.com/docs",
-    "api": "https://jadai.freesrv.com/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "jad-go",
-    "name": "Jad Go",
-    "provider": "Jad AI",
-    "provider_id": "jad-ai",
-    "context_length": 256000,
-    "output_limit": 16384,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://jadai.freesrv.com/docs",
-    "api": "https://jadai.freesrv.com/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "jad-code",
-    "name": "Jad Code",
-    "provider": "Jad AI",
-    "provider_id": "jad-ai",
-    "context_length": 256000,
-    "output_limit": 16384,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://jadai.freesrv.com/docs",
-    "api": "https://jadai.freesrv.com/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "azure/gpt-live-transcribe",
-    "name": "GPT Live Transcribe (Azure)",
-    "provider": "LLM Gateway",
-    "provider_id": "llmgateway-providers",
-    "context_length": 0,
-    "output_limit": 0,
-    "reasoning": false,
-    "tool_call": false,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "audio"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://llmgateway.io/docs",
-    "api": "https://api.llmgateway.io/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "azure/gpt-transcribe",
-    "name": "GPT Transcribe (Azure)",
-    "provider": "LLM Gateway",
-    "provider_id": "llmgateway-providers",
-    "context_length": 0,
-    "output_limit": 0,
-    "reasoning": false,
-    "tool_call": false,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "audio"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://llmgateway.io/docs",
-    "api": "https://api.llmgateway.io/v1",
+    "doc": "https://www.infomaniak.com/en/hosting/ai-services/open-source-models",
+    "api": "https://api.infomaniak.com/2/ai/${INFOMANIAK_PRODUCT_ID}/openai/v1",
     "source": "Models.dev API"
   },
   {
@@ -1216,230 +433,37 @@
     "source": "Models.dev API"
   },
   {
-    "id": "custom",
-    "name": "Custom Model",
-    "provider": "DevPass (LLM Gateway)",
-    "provider_id": "llmgateway",
-    "context_length": 128000,
-    "output_limit": 16384,
-    "reasoning": false,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://llmgateway.io/docs",
-    "api": "https://api.llmgateway.io/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "gpt-live-transcribe",
-    "name": "GPT-Live-Transcribe",
-    "provider": "DevPass (LLM Gateway)",
-    "provider_id": "llmgateway",
-    "context_length": 0,
-    "output_limit": 0,
-    "reasoning": false,
-    "tool_call": false,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "audio"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://llmgateway.io/docs",
-    "api": "https://api.llmgateway.io/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "gpt-transcribe",
-    "name": "GPT-Transcribe",
-    "provider": "DevPass (LLM Gateway)",
-    "provider_id": "llmgateway",
-    "context_length": 0,
-    "output_limit": 0,
-    "reasoning": false,
-    "tool_call": false,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "audio"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://llmgateway.io/docs",
-    "api": "https://api.llmgateway.io/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "glm-5.4",
-    "name": "GLM-5.4",
-    "provider": "Zhipu AI Coding Plan",
-    "provider_id": "zhipuai-coding-plan",
-    "context_length": 1000000,
-    "output_limit": 131072,
+    "id": "duo-chat-opus-4-5",
+    "name": "Agentic Chat (Claude Opus 4.5)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 200000,
+    "output_limit": 64000,
     "reasoning": true,
     "tool_call": true,
-    "structured_output": true,
+    "structured_output": false,
     "open_weights": false,
     "modalities": {
       "input": [
         "text",
         "image",
-        "video",
         "pdf"
       ],
       "output": [
         "text"
       ]
     },
-    "doc": "https://docs.bigmodel.cn/cn/coding-plan/overview",
-    "api": "https://open.bigmodel.cn/api/coding/paas/v4",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "Prism-ML/Ternary-Bonsai-27B",
-    "name": "Ternary Bonsai 27B",
-    "provider": "Together AI",
-    "provider_id": "togetherai",
-    "context_length": 262144,
-    "output_limit": 65536,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.together.ai/docs/serverless-models",
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
     "api": "",
     "source": "Models.dev API"
   },
   {
-    "id": "GLM-5.1",
-    "name": "GLM-5.1",
-    "provider": "SCNet Token Plan",
-    "provider_id": "scnet-token-plan",
-    "context_length": 200000,
-    "output_limit": 131072,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/plans/token-plan.html",
-    "api": "https://api.scnet.cn/api/llm/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "Beam-1.0-501B-A23B",
-    "name": "Beam 1.0 501B A23B",
-    "provider": "Reflection",
-    "provider_id": "reflection",
-    "context_length": 1048576,
-    "output_limit": 131072,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://developers.reflection.ai/models",
-    "api": "https://api.reflection.ai/openai/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "mimo-v2.6-pro",
-    "name": "MiMo-V2.6-Pro",
-    "provider": "Xiaomi Token Plan (China)",
-    "provider_id": "xiaomi-token-plan-cn",
-    "context_length": 1048576,
-    "output_limit": 131072,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "audio",
-        "video"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://platform.xiaomimimo.com/#/docs",
-    "api": "https://token-plan-cn.xiaomimimo.com/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "deepseek-r1-distill-qwen-1-5b",
-    "name": "DeepSeek R1 Distill Qwen 1.5B",
-    "provider": "Alibaba (China)",
-    "provider_id": "alibaba-cn",
-    "context_length": 32768,
-    "output_limit": 16384,
-    "reasoning": true,
-    "tool_call": false,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.alibabacloud.com/help/en/model-studio/models",
-    "api": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "glm-5.4",
-    "name": "GLM-5.4",
-    "provider": "Z.AI Coding Plan",
-    "provider_id": "zai-coding-plan",
-    "context_length": 1000000,
-    "output_limit": 131072,
+    "id": "duo-chat-gpt-5-6-luna",
+    "name": "Agentic Chat (GPT-5.6 Luna)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1050000,
+    "output_limit": 128000,
     "reasoning": true,
     "tool_call": true,
     "structured_output": true,
@@ -1448,125 +472,177 @@
       "input": [
         "text",
         "image",
-        "video",
         "pdf"
       ],
       "output": [
         "text"
       ]
     },
-    "doc": "https://docs.z.ai/devpack/overview",
-    "api": "https://api.z.ai/api/coding/paas/v4",
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
     "source": "Models.dev API"
   },
   {
-    "id": "mimo-v2.6-pro",
-    "name": "MiMo-V2.6-Pro",
-    "provider": "Xiaomi Token Plan (Europe)",
-    "provider_id": "xiaomi-token-plan-ams",
-    "context_length": 1048576,
-    "output_limit": 131072,
+    "id": "duo-chat-gpt-5-6-sol",
+    "name": "Agentic Chat (GPT-5.6 Sol)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1050000,
+    "output_limit": 128000,
     "reasoning": true,
     "tool_call": true,
     "structured_output": true,
-    "open_weights": true,
+    "open_weights": false,
     "modalities": {
       "input": [
         "text",
         "image",
-        "audio",
-        "video"
+        "pdf"
       ],
       "output": [
         "text"
       ]
     },
-    "doc": "https://platform.xiaomimimo.com/#/docs",
-    "api": "https://token-plan-ams.xiaomimimo.com/v1",
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
     "source": "Models.dev API"
   },
   {
-    "id": "agnes-3.0-flash",
-    "name": "Agnes 3.0 Flash",
-    "provider": "Agnes AI",
-    "provider_id": "agnes",
-    "context_length": 512000,
-    "output_limit": 65536,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://agnes-ai.com/doc",
-    "api": "https://apihub.agnes-ai.com/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "agnes-2.5-flash",
-    "name": "Agnes 2.5 Flash",
-    "provider": "Agnes AI",
-    "provider_id": "agnes",
-    "context_length": 512000,
-    "output_limit": 65536,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://agnes-ai.com/doc",
-    "api": "https://apihub.agnes-ai.com/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "beam-1-0:free",
-    "name": "Beam 1.0 (Free)",
-    "provider": "Kenari",
-    "provider_id": "kenari",
-    "context_length": 262144,
-    "output_limit": 131072,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://kenari.id/docs",
-    "api": "https://kenari.id/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "longcat-2-5:free",
-    "name": "LongCat-2.5",
-    "provider": "Kenari",
-    "provider_id": "kenari",
+    "id": "duo-chat-opus-5",
+    "name": "Agentic Chat (Claude Opus 5)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
     "context_length": 1000000,
-    "output_limit": 262144,
+    "output_limit": 128000,
     "reasoning": true,
     "tool_call": true,
     "structured_output": false,
-    "open_weights": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-fable-5",
+    "name": "Agentic Chat (Claude Fable 5)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1000000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-sonnet-5",
+    "name": "Agentic Chat (Claude Sonnet 5)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1000000,
+    "output_limit": 64000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-fable-5-1",
+    "name": "Agentic Chat (Claude Fable 5.1)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1000000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-sonnet-5-5",
+    "name": "Agentic Chat (Claude Sonnet 5.5)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1000000,
+    "output_limit": 64000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-gpt-5-2",
+    "name": "Agentic Chat (GPT-5.2)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 400000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
     "modalities": {
       "input": [
         "text",
@@ -1576,13 +652,410 @@
         "text"
       ]
     },
-    "doc": "https://kenari.id/docs",
-    "api": "https://kenari.id/v1",
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
     "source": "Models.dev API"
   },
   {
-    "id": "doubao-seed-2.1-pro",
-    "name": "Seed 2.1 Pro",
+    "id": "duo-chat-gpt-6-1-sol",
+    "name": "Agentic Chat (GPT-6.1 Sol)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1050000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-opus-5-5",
+    "name": "Agentic Chat (Claude Opus 5.5)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1000000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-opus-4-8",
+    "name": "Agentic Chat (Claude Opus 4.8)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1000000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-opus-4-6",
+    "name": "Agentic Chat (Claude Opus 4.6)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1000000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-gpt-6-luna",
+    "name": "Agentic Chat (GPT-6 Luna)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1050000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-gpt-5-4",
+    "name": "Agentic Chat (GPT-5.4)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1050000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-haiku-4-5",
+    "name": "Agentic Chat (Claude Haiku 4.5)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 200000,
+    "output_limit": 64000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-gpt-6-sol",
+    "name": "Agentic Chat (GPT-6 Sol)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1050000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-gpt-5-5",
+    "name": "Agentic Chat (GPT-5.5)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1050000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-haiku-5-5",
+    "name": "Agentic Chat (Claude Haiku 5.5)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1000000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-gpt-5-4-mini",
+    "name": "Agentic Chat (GPT-5.4 Mini)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 400000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-gpt-6-astra",
+    "name": "Agentic Chat (GPT-6 Astra)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1050000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-opus-4-7",
+    "name": "Agentic Chat (Claude Opus 4.7)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1000000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-gpt-5-6-terra",
+    "name": "Agentic Chat (GPT-5.6 Terra)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1050000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "duo-chat-sonnet-4-6",
+    "name": "Agentic Chat (Claude Sonnet 4.6)",
+    "provider": "GitLab Duo",
+    "provider_id": "gitlab",
+    "context_length": 1000000,
+    "output_limit": 128000,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.gitlab.com/user/duo_agent_platform/",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "lynkr-auto",
+    "name": "Lynkr Auto (complexity routing)",
+    "provider": "Lynkr",
+    "provider_id": "lynkr",
+    "context_length": 128000,
+    "output_limit": 8192,
+    "reasoning": false,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://github.com/Fast-Editor/Lynkr",
+    "api": "http://127.0.0.1:8081/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "doubao-seed-evolving",
+    "name": "Seed Evolving",
     "provider": "Volcengine Ark Coding Plan",
     "provider_id": "volcengine-coding-plan",
     "context_length": 1024000,
@@ -1606,12 +1079,12 @@
     "source": "Models.dev API"
   },
   {
-    "id": "doubao-seed-evolving",
-    "name": "Seed Evolving",
+    "id": "kimi-k2.8-preview",
+    "name": "Kimi K2.8 Preview",
     "provider": "Volcengine Ark Coding Plan",
     "provider_id": "volcengine-coding-plan",
-    "context_length": 1024000,
-    "output_limit": 256000,
+    "context_length": 1048576,
+    "output_limit": 131072,
     "reasoning": true,
     "tool_call": true,
     "structured_output": true,
@@ -1657,12 +1130,12 @@
     "source": "Models.dev API"
   },
   {
-    "id": "glm-5.4",
-    "name": "GLM-5.4",
+    "id": "doubao-seed-2.1-pro",
+    "name": "Seed 2.1 Pro",
     "provider": "Volcengine Ark Coding Plan",
     "provider_id": "volcengine-coding-plan",
-    "context_length": 1000000,
-    "output_limit": 131072,
+    "context_length": 1024000,
+    "output_limit": 256000,
     "reasoning": true,
     "tool_call": true,
     "structured_output": true,
@@ -1671,8 +1144,7 @@
       "input": [
         "text",
         "image",
-        "video",
-        "pdf"
+        "video"
       ],
       "output": [
         "text"
@@ -1709,11 +1181,11 @@
     "source": "Models.dev API"
   },
   {
-    "id": "kimi-k2.8-preview",
-    "name": "Kimi K2.8 Preview",
+    "id": "glm-5.4",
+    "name": "GLM-5.4",
     "provider": "Volcengine Ark Coding Plan",
     "provider_id": "volcengine-coding-plan",
-    "context_length": 1048576,
+    "context_length": 1000000,
     "output_limit": 131072,
     "reasoning": true,
     "tool_call": true,
@@ -1723,7 +1195,8 @@
       "input": [
         "text",
         "image",
-        "video"
+        "video",
+        "pdf"
       ],
       "output": [
         "text"
@@ -1734,10 +1207,33 @@
     "source": "Models.dev API"
   },
   {
-    "id": "mimo-v2.6-pro",
-    "name": "MiMo-V2.6-Pro",
-    "provider": "Xiaomi Token Plan (Singapore)",
-    "provider_id": "xiaomi-token-plan-sgp",
+    "id": "iceman-contributor-free",
+    "name": "Iceman Contributor Free",
+    "provider": "OpenCode Go",
+    "provider_id": "opencode-go",
+    "context_length": 262144,
+    "output_limit": 131072,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://opencode.ai/v2/docs/console/go/",
+    "api": "https://opencode.ai/inference/go/openai/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "beam-contributor",
+    "name": "Beam Contributor",
+    "provider": "OpenCode Go",
+    "provider_id": "opencode-go",
     "context_length": 1048576,
     "output_limit": 131072,
     "reasoning": true,
@@ -1746,17 +1242,206 @@
     "open_weights": true,
     "modalities": {
       "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://opencode.ai/v2/docs/console/go/",
+    "api": "https://opencode.ai/inference/go/openai/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "qwen3.5-9b",
+    "name": "Qwen3.5 9B",
+    "provider": "QVAC",
+    "provider_id": "qvac",
+    "context_length": 32768,
+    "output_limit": 8192,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": true,
+    "modalities": {
+      "input": [
         "text",
         "image",
-        "audio",
         "video"
       ],
       "output": [
         "text"
       ]
     },
-    "doc": "https://platform.xiaomimimo.com/#/docs",
-    "api": "https://token-plan-sgp.xiaomimimo.com/v1",
+    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "qwen3.5-4b",
+    "name": "Qwen3.5 4B",
+    "provider": "QVAC",
+    "provider_id": "qvac",
+    "context_length": 32768,
+    "output_limit": 8192,
+    "reasoning": false,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "qwen3.5-0.8b",
+    "name": "Qwen3.5 0.8B",
+    "provider": "QVAC",
+    "provider_id": "qvac",
+    "context_length": 32768,
+    "output_limit": 8192,
+    "reasoning": false,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "qwen3.6-35b-a3b",
+    "name": "Qwen3.6 35B-A3B",
+    "provider": "QVAC",
+    "provider_id": "qvac",
+    "context_length": 262144,
+    "output_limit": 65536,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "qwen3.5-2b",
+    "name": "Qwen3.5 2B",
+    "provider": "QVAC",
+    "provider_id": "qvac",
+    "context_length": 32768,
+    "output_limit": 8192,
+    "reasoning": false,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "qwen3.6-27b",
+    "name": "Qwen3.6 27B",
+    "provider": "QVAC",
+    "provider_id": "qvac",
+    "context_length": 262144,
+    "output_limit": 65536,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
+    "api": "",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "openai/gpt-transcribe",
+    "name": "GPT Transcribe (OpenAI)",
+    "provider": "LLM Gateway",
+    "provider_id": "llmgateway-providers",
+    "context_length": 0,
+    "output_limit": 0,
+    "reasoning": false,
+    "tool_call": false,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://llmgateway.io/docs",
+    "api": "https://api.llmgateway.io/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "openai/gpt-live-transcribe",
+    "name": "GPT Live Transcribe (OpenAI)",
+    "provider": "LLM Gateway",
+    "provider_id": "llmgateway-providers",
+    "context_length": 0,
+    "output_limit": 0,
+    "reasoning": false,
+    "tool_call": false,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://llmgateway.io/docs",
+    "api": "https://api.llmgateway.io/v1",
     "source": "Models.dev API"
   },
   {
@@ -1808,16 +1493,42 @@
     "source": "Models.dev API"
   },
   {
-    "id": "zdev",
-    "name": "ZDev",
-    "provider": "Zeldoc",
-    "provider_id": "zeldoc",
-    "context_length": 1000000,
+    "id": "mimo-v2.6-pro",
+    "name": "MiMo-V2.6-Pro",
+    "provider": "Xiaomi Token Plan (China)",
+    "provider_id": "xiaomi-token-plan-cn",
+    "context_length": 1048576,
     "output_limit": 131072,
     "reasoning": true,
     "tool_call": true,
     "structured_output": true,
-    "open_weights": false,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://platform.xiaomimimo.com/#/docs",
+    "api": "https://token-plan-cn.xiaomimimo.com/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "qwen3.6:27b",
+    "name": "Qwen3.6 27B",
+    "provider": "Pendra",
+    "provider_id": "pendra",
+    "context_length": 262144,
+    "output_limit": 65536,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": true,
     "modalities": {
       "input": [
         "text",
@@ -1827,229 +1538,16 @@
         "text"
       ]
     },
-    "doc": "https://docs.zeldoc.ai",
-    "api": "https://api.zeldoc.ai/v1",
+    "doc": "https://pendra.ai/docs/integrations/opencode",
+    "api": "https://api.pendra.ai/api/v1",
     "source": "Models.dev API"
   },
   {
-    "id": "apodex/apodex-1.1-mini",
-    "name": "Apodex 1.1 Mini",
-    "provider": "Novita AI",
-    "provider_id": "novita-ai",
-    "context_length": 262144,
-    "output_limit": 262144,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://novita.ai/docs/guides/introduction",
-    "api": "https://api.novita.ai/openai",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "qwen3.6-35b-a3b",
-    "name": "Qwen3.6 35B-A3B",
-    "provider": "QVAC",
-    "provider_id": "qvac",
-    "context_length": 262144,
-    "output_limit": 65536,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
-    "api": "",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "qwen3.5-9b",
-    "name": "Qwen3.5 9B",
-    "provider": "QVAC",
-    "provider_id": "qvac",
-    "context_length": 32768,
-    "output_limit": 8192,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
-    "api": "",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "qwen3.6-27b",
-    "name": "Qwen3.6 27B",
-    "provider": "QVAC",
-    "provider_id": "qvac",
-    "context_length": 262144,
-    "output_limit": 65536,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "video"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
-    "api": "",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "qwen3.5-0.8b",
-    "name": "Qwen3.5 0.8B",
-    "provider": "QVAC",
-    "provider_id": "qvac",
-    "context_length": 32768,
-    "output_limit": 8192,
-    "reasoning": false,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
-    "api": "",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "qwen3.5-4b",
-    "name": "Qwen3.5 4B",
-    "provider": "QVAC",
-    "provider_id": "qvac",
-    "context_length": 32768,
-    "output_limit": 8192,
-    "reasoning": false,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
-    "api": "",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "qwen3.5-2b",
-    "name": "Qwen3.5 2B",
-    "provider": "QVAC",
-    "provider_id": "qvac",
-    "context_length": 32768,
-    "output_limit": 8192,
-    "reasoning": false,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.npmjs.com/package/@qvac/ai-sdk-provider",
-    "api": "",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "poolside/laguna-s-2.1",
-    "name": "Laguna S 2.1",
-    "provider": "Poolside",
-    "provider_id": "poolside",
-    "context_length": 1048576,
-    "output_limit": 32768,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://platform.poolside.ai",
-    "api": "https://inference.poolside.ai/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "poolside/laguna-m.1",
-    "name": "Laguna M.1",
-    "provider": "Poolside",
-    "provider_id": "poolside",
-    "context_length": 262144,
-    "output_limit": 32768,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://platform.poolside.ai",
-    "api": "https://inference.poolside.ai/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "reflection/beam",
-    "name": "Beam 1.0",
-    "provider": "Vercel AI Gateway",
-    "provider_id": "vercel",
-    "context_length": 1048576,
+    "id": "GLM-5.1",
+    "name": "GLM-5.1",
+    "provider": "SCNet Token Plan",
+    "provider_id": "scnet-token-plan",
+    "context_length": 200000,
     "output_limit": 131072,
     "reasoning": true,
     "tool_call": true,
@@ -2063,8 +1561,8 @@
         "text"
       ]
     },
-    "doc": "https://github.com/vercel/ai/tree/5eb85cc45a259553501f535b8ac79a77d0e79223/packages/gateway",
-    "api": "",
+    "doc": "https://www.scnet.cn/ac/openapi/doc/2.0/moduleapi/plans/token-plan.html",
+    "api": "https://api.scnet.cn/api/llm/v1",
     "source": "Models.dev API"
   },
   {
@@ -2117,16 +1615,16 @@
     "source": "Models.dev API"
   },
   {
-    "id": "iceman-contributor-free",
-    "name": "Iceman Contributor Free",
-    "provider": "OpenCode Go",
-    "provider_id": "opencode-go",
-    "context_length": 262144,
+    "id": "Beam-1.0-501B-A23B",
+    "name": "Beam 1.0 501B A23B",
+    "provider": "Reflection",
+    "provider_id": "reflection",
+    "context_length": 1048576,
     "output_limit": 131072,
     "reasoning": true,
     "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
+    "structured_output": true,
+    "open_weights": true,
     "modalities": {
       "input": [
         "text"
@@ -2135,67 +1633,141 @@
         "text"
       ]
     },
-    "doc": "https://opencode.ai/v2/docs/console/go/",
-    "api": "https://opencode.ai/inference/go/openai/v1",
+    "doc": "https://developers.reflection.ai/models",
+    "api": "https://api.reflection.ai/openai/v1",
     "source": "Models.dev API"
   },
   {
-    "id": "hungerg-free",
-    "name": "HungerG Free",
-    "provider": "OpenCode Go",
-    "provider_id": "opencode-go",
-    "context_length": 1000000,
-    "output_limit": 65536,
+    "id": "glm-5.1",
+    "name": "GLM-5.1",
+    "provider": "Alibaba Token Plan",
+    "provider_id": "alibaba-token-plan",
+    "context_length": 202752,
+    "output_limit": 128000,
     "reasoning": true,
     "tool_call": true,
-    "structured_output": false,
+    "structured_output": true,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://www.alibabacloud.com/help/en/model-studio/token-plan-overview",
+    "api": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "qwen4-max",
+    "name": "Qwen4 Max",
+    "provider": "Alibaba Token Plan",
+    "provider_id": "alibaba-token-plan",
+    "context_length": 1000000,
+    "output_limit": 262144,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
     "open_weights": false,
     "modalities": {
       "input": [
         "text",
         "image",
+        "video",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://www.alibabacloud.com/help/en/model-studio/token-plan-overview",
+    "api": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "mimo-v2.6-pro",
+    "name": "MiMo-V2.6-Pro",
+    "provider": "Xiaomi Token Plan (Singapore)",
+    "provider_id": "xiaomi-token-plan-sgp",
+    "context_length": 1048576,
+    "output_limit": 131072,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "audio",
         "video"
       ],
       "output": [
         "text"
       ]
     },
-    "doc": "https://opencode.ai/v2/docs/console/go/",
-    "api": "https://opencode.ai/inference/go/openai/v1",
+    "doc": "https://platform.xiaomimimo.com/#/docs",
+    "api": "https://token-plan-sgp.xiaomimimo.com/v1",
     "source": "Models.dev API"
   },
   {
-    "id": "openai/gpt-5.3-codex-spark",
-    "name": "GPT-5.3-Codex-Spark",
-    "provider": "Poe",
-    "provider_id": "poe",
-    "context_length": 128000,
-    "output_limit": 16384,
-    "reasoning": true,
-    "tool_call": true,
+    "id": "faster-whisper-large-v3",
+    "name": "Faster Whisper Large v3",
+    "provider": "Regolo AI",
+    "provider_id": "regolo-ai",
+    "context_length": 448,
+    "output_limit": 448,
+    "reasoning": false,
+    "tool_call": false,
     "structured_output": false,
-    "open_weights": false,
+    "open_weights": true,
     "modalities": {
       "input": [
-        "text"
+        "audio"
       ],
       "output": [
         "text"
       ]
     },
-    "doc": "https://creator.poe.com/docs/external-applications/openai-compatible-api",
-    "api": "https://api.poe.com/v1",
+    "doc": "https://docs.regolo.ai/",
+    "api": "https://api.regolo.ai/v1",
     "source": "Models.dev API"
   },
   {
-    "id": "google/gemma-4-31b",
-    "name": "Gemma-4-31B",
-    "provider": "Poe",
-    "provider_id": "poe",
-    "context_length": 262144,
-    "output_limit": 8192,
+    "id": "brick-v1-beta",
+    "name": "Brick v1 Beta",
+    "provider": "Regolo AI",
+    "provider_id": "regolo-ai",
+    "context_length": 100000,
+    "output_limit": 15000,
     "reasoning": false,
     "tool_call": true,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.regolo.ai/",
+    "api": "https://api.regolo.ai/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "deepseek-ocr-2",
+    "name": "DeepSeek OCR 2",
+    "provider": "Regolo AI",
+    "provider_id": "regolo-ai",
+    "context_length": 4000,
+    "output_limit": 4000,
+    "reasoning": false,
+    "tool_call": false,
     "structured_output": false,
     "open_weights": true,
     "modalities": {
@@ -2207,8 +1779,155 @@
         "text"
       ]
     },
-    "doc": "https://creator.poe.com/docs/external-applications/openai-compatible-api",
-    "api": "https://api.poe.com/v1",
+    "doc": "https://docs.regolo.ai/",
+    "api": "https://api.regolo.ai/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "mimo-v2.6-pro",
+    "name": "MiMo-V2.6-Pro",
+    "provider": "Xiaomi Token Plan (Europe)",
+    "provider_id": "xiaomi-token-plan-ams",
+    "context_length": 1048576,
+    "output_limit": 131072,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://platform.xiaomimimo.com/#/docs",
+    "api": "https://token-plan-ams.xiaomimimo.com/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "agnes-2.5-flash",
+    "name": "Agnes 2.5 Flash",
+    "provider": "Agnes AI",
+    "provider_id": "agnes",
+    "context_length": 512000,
+    "output_limit": 65536,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://agnes-ai.com/en/docs/overview",
+    "api": "https://apihub.agnes-ai.com/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "agnes-3.0-flash",
+    "name": "Agnes 3.0 Flash",
+    "provider": "Agnes AI",
+    "provider_id": "agnes",
+    "context_length": 512000,
+    "output_limit": 65536,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://agnes-ai.com/en/docs/overview",
+    "api": "https://apihub.agnes-ai.com/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "glm-5.4",
+    "name": "GLM-5.4",
+    "provider": "Z.AI Coding Plan",
+    "provider_id": "zai-coding-plan",
+    "context_length": 1000000,
+    "output_limit": 131072,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.z.ai/devpack/overview",
+    "api": "https://api.z.ai/api/coding/paas/v4",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "beam-1-0:free",
+    "name": "Beam 1.0 (Free)",
+    "provider": "Kenari",
+    "provider_id": "kenari",
+    "context_length": 262144,
+    "output_limit": 131072,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://kenari.id/docs",
+    "api": "https://kenari.id/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "zdev",
+    "name": "ZDev",
+    "provider": "Zeldoc",
+    "provider_id": "zeldoc",
+    "context_length": 1000000,
+    "output_limit": 131072,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://docs.zeldoc.ai",
+    "api": "https://api.zeldoc.ai/v1",
     "source": "Models.dev API"
   },
   {
@@ -2258,126 +1977,6 @@
     "source": "Models.dev API"
   },
   {
-    "id": "glm-5.1",
-    "name": "GLM-5.1",
-    "provider": "Alibaba Token Plan",
-    "provider_id": "alibaba-token-plan",
-    "context_length": 202752,
-    "output_limit": 128000,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.alibabacloud.com/help/en/model-studio/token-plan-overview",
-    "api": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "qwen4-max",
-    "name": "Qwen4 Max",
-    "provider": "Alibaba Token Plan",
-    "provider_id": "alibaba-token-plan",
-    "context_length": 1000000,
-    "output_limit": 262144,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image",
-        "video",
-        "pdf"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://www.alibabacloud.com/help/en/model-studio/token-plan-overview",
-    "api": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "deepseek-ocr-2",
-    "name": "DeepSeek OCR 2",
-    "provider": "Regolo AI",
-    "provider_id": "regolo-ai",
-    "context_length": 4000,
-    "output_limit": 4000,
-    "reasoning": false,
-    "tool_call": false,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.regolo.ai/",
-    "api": "https://api.regolo.ai/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "brick-v1-beta",
-    "name": "Brick v1 Beta",
-    "provider": "Regolo AI",
-    "provider_id": "regolo-ai",
-    "context_length": 100000,
-    "output_limit": 15000,
-    "reasoning": false,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.regolo.ai/",
-    "api": "https://api.regolo.ai/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "faster-whisper-large-v3",
-    "name": "Faster Whisper Large v3",
-    "provider": "Regolo AI",
-    "provider_id": "regolo-ai",
-    "context_length": 448,
-    "output_limit": 448,
-    "reasoning": false,
-    "tool_call": false,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "audio"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://docs.regolo.ai/",
-    "api": "https://api.regolo.ai/v1",
-    "source": "Models.dev API"
-  },
-  {
     "id": "qwen/qwen3-30b-a3b-2507",
     "name": "Qwen3 30B A3B 2507",
     "provider": "LMStudio",
@@ -2401,6 +2000,147 @@
     "source": "Models.dev API"
   },
   {
+    "id": "poolside/laguna-m.1",
+    "name": "Laguna M.1",
+    "provider": "Poolside",
+    "provider_id": "poolside",
+    "context_length": 262144,
+    "output_limit": 32768,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://platform.poolside.ai",
+    "api": "https://inference.poolside.ai/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "poolside/laguna-s-2.1",
+    "name": "Laguna S 2.1",
+    "provider": "Poolside",
+    "provider_id": "poolside",
+    "context_length": 1048576,
+    "output_limit": 32768,
+    "reasoning": true,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://platform.poolside.ai",
+    "api": "https://inference.poolside.ai/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "gpt-transcribe",
+    "name": "GPT-Transcribe",
+    "provider": "DevPass (LLM Gateway)",
+    "provider_id": "llmgateway",
+    "context_length": 0,
+    "output_limit": 0,
+    "reasoning": false,
+    "tool_call": false,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://llmgateway.io/docs",
+    "api": "https://api.llmgateway.io/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "custom",
+    "name": "Custom Model",
+    "provider": "DevPass (LLM Gateway)",
+    "provider_id": "llmgateway",
+    "context_length": 128000,
+    "output_limit": 16384,
+    "reasoning": false,
+    "tool_call": true,
+    "structured_output": true,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://llmgateway.io/docs",
+    "api": "https://api.llmgateway.io/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "gpt-live-transcribe",
+    "name": "GPT-Live-Transcribe",
+    "provider": "DevPass (LLM Gateway)",
+    "provider_id": "llmgateway",
+    "context_length": 0,
+    "output_limit": 0,
+    "reasoning": false,
+    "tool_call": false,
+    "structured_output": false,
+    "open_weights": false,
+    "modalities": {
+      "input": [
+        "text",
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://llmgateway.io/docs",
+    "api": "https://api.llmgateway.io/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "gemma-4-E4B-it-MLX-4bit",
+    "name": "Gemma 4 E4B Instruct (MLX 4-bit)",
+    "provider": "Atomic Chat",
+    "provider_id": "atomic-chat",
+    "context_length": 32768,
+    "output_limit": 8192,
+    "reasoning": false,
+    "tool_call": false,
+    "structured_output": false,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://atomic.chat",
+    "api": "http://127.0.0.1:1337/v1",
+    "source": "Models.dev API"
+  },
+  {
     "id": "Qwen3_5-9B-Q4_K_M",
     "name": "Qwen 3.5 9B (Q4_K_M)",
     "provider": "Atomic Chat",
@@ -2415,6 +2155,29 @@
       "input": [
         "text",
         "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "doc": "https://atomic.chat",
+    "api": "http://127.0.0.1:1337/v1",
+    "source": "Models.dev API"
+  },
+  {
+    "id": "Meta-Llama-3_1-8B-Instruct-GGUF",
+    "name": "Meta Llama 3.1 8B Instruct (GGUF)",
+    "provider": "Atomic Chat",
+    "provider_id": "atomic-chat",
+    "context_length": 131072,
+    "output_limit": 4096,
+    "reasoning": false,
+    "tool_call": true,
+    "structured_output": false,
+    "open_weights": true,
+    "modalities": {
+      "input": [
+        "text"
       ],
       "output": [
         "text"
@@ -2469,122 +2232,6 @@
     },
     "doc": "https://atomic.chat",
     "api": "http://127.0.0.1:1337/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "gemma-4-E4B-it-MLX-4bit",
-    "name": "Gemma 4 E4B Instruct (MLX 4-bit)",
-    "provider": "Atomic Chat",
-    "provider_id": "atomic-chat",
-    "context_length": 32768,
-    "output_limit": 8192,
-    "reasoning": false,
-    "tool_call": false,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://atomic.chat",
-    "api": "http://127.0.0.1:1337/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "Meta-Llama-3_1-8B-Instruct-GGUF",
-    "name": "Meta Llama 3.1 8B Instruct (GGUF)",
-    "provider": "Atomic Chat",
-    "provider_id": "atomic-chat",
-    "context_length": 131072,
-    "output_limit": 4096,
-    "reasoning": false,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://atomic.chat",
-    "api": "http://127.0.0.1:1337/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "reflection/beam:free",
-    "name": "Beam 1.0",
-    "provider": "CommandCode",
-    "provider_id": "commandcode",
-    "context_length": 1048576,
-    "output_limit": 131072,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://commandcode.ai/docs/provider",
-    "api": "https://api.commandcode.ai/provider/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "poolside/laguna-s-2.1-free",
-    "name": "Laguna S 2.1",
-    "provider": "CommandCode",
-    "provider_id": "commandcode",
-    "context_length": 256000,
-    "output_limit": 32768,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": false,
-    "open_weights": true,
-    "modalities": {
-      "input": [
-        "text"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://commandcode.ai/docs/provider",
-    "api": "https://api.commandcode.ai/provider/v1",
-    "source": "Models.dev API"
-  },
-  {
-    "id": "sensenova-6.8-flash-lite",
-    "name": "SenseNova 6.8 Flash Lite",
-    "provider": "SenseNova (China)",
-    "provider_id": "sensenova",
-    "context_length": 262144,
-    "output_limit": 65536,
-    "reasoning": true,
-    "tool_call": true,
-    "structured_output": true,
-    "open_weights": false,
-    "modalities": {
-      "input": [
-        "text",
-        "image"
-      ],
-      "output": [
-        "text"
-      ]
-    },
-    "doc": "https://platform.sensenova.cn/docs",
-    "api": "https://token.sensenova.cn/v1",
     "source": "Models.dev API"
   }
 ]

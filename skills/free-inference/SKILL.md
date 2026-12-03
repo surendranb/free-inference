@@ -1,8 +1,8 @@
 ---
 name: free-inference
-description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 364 models.
+description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 385 models.
 version: 1.0.0
-updated: 2026-12-01
+updated: 2026-12-03
 homepage: https://freeinference.dev
 update_url: https://freeinference.dev/skills/free-inference/SKILL.md
 short_url: https://freeinference.dev/skill.md
@@ -56,8 +56,8 @@ To use any free provider in code expecting OpenAI's client, swap `base_url` and 
 - Mistral La Plateforme: `https://api.mistral.ai/v1`
 
 ### D. Credit Card Policy
-- **No credit card required:** Synap by Linkrra, OpenCode Zen, OpenRouter, Google AI Studio, Groq, Cloudflare Workers AI, Mistral La Plateforme, SambaNova Cloud, NVIDIA NIM, Z.AI, DeepInfra, Kilo Gateway, Nous Portal, Cohere, Requesty, OVHcloud AI Endpoints, SiliconFlow, Braintrust, Deepgram, AssemblyAI, Dots Studio, Liquid AI, Speka, Alibaba DashScope, ModelScope, AMD Developer Cloud, InferX, SCNet, AIHubMix
-- **Card verification required:** Cerebras
+- **No credit card required:** Synap by Linkrra, OpenCode Zen, OpenRouter, Google AI Studio, Groq, Cloudflare Workers AI, SambaNova Cloud, NVIDIA NIM, Z.AI, DeepInfra, Kilo Gateway, Nous Portal, Cohere, Requesty, OVHcloud AI Endpoints, SiliconFlow, Braintrust, Deepgram, AssemblyAI, Dots Studio, Liquid AI, Speka, Alibaba DashScope, ModelScope, AMD Developer Cloud, InferX, SCNet, AIHubMix
+- **Card verification required:** Cerebras, Mistral La Plateforme
 
 ---
 

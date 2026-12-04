@@ -1,8 +1,8 @@
 ---
 name: free-inference
-description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 385 models.
+description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 408 models.
 version: 1.0.0
-updated: 2026-12-03
+updated: 2026-12-04
 homepage: https://freeinference.dev
 update_url: https://freeinference.dev/skills/free-inference/SKILL.md
 short_url: https://freeinference.dev/skill.md
@@ -42,7 +42,6 @@ When the user specifies a task, prioritize these verified $0 providers:
 ### B. Massive Context Windows (>= 128K - 1M Tokens)
 - **Google AI Studio (Gemini API)**: up to 1M context (`gemini-3.5-flash-lite`) at `https://generativelanguage.googleapis.com/v1beta/openai/`.
 - **OpenRouter**: up to 1M context (`scaledown/toolcall:free`) at `https://openrouter.ai/api/v1`.
-- **Mistral La Plateforme**: up to 256K context (`codestral-latest`) at `https://api.mistral.ai/v1`.
 
 ### C. Drop-in OpenAI Compatibility (`base_url` swap)
 To use any free provider in code expecting OpenAI's client, swap `base_url` and `api_key`:
@@ -53,11 +52,11 @@ To use any free provider in code expecting OpenAI's client, swap `base_url` and 
 - Groq: `https://api.groq.com/openai/v1`
 - Cerebras: `https://api.cerebras.ai/v1`
 - Cloudflare Workers AI: `https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1`
-- Mistral La Plateforme: `https://api.mistral.ai/v1`
+- SambaNova Cloud: `https://api.sambanova.ai/v1`
 
 ### D. Credit Card Policy
 - **No credit card required:** Synap by Linkrra, OpenCode Zen, OpenRouter, Google AI Studio, Groq, Cloudflare Workers AI, SambaNova Cloud, NVIDIA NIM, Z.AI, DeepInfra, Kilo Gateway, Nous Portal, Cohere, Requesty, OVHcloud AI Endpoints, SiliconFlow, Braintrust, Deepgram, AssemblyAI, Dots Studio, Liquid AI, Speka, Alibaba DashScope, ModelScope, AMD Developer Cloud, InferX, SCNet, AIHubMix
-- **Card verification required:** Cerebras, Mistral La Plateforme
+- **Card verification required:** Cerebras
 
 ---
 

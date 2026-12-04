@@ -1,12 +1,12 @@
 {
-  "run_id": "3356af27a952",
+  "run_id": "9994540874b0",
   "entry_point": "nightly_ci",
-  "timestamp_utc": "2026-12-03T03:21:00.418291+00:00",
+  "timestamp_utc": "2026-12-04T05:01:31.251767+00:00",
   "model_primary": "gemini-3.5-flash-lite",
   "web_agent": "antigravity-preview-09-2026",
-  "duration_s": 936.92,
+  "duration_s": 855.47,
   "providers_total": 50,
-  "models_total": 385,
+  "models_total": 408,
   "audited_count": 50,
   "routes": {
     "api": {
@@ -18,20 +18,20 @@
     },
     "web": {
       "audited": 38,
-      "active": 29,
-      "changed": 3,
-      "deprecated": 0,
-      "inconclusive": 6
+      "active": 28,
+      "changed": 4,
+      "deprecated": 2,
+      "inconclusive": 4
     },
     "feed": {
       "audited": 6,
-      "active": 5,
-      "changed": 1,
+      "active": 4,
+      "changed": 2,
       "deprecated": 0,
       "inconclusive": 0
     }
   },
-  "candidates_queued": 87,
+  "candidates_queued": 89,
   "results": [
     {
       "provider": "Synap by Linkrra",
@@ -41,7 +41,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified Synap's active free-tier allowance for qwen3-coder-30b granting 100,000 tokens and 50 requests per day via account-level configuration.",
+      "summary": "Verified that Synap continues to provide free developer access for qwen3-coder-30b with a daily account allowance of 100,000 tokens and 50 requests under card-free Google or email sign-in.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -50,8 +50,8 @@
       "agent_meta": {
         "acquisition_mode": "api"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 2.62
+      "audited_date": "2026-12-04",
+      "duration_s": 6.64
     },
     {
       "provider": "OpenCode Zen",
@@ -61,7 +61,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified OpenCode Zen's promotional free tier remains active with all baseline models unchanged, offering zero-cost access for experimental open models across text, code, and vision modalities.",
+      "summary": "Verified OpenCode Zen's promotional free tier models, which remain active and unchanged.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -71,8 +71,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 5
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 3.89
+      "audited_date": "2026-12-04",
+      "duration_s": 4.37
     },
     {
       "provider": "OpenRouter",
@@ -82,17 +82,17 @@
       "status": "changed",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Updated the OpenRouter catalog with the latest free model listings from documentation and API feeds, including newly available decision, embedding, and audio models.",
+      "summary": "Verified the latest OpenRouter free-tier catalog list, incorporating newly available free models and updating the model list to match current offerings.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
-      "models_before": 14,
-      "models_after": 28,
+      "models_before": 29,
+      "models_after": 29,
       "agent_meta": {
         "acquisition_mode": "feed"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 4.77
+      "audited_date": "2026-12-04",
+      "duration_s": 9.11
     },
     {
       "provider": "Google AI Studio (Gemini API)",
@@ -102,7 +102,7 @@
       "status": "changed",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified the Google AI Studio free tier catalog and confirmed model availability, explicitly excluding paid-only models like Gemini 4 Argon, Carbon, and Neon while preserving active free-tier models and quotas.",
+      "summary": "Google AI Studio free tier catalog updated with newly verified free models like gemini-4-hydrogen, while strictly keeping premium models like argon, carbon, and neon excluded.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -111,8 +111,8 @@
       "agent_meta": {
         "acquisition_mode": "api"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 5.86
+      "audited_date": "2026-12-04",
+      "duration_s": 8.92
     },
     {
       "provider": "Groq",
@@ -122,7 +122,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Groq continues to offer a rate-limited free tier without requiring a credit card at signup, maintaining the previously cataloged models and rate limits.",
+      "summary": "Verified Groq free tier remains active with standard models, rate limits, and card-free sign-up.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -132,8 +132,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 4
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 3.82
+      "audited_date": "2026-12-04",
+      "duration_s": 13.95
     },
     {
       "provider": "Cerebras",
@@ -143,7 +143,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": true,
-      "summary": "Cerebras free tier remains active through $5 trial credits across gpt-oss-120b and qwen-3.8-27b, requiring a verified payment method.",
+      "summary": "Verified Cerebras free trial status remains active with $5 trial credits across gpt-oss-120b and qwen-3.8-27b models requiring a verified payment method.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -153,8 +153,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 4
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 3.96
+      "audited_date": "2026-12-04",
+      "duration_s": 8.35
     },
     {
       "provider": "Cloudflare Workers AI",
@@ -164,7 +164,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Cloudflare Workers AI continues to provide active free model access with default rate limits and no credit card requirement.",
+      "summary": "Cloudflare Workers AI free inference remains fully active with default task-based rate limits and no credit card requirement.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -174,8 +174,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 3
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 2.52
+      "audited_date": "2026-12-04",
+      "duration_s": 11.19
     },
     {
       "provider": "Mistral La Plateforme",
@@ -184,8 +184,8 @@
       "acquisition_mode": "llms_md",
       "status": "inconclusive",
       "is_free_active": false,
-      "payment_method_required": true,
-      "summary": "Deprecation or suspended free tier flagged; preserved catalog pending corroboration.",
+      "payment_method_required": false,
+      "summary": "Corroborated deprecation/suspension (streak=2); marked quarantined.",
       "error_code": null,
       "write_applied": false,
       "review_required": true,
@@ -195,8 +195,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 6
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 3.04
+      "audited_date": "2026-12-04",
+      "duration_s": 8.39
     },
     {
       "provider": "SambaNova Cloud",
@@ -206,7 +206,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "SambaNova Cloud continues to provide a free developer tier for gemma-4-31B-it and gpt-oss-120b when no payment method is linked.",
+      "summary": "Verified active free developer tier models on SambaNova Cloud with existing rate limits and card-free signup.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -215,8 +215,8 @@
       "agent_meta": {
         "acquisition_mode": "api"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 2.15
+      "audited_date": "2026-12-04",
+      "duration_s": 126.02
     },
     {
       "provider": "NVIDIA NIM (build.nvidia.com)",
@@ -226,27 +226,27 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "NVIDIA NIM model catalog verified active with trial credits across available endpoints with no credit card requirement.",
+      "summary": "Verified NVIDIA NIM API catalog status; all listed models remain active and accessible under free trial credits without requiring a credit card.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
-      "models_before": 45,
+      "models_before": 46,
       "models_after": 31,
       "agent_meta": {
         "acquisition_mode": "api"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 5.42
+      "audited_date": "2026-12-04",
+      "duration_s": 9.49
     },
     {
       "provider": "Z.AI (Zhipu)",
       "route": "web",
       "channel": "web",
       "acquisition_mode": "llms_md",
-      "status": "active",
+      "status": "changed",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified that Z.AI continues to offer free API access for GLM-4.7-Flash, GLM-4.5-Flash, and GLM-4.6V-Flash without requiring a credit card.",
+      "summary": "Verified that GLM-4.7-Flash, GLM-4.5-Flash, and GLM-4.6V-Flash remain free, while the documentation now lists a wide range of additional paid models.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -256,8 +256,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 2
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 6.3
+      "audited_date": "2026-12-04",
+      "duration_s": 39.51
     },
     {
       "provider": "DeepInfra",
@@ -267,7 +267,7 @@
       "status": "changed",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "DeepInfra continues to provide a $5 signup trial credit across available models without requiring a credit card.",
+      "summary": "DeepInfra continues to provide a $5 signup trial credit across available models without requiring a credit card, maintaining the previously listed active models.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -276,8 +276,8 @@
       "agent_meta": {
         "acquisition_mode": "api"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 3.75
+      "audited_date": "2026-12-04",
+      "duration_s": 5.82
     },
     {
       "provider": "GitHub Copilot (Free)",
@@ -287,7 +287,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified GitHub Copilot Free continues to offer limited access to auto model selection with up to 2,000 completions per month at no cost.",
+      "summary": "GitHub Copilot Free remains active with a limit of 2000 completions per month and auto-model selection, requiring no payment method for individual developers.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -295,20 +295,20 @@
       "models_after": 1,
       "agent_meta": {
         "acquisition_mode": "llms_md",
-        "urls_read": 6
+        "urls_read": 5
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 4.09
+      "audited_date": "2026-12-04",
+      "duration_s": 34.81
     },
     {
       "provider": "Kiro (AWS)",
       "route": "web",
       "channel": "web",
       "acquisition_mode": "llms_md",
-      "status": "active",
+      "status": "changed",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified Kiro Free tier model availability and credit structures against current documentation, confirming that the list of free models remains unchanged.",
+      "summary": "Verified Kiro Free tier remains active with 50 monthly credits; model list remains consistent with previous catalog entries.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -318,8 +318,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 4
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 3.73
+      "audited_date": "2026-12-04",
+      "duration_s": 7.3
     },
     {
       "provider": "Trae (ByteDance)",
@@ -329,7 +329,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Trae's $0 Free tier remains active with auto-mode usage, a one-time allowance, 5,000 monthly autocompletions, and 2 concurrent cloud tasks without requiring a credit card.",
+      "summary": "Trae's free tier remains active with auto-mode usage, offering a one-time allowance and 5,000 monthly autocompletions without requiring a credit card.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -337,14 +337,14 @@
       "models_after": 1,
       "agent_meta": {
         "acquisition_mode": "antigravity_chrome",
-        "interaction_id": "v1_ChdOTjBRYS1YLUI4ZXJfUFVQc0xHNTZRTRIXTk4wUWEtWC1COGVyX1BVUHNMRzU2UU0",
+        "interaction_id": "v1_ChZ3a1lTYS1lbUhhaWZxdHNQMTZIOUdBEhZ3a1lTYS1lbUhhaWZxdHNQMTZIOUdB",
         "status": "completed",
-        "steps": 24,
-        "total_tokens": 120854,
-        "duration_s": 173.03
+        "steps": 25,
+        "total_tokens": 154297,
+        "duration_s": 142.01
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 175.83
+      "audited_date": "2026-12-04",
+      "duration_s": 147.48
     },
     {
       "provider": "Bolt.new",
@@ -354,7 +354,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Bolt.new continues to offer a rate-limited free plan with up to 300K tokens per day and 1M tokens per month, requiring no credit card.",
+      "summary": "Verified Bolt.new free tier access continues with up to 1,000,000 tokens per month and a 300,000 daily token cap, along with free hosting up to 10 GB bandwidth and 333,333 requests without requiring a credit card.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -364,8 +364,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 6
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 4.72
+      "audited_date": "2026-12-04",
+      "duration_s": 11.45
     },
     {
       "provider": "Lovable",
@@ -375,7 +375,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified that Lovable's rate-limited free plan remains active, providing daily chat allowances, daily build credits capped at 30 per month, and monthly Cloud/AI grants without a required credit card.",
+      "summary": "Verified Lovable's free tier offering which includes 5 daily build credits (capped at 30 per month) along with daily chat allowances and monthly Cloud/AI grants requiring no upfront payment method.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -385,8 +385,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 5
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 5.27
+      "audited_date": "2026-12-04",
+      "duration_s": 8.58
     },
     {
       "provider": "v0 (Vercel)",
@@ -396,7 +396,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified v0 free tier status and limits via live documentation, confirming 7 messages per day on the free plan with bundled frontier models and no credit card required.",
+      "summary": "Verified v0 free tier continues to offer 7 messages per day with no credit card required, along with a one-time signup credit offer.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -406,8 +406,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 4
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 13.94
+      "audited_date": "2026-12-04",
+      "duration_s": 19.52
     },
     {
       "provider": "Kaggle Notebooks",
@@ -417,7 +417,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Kaggle Notebooks free GPU access remains active at 30 hours per week of NVIDIA P100/T4 hardware usage, requiring only phone verification.",
+      "summary": "Verified that Kaggle Notebooks continues to provide free NVIDIA Tesla P100 GPU access with a 30 hours/week quota, requiring no credit card.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -427,8 +427,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 2
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 2.4
+      "audited_date": "2026-12-04",
+      "duration_s": 5.86
     },
     {
       "provider": "Hugging Face Spaces",
@@ -438,7 +438,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified that Hugging Face Spaces continues to provide free personal account hosting for up to 2 Gradio Spaces with ZeroGPU compute access.",
+      "summary": "Verified that Hugging Face Spaces continues to provide free hosting for up to 2 Gradio Spaces with ZeroGPU compute access for personal accounts in good standing.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -448,8 +448,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 2
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 1.61
+      "audited_date": "2026-12-04",
+      "duration_s": 5.22
     },
     {
       "provider": "Cursor (Hobby)",
@@ -459,28 +459,28 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Cursor continues to offer a free tier with limited access to Grok and Composer models, subject to weekly usage pools. Third-party models remain unavailable on the free tier.",
+      "summary": "Cursor Free tier remains active, providing a complimentary free tier for developers with limited usage and access to Grok 4.7, 4.6, 4.5, and Composer 2.5.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
-      "models_before": 1,
+      "models_before": 4,
       "models_after": 4,
       "agent_meta": {
         "acquisition_mode": "llms_md",
         "urls_read": 6
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 6.75
+      "audited_date": "2026-12-04",
+      "duration_s": 11.82
     },
     {
       "provider": "Windsurf",
       "route": "web",
       "channel": "web",
       "acquisition_mode": "llms_md",
-      "status": "changed",
+      "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Windsurf documentation verified ongoing free promotional periods for SWE-2 variants under its updated quota-based system, with standard credit/debit card payment methods accepted for self-serve paid tiers.",
+      "summary": "Verified Windsurf's free-tier and promotional model availability alongside quota-based usage allowances. No card is required for free access.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -490,8 +490,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 5
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 7.87
+      "audited_date": "2026-12-04",
+      "duration_s": 9.04
     },
     {
       "provider": "Devin (Free)",
@@ -501,7 +501,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Devin continues to offer a Free plan with a light quota for coding agents, limited model access, and unlimited tab completions, requiring no credit card for access.",
+      "summary": "Verified Devin's Free plan remains active at $0 with a light quota for coding agents, limited model availability, unlimited inline edits, and unlimited Tab completions without requiring a credit card.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -511,8 +511,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 3
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 8.07
+      "audited_date": "2026-12-04",
+      "duration_s": 5.27
     },
     {
       "provider": "Qoder",
@@ -522,7 +522,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified that Qoder continues to offer a free tier with access to basic models without requiring a credit card. The 14-day Pro trial remains available for new users upon sign-in.",
+      "summary": "Verified that Qoder continues to offer a Free plan with basic models for limited user messages, requiring only an account login and no credit card.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -530,20 +530,20 @@
       "models_after": 1,
       "agent_meta": {
         "acquisition_mode": "llms_md",
-        "urls_read": 4
+        "urls_read": 2
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 11.26
+      "audited_date": "2026-12-04",
+      "duration_s": 10.8
     },
     {
       "provider": "Antigravity CLI (Google)",
       "route": "web",
       "channel": "web",
       "acquisition_mode": "llms_md",
-      "status": "active",
+      "status": "changed",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified that Gemini 4 Hydrogen remains available for free users under a weekly quota system without requiring a payment instrument.",
+      "summary": "Verified that Gemini 4 Hydrogen remains available on the free tier via Google account authentication without requiring a payment method, while higher-tier models require paid plans.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -553,8 +553,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 3
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 6.65
+      "audited_date": "2026-12-04",
+      "duration_s": 12.12
     },
     {
       "provider": "Google Colab",
@@ -564,7 +564,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Google Colab continues to offer active free-tier hosted Jupyter notebook runtimes, GPUs, and integrated AI features without requiring a credit card.",
+      "summary": "Google Colab free tier remains active and card-free, continuing to offer dynamic Jupyter notebook compute resources and integrated Gemini AI coding features with up to 12-hour session limits.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -572,14 +572,14 @@
       "models_after": 5,
       "agent_meta": {
         "acquisition_mode": "antigravity_chrome",
-        "interaction_id": "v1_ChdRTjBRYTRiWURwbmd5dE1QdTdxV2lRVRIXUU4wUWE0YllEcG5neXRNUHU3cVdpUVU",
+        "interaction_id": "v1_ChdVRWNTYTZIYUM1V3NfUFVQNXFEMnlBYxIXVUVjU2E2SGFDNVdzX1BVUDVxRDJ5QWM",
         "status": "completed",
-        "steps": 17,
-        "total_tokens": 117426,
-        "duration_s": 110.36
+        "steps": 21,
+        "total_tokens": 112001,
+        "duration_s": 56.45
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 112.74
+      "audited_date": "2026-12-04",
+      "duration_s": 174.76
     },
     {
       "provider": "Figma (Starter)",
@@ -589,7 +589,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Figma Starter plan remains active at $0 with AI credits capped at 150/day and 500/month, requiring no credit card.",
+      "summary": "Verified that Figma Starter's free tier remains active with 150 AI credits/day and up to 500 AI credits/month with no credit card required.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -597,14 +597,14 @@
       "models_after": 8,
       "agent_meta": {
         "acquisition_mode": "antigravity_chrome",
-        "interaction_id": "v1_ChdydDBRYTZhNEY4WFMzOUlQaTRPdC1BWRIXcnQwUWE2YTRGOFhTMzlJUGk0T3QtQVk",
+        "interaction_id": "v1_ChZOVWNTYTg2eEtkajYtc0FQcUl2OUtBEhZOVWNTYTg2eEtkajYtc0FQcUl2OUtB",
         "status": "completed",
-        "steps": 13,
-        "total_tokens": 55143,
-        "duration_s": 35.63
+        "steps": 21,
+        "total_tokens": 127361,
+        "duration_s": 119.82
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 147.12
+      "audited_date": "2026-12-04",
+      "duration_s": 209.22
     },
     {
       "provider": "Canva (Free)",
@@ -614,7 +614,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Canva Free continues to provide a recurring monthly shared AI allowance for Standard and Premium AI tools without requiring a payment method.",
+      "summary": "Canva Free continues to provide limited access to standard and premium AI tools via a monthly shared allowance without requiring a credit card.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -622,14 +622,14 @@
       "models_after": 3,
       "agent_meta": {
         "acquisition_mode": "antigravity_chrome",
-        "interaction_id": "v1_ChcwdDBRYV92UUVNLXQ1Tm9QaDlXY3lROBIXMHQwUWFfdlFFTS10NU5vUGg5V2N5UTg",
+        "interaction_id": "v1_Chc0VVlTYTRIX0xfWDZ6N0lQb01UQ2lRZxIXNFVZU2E0SF9MX1g2ejdJUG9NVENpUWc",
         "status": "completed",
         "steps": 17,
-        "total_tokens": 127241,
-        "duration_s": 68.11
+        "total_tokens": 126173,
+        "duration_s": 84.12
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 212.56
+      "audited_date": "2026-12-04",
+      "duration_s": 86.49
     },
     {
       "provider": "Framer (Free)",
@@ -639,7 +639,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "The free tier remains active with 500 monthly AI credits for workspaces without active subscriptions, requiring no credit card for signup.",
+      "summary": "Verified that the Framer Free plan continues to provide 500 AI credits per month for workspaces without active subscriptions, with no credit card required for signup.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -649,8 +649,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 3
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 4.2
+      "audited_date": "2026-12-04",
+      "duration_s": 3.51
     },
     {
       "provider": "Replit (Starter)",
@@ -660,7 +660,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": true,
-      "summary": "Replit continues to offer a 'Free Mode' with intelligent model routing for Core and Pro plans, and existing Starter users. A payment method is required to initiate the 3-day Core trial for new users.",
+      "summary": "Replit continues to offer a 'Free Mode' allowance for AI work across plans, though the Starter plan is now closed to new users. A payment method is required to initiate the 3-day Core trial for new builders.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -670,8 +670,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 6
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 8.97
+      "audited_date": "2026-12-04",
+      "duration_s": 5.34
     },
     {
       "provider": "Kilo Gateway",
@@ -681,7 +681,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified Kilo Gateway free tier catalog containing 15 active rate-limited free models without requiring a credit card.",
+      "summary": "Verified Kilo Gateway free tier model list from feed, preserving all active free models and rate limit specifications without payment method requirement.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -690,18 +690,18 @@
       "agent_meta": {
         "acquisition_mode": "feed"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 3.87
+      "audited_date": "2026-12-04",
+      "duration_s": 4.95
     },
     {
       "provider": "Nous Portal",
       "route": "feed",
       "channel": "feed",
       "acquisition_mode": "feed",
-      "status": "active",
+      "status": "changed",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified the Nous Portal free tier models list via the API feed. The models upstage/solar-mini4:free and stepfun/step-3.7-flash:free remain active with their existing limits.",
+      "summary": "The Nous Portal model lineup was updated with the new Upstage Solar Mini 4.5 free model while maintaining rate limits of 50 RPM and 500k TPM.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -710,8 +710,8 @@
       "agent_meta": {
         "acquisition_mode": "feed"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 2.28
+      "audited_date": "2026-12-04",
+      "duration_s": 5.7
     },
     {
       "provider": "Cohere",
@@ -721,7 +721,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified Cohere's free trial access remains active for all listed models with a 1,000 API call monthly limit. No credit card is required for trial keys.",
+      "summary": "Verified Cohere's free-tier access via evaluation keys, which remain limited to 1,000 API calls per month and a 20 RPM rate limit for chat models.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -729,10 +729,10 @@
       "models_after": 10,
       "agent_meta": {
         "acquisition_mode": "llms_md",
-        "urls_read": 6
+        "urls_read": 4
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 9.37
+      "audited_date": "2026-12-04",
+      "duration_s": 6.62
     },
     {
       "provider": "Requesty",
@@ -742,7 +742,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Requesty continues to offer free access to select models with a limit of 200 requests per day and no credit card required.",
+      "summary": "Requesty continues to offer a rate-limited free tier with 200 requests per day across its available free models without requiring a credit card.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -751,8 +751,8 @@
       "agent_meta": {
         "acquisition_mode": "feed"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 2.44
+      "audited_date": "2026-12-04",
+      "duration_s": 2.33
     },
     {
       "provider": "OVHcloud AI Endpoints",
@@ -762,17 +762,17 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified OVHcloud AI Endpoints free playground testing and keyless access, maintaining the established rate limits of 2 requests per minute per IP for available sandbox models.",
+      "summary": "Verified OVHcloud AI Endpoints free playground testing availability with updated model endpoints and rate limits.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
       "models_before": 10,
-      "models_after": 10,
+      "models_after": 28,
       "agent_meta": {
         "acquisition_mode": "feed"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 4.48
+      "audited_date": "2026-12-04",
+      "duration_s": 7.86
     },
     {
       "provider": "SiliconFlow",
@@ -782,7 +782,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "SiliconFlow continues to provide $200 in free trial credits upon registration for new developer accounts, with no credit card required for access to their API services.",
+      "summary": "Verified that SiliconFlow continues to provide $200 in free trial credits upon registration without requiring a credit card.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -792,8 +792,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 6
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 9.18
+      "audited_date": "2026-12-04",
+      "duration_s": 8.73
     },
     {
       "provider": "DeepSeek Platform",
@@ -801,24 +801,22 @@
       "channel": "web",
       "acquisition_mode": "antigravity_chrome",
       "status": "inconclusive",
-      "is_free_active": false,
-      "payment_method_required": true,
-      "summary": "Corroborated deprecation/suspension (streak=4); marked quarantined.",
-      "error_code": null,
+      "is_free_active": null,
+      "payment_method_required": null,
+      "summary": "web acquisition failed (AGENT_TIMEOUT): ",
+      "error_code": "AGENT_TIMEOUT",
       "write_applied": false,
-      "review_required": true,
+      "review_required": false,
       "models_before": 2,
       "models_after": 2,
       "agent_meta": {
         "acquisition_mode": "antigravity_chrome",
-        "interaction_id": "v1_Chc0dDBRYThyZUl0bUV5dE1QNU9iNnFBaxIXNHQwUWE4cmVJdG1FeXRNUDVPYjZxQWs",
-        "status": "completed",
-        "steps": 18,
-        "total_tokens": 72051,
-        "duration_s": 47.16
+        "interaction_id": "v1_ChdpRWNTYTdqQ0piM2RqTWNQa091bDBBOBIXaUVjU2E3akNKYjNkak1jUGtPdWwwQTg",
+        "status": "timeout",
+        "duration_s": 262.2
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 192.96
+      "audited_date": "2026-12-04",
+      "duration_s": 411.96
     },
     {
       "provider": "Braintrust",
@@ -828,7 +826,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified Braintrust Starter plan continues to provide $10/month in recurring model credits for built-in inference without requiring a credit card.",
+      "summary": "Verified Braintrust Starter plan remains free with no credit card required, providing 10 monthly credits for built-in inference, Loop, and Patterns.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -838,8 +836,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 6
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 10.05
+      "audited_date": "2026-12-04",
+      "duration_s": 45.53
     },
     {
       "provider": "Deepgram",
@@ -849,7 +847,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Deepgram continues to offer free trial credits upon registration for speech-to-text and text-to-speech models without requiring a credit card upfront. Rate limits for streaming models remain consistent with the existing catalog.",
+      "summary": "Verified Deepgram's continued free trial credits offering and core speech models (nova-3, nova-2, flux, aura) with no card required upfront.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -857,10 +855,10 @@
       "models_after": 4,
       "agent_meta": {
         "acquisition_mode": "llms_md",
-        "urls_read": 5
+        "urls_read": 4
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 9.73
+      "audited_date": "2026-12-04",
+      "duration_s": 4.57
     },
     {
       "provider": "AssemblyAI",
@@ -870,7 +868,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified that AssemblyAI continues to offer $50 in free trial credits for new accounts covering pre-recorded STT, real-time STT, and speech understanding without requiring a credit card upfront.",
+      "summary": "AssemblyAI continues to offer $50 in free trial credits for new accounts covering pre-recorded STT, real-time STT, and speech understanding without requiring a credit card upfront.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -880,31 +878,33 @@
         "acquisition_mode": "llms_md",
         "urls_read": 5
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 4.71
+      "audited_date": "2026-12-04",
+      "duration_s": 9.64
     },
     {
       "provider": "Dots Studio",
       "route": "web",
       "channel": "web",
       "acquisition_mode": "antigravity_chrome",
-      "status": "inconclusive",
-      "is_free_active": null,
-      "payment_method_required": null,
-      "summary": "web acquisition failed (AGENT_TIMEOUT): ",
-      "error_code": "AGENT_TIMEOUT",
-      "write_applied": false,
+      "status": "active",
+      "is_free_active": true,
+      "payment_method_required": false,
+      "summary": "Confirmed that the Dots Studio free trial remains active with no credit card required, preserving the 512K context window and existing rate limits for the dots3-note-prev model.",
+      "error_code": null,
+      "write_applied": true,
       "review_required": false,
       "models_before": 1,
       "models_after": 1,
       "agent_meta": {
         "acquisition_mode": "antigravity_chrome",
-        "interaction_id": "v1_ChdFTjRRYTVmTUwtQ3JfUFVQc1BXazJBdxIXRU40UWE1Zk1MLUNyX1BVUHNQV2syQXc",
-        "status": "timeout",
-        "duration_s": 263.86
+        "interaction_id": "v1_ChdyVWNTYTc3QkhvclNfUFVQOVBYbC1RZxIXclVjU2E3N0JIb3JTX1BVUDlQWGwtUWc",
+        "status": "completed",
+        "steps": 22,
+        "total_tokens": 132548,
+        "duration_s": 183.5
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 425.07
+      "audited_date": "2026-12-04",
+      "duration_s": 304.56
     },
     {
       "provider": "Liquid AI",
@@ -914,7 +914,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified that Liquid AI continues to offer $2 in trial credits upon registration for developer API access without requiring an upfront credit card.",
+      "summary": "Liquid AI developer workspace provides a one-time $2 trial credit usable for 364 days without upfront credit card requirements. All 7 cataloged models remain active and unchanged.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -924,8 +924,8 @@
         "acquisition_mode": "llms_md",
         "urls_read": 4
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 3.33
+      "audited_date": "2026-12-04",
+      "duration_s": 9.53
     },
     {
       "provider": "Speka",
@@ -933,9 +933,9 @@
       "channel": "web",
       "acquisition_mode": "llms_md",
       "status": "inconclusive",
-      "is_free_active": true,
+      "is_free_active": false,
       "payment_method_required": false,
-      "summary": "Web verdict proposed shrinking models from 27 to 6; blocked by Write Gate.",
+      "summary": "Deprecation or suspended free tier flagged; preserved catalog pending corroboration.",
       "error_code": null,
       "write_applied": false,
       "review_required": true,
@@ -945,29 +945,29 @@
         "acquisition_mode": "llms_md",
         "urls_read": 1
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 4.95
+      "audited_date": "2026-12-04",
+      "duration_s": 7.56
     },
     {
       "provider": "Alibaba DashScope (Bailian)",
       "route": "web",
       "channel": "web",
       "acquisition_mode": "llms_md",
-      "status": "active",
+      "status": "changed",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Alibaba DashScope (Bailian) free trial token allotments across its Qwen and DeepSeek model fleet remain active with no changes to the model catalog or rate limits.",
+      "summary": "Alibaba DashScope (Bailian) continues to offer initial promotional trial token allotments for its expanded Qwen, DeepSeek, and Kimi model fleet, adding new flagship models like qwen3.8-max and qwen3.8-flash.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
       "models_before": 21,
-      "models_after": 21,
+      "models_after": 17,
       "agent_meta": {
         "acquisition_mode": "llms_md",
         "urls_read": 4
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 15.43
+      "audited_date": "2026-12-04",
+      "duration_s": 20.55
     },
     {
       "provider": "ModelScope",
@@ -977,27 +977,27 @@
       "status": "changed",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Updated the ModelScope catalog based on the latest API response, retaining eligible free models while removing retired entries and incorporating newly surfaced models like Qwen/Qwen-Image-Edit.",
+      "summary": "Cross-checked the live ModelScope API endpoint against previous catalog items, removing retired models and adding newly introduced free-tier models like Qwen/Qwen-Image-Edit and Qwen/Qwen4-35B-A3B.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
       "models_before": 45,
-      "models_after": 38,
+      "models_after": 39,
       "agent_meta": {
         "acquisition_mode": "api"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 14.34
+      "audited_date": "2026-12-04",
+      "duration_s": 15.68
     },
     {
       "provider": "AMD Developer Cloud",
       "route": "web",
       "channel": "web",
       "acquisition_mode": "antigravity_chrome",
-      "status": "changed",
+      "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "AMD Token Lab free inference API and Developer Cloud are active via the AMD AI Developer Program, utilizing a 10-point complimentary budget per API key valid for 30 days with a rate limit of 20 RPM and no payment method required.",
+      "summary": "AMD Token Lab and developer resources remain active, providing 10 points of complimentary credit over 30 days and supporting 10 active model IDs with a 20 RPM limit without requiring a credit card for the API tier.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -1005,62 +1005,64 @@
       "models_after": 10,
       "agent_meta": {
         "acquisition_mode": "antigravity_chrome",
-        "interaction_id": "v1_ChdGdDRRYTVIUkZ1V1k2ZGtQaFpQQW1BTRIXRnQ0UWE1SFJGdVdZNmRrUGhaUEFtQU0",
+        "interaction_id": "v1_ChdaVWdTYTRUN0JZSFBqTWNQb2RpWHlBbxIXWlVnU2E0VDdCWUhQak1jUG9kaVh5QW8",
         "status": "completed",
-        "steps": 25,
-        "total_tokens": 202612,
-        "duration_s": 57.29
+        "steps": 30,
+        "total_tokens": 198431,
+        "duration_s": 72.78
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 138.02
+      "audited_date": "2026-12-04",
+      "duration_s": 347.36
     },
     {
       "provider": "InferX",
       "route": "web",
       "channel": "web",
       "acquisition_mode": "antigravity_chrome",
-      "status": "changed",
-      "is_free_active": true,
+      "status": "deprecated",
+      "is_free_active": false,
       "payment_method_required": false,
-      "summary": "InferX model catalog updated following upstream endpoint path migrations, removing several stale models and incorporating newly discovered active listings while maintaining standard rate parameters.",
+      "summary": "Deprecation or suspended free tier flagged; preserved catalog pending corroboration.",
       "error_code": null,
-      "write_applied": true,
-      "review_required": false,
+      "write_applied": false,
+      "review_required": true,
       "models_before": 19,
-      "models_after": 12,
+      "models_after": 19,
       "agent_meta": {
         "acquisition_mode": "antigravity_chrome",
-        "interaction_id": "v1_ChdUOTRRYTVPMEd1X1pqTWNQcXE2dXVRSRIXVDk0UWE1TzBHdV9aak1jUHFxNnV1UUk",
+        "interaction_id": "v1_ChduMGdTYV92QkpQRFNqTWNQbnV1VHVBYxIXbjBnU2FfdkJKUERTak1jUG51dVR1QWM",
         "status": "completed",
-        "steps": 36,
-        "total_tokens": 274998,
-        "duration_s": 215.9
+        "steps": 20,
+        "total_tokens": 83747,
+        "duration_s": 78.68
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 342.58
+      "audited_date": "2026-12-04",
+      "duration_s": 385.22
     },
     {
       "provider": "Kimi For Coding (Moonshot AI)",
       "route": "web",
       "channel": "web",
       "acquisition_mode": "antigravity_chrome",
-      "status": "inconclusive",
-      "is_free_active": null,
-      "payment_method_required": null,
-      "summary": "web acquisition failed (AGENT_TIMEOUT): ",
-      "error_code": "AGENT_TIMEOUT",
+      "status": "deprecated",
+      "is_free_active": false,
+      "payment_method_required": true,
+      "summary": "Corroborated deprecation/suspension (streak=3); marked quarantined.",
+      "error_code": null,
       "write_applied": false,
-      "review_required": false,
+      "review_required": true,
       "models_before": 6,
       "models_after": 6,
       "agent_meta": {
         "acquisition_mode": "antigravity_chrome",
-        "interaction_id": "v1_ChdHTjhRYTdPQkU4SDUtc0FQdTVHSGtBOBIXR044UWE3T0JFOEg1LXNBUHU1R0hrQTg",
-        "status": "timeout",
-        "duration_s": 261.6
+        "interaction_id": "v1_ChdyVWdTYThTdktwbjFqckVQa3FlSW9RYxIXclVnU2E4U3ZLcG4xanJFUGtxZUlvUWM",
+        "status": "completed",
+        "steps": 32,
+        "total_tokens": 217730,
+        "duration_s": 120.28
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 571.44
+      "audited_date": "2026-12-04",
+      "duration_s": 408.2
     },
     {
       "provider": "SCNet",
@@ -1078,14 +1080,14 @@
       "models_after": 12,
       "agent_meta": {
         "acquisition_mode": "antigravity_chrome",
-        "interaction_id": "v1_ChdKOThRYTZPMUphYlgwX2dQeDdXS2tBRRIXSjk4UWE2TzFKYWJYMF9nUHg3V0trQUU",
+        "interaction_id": "v1_ChczVWdTYTVhSEs5M08tOFlQbnRiWW1RaxIXM1VnU2E1YUhLOTNPLThZUG50YlltUWs",
         "status": "completed",
-        "steps": 38,
-        "total_tokens": 241558,
-        "duration_s": 147.93
+        "steps": 39,
+        "total_tokens": 273003,
+        "duration_s": 77.7
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 426.76
+      "audited_date": "2026-12-04",
+      "duration_s": 379.19
     },
     {
       "provider": "AIHubMix",
@@ -1095,7 +1097,7 @@
       "status": "active",
       "is_free_active": true,
       "payment_method_required": false,
-      "summary": "Verified AIHubMix free quota config feed containing 15 active promotional endpoints with enforced rate limits.",
+      "summary": "AIHubMix free-tier models verified with 15 active promotional endpoints mapped directly from the latest quota endpoint configuration.",
       "error_code": null,
       "write_applied": true,
       "review_required": false,
@@ -1104,8 +1106,8 @@
       "agent_meta": {
         "acquisition_mode": "feed"
       },
-      "audited_date": "2026-12-03",
-      "duration_s": 4.91
+      "audited_date": "2026-12-04",
+      "duration_s": 5.69
     }
   ]
 }

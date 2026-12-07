@@ -1,8 +1,8 @@
 ---
 name: free-inference
-description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 410 models.
+description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 415 models.
 version: 1.0.0
-updated: 2026-12-06
+updated: 2026-12-07
 homepage: https://freeinference.dev
 update_url: https://freeinference.dev/skills/free-inference/SKILL.md
 short_url: https://freeinference.dev/skill.md
@@ -37,11 +37,11 @@ When the user specifies a task, prioritize these verified $0 providers:
   - Top Models: `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it`
 - **OpenRouter**: Rate-limited free (no credit card required).
   - Base URL: `https://openrouter.ai/api/v1`
-  - Top Models: `scaledown/toolcall:free`, `baidu/ernie-5.5-flash-preview:free`, `liquid/lfm-3-1.7b:free`
+  - Top Models: `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free`, `perplexity/pplx-decider-v1.3:free`
 
 ### B. Massive Context Windows (>= 128K - 1M Tokens)
 - **Google AI Studio (Gemini API)**: up to 1M context (`gemini-3.5-flash-lite`) at `https://generativelanguage.googleapis.com/v1beta/openai/`.
-- **OpenRouter**: up to 1M context (`scaledown/toolcall:free`) at `https://openrouter.ai/api/v1`.
+- **OpenRouter**: up to 1M context (`nvidia/nemotron-3-ultra-550b-a55b:free`) at `https://openrouter.ai/api/v1`.
 - **Mistral La Plateforme**: up to 256K context (`codestral-latest`) at `https://api.mistral.ai/v1`.
 
 ### C. Drop-in OpenAI Compatibility (`base_url` swap)

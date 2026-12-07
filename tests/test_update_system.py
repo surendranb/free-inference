@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import unittest
 from unittest import mock
+import urllib.error
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -567,6 +568,142 @@ class TestThreeRouteUpdateSystem(unittest.TestCase):
         self.assertFalse(prov["card_required"])
         self.assertEqual(prov["models"][0]["context_tokens"], 131072)
         self.assertEqual(prov["models"][0]["modality"], "chat")
+
+    def test_pure_gemini_cascade_resilience_and_cooldown(self):
+        self.assertIn("gemini-3.6-flash", model.MODEL_CASCADE)
+        self.assertIn("gemini-2.5-flash", model.MODEL_CASCADE)
+        self.assertNotIn("gemini-2.5-flash-lite", model.MODEL_CASCADE)
+
+        calls = []
+
+        def fake_urlopen(req, timeout=60):
+            url = req.full_url if hasattr(req, "full_url") else str(req)
+            calls.append(url)
+            if "gemini-3.5-flash-lite" in url:
+                raise urllib.error.HTTPError(url, 429, "Too Many Requests", {"Retry-After": "1"}, None)
+            return _FakeResponse({
+                "candidates": [{"content": {"parts": [{"text": '{"ok": true}'}]}}]
+            })
+
+        model._COOLDOWN_UNTIL = 0.0
+        model._NEXT_REQUEST_AT = 0.0
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen), mock.patch("time.sleep"):
+            text, used_model = model._generate_content(
+                "hi",
+                {"responseMimeType": "application/json"},
+                key="fake_key",
+                attempts_per_model=2,
+            )
+
+        self.assertEqual(text, '{"ok": true}')
+        self.assertEqual(used_model, "gemini-3.6-flash")
+        self.assertTrue(any("gemini-3.5-flash-lite" in u for u in calls))
+
+    def test_priced_feed_prunes_retired_models_and_scout_skips_populated(self):
+        prov_or = {
+            "name": "OpenRouter",
+            "url": "https://openrouter.ai/models",
+            "free_type": "Rate-limited free",
+            "verified": "2026-12-03",
+            "verified_method": "live-probe",
+            "channel": "feed",
+            "models": [
+                {"name": "active/model:free", "cost": "$0", "context": "128K", "rpm": "20", "tpm": "Not published", "rpd": "50", "tpd": "Not published", "verified": "2026-12-03"},
+                {"name": "retired/ghost:free", "cost": "$0", "context": "128K", "rpm": "20", "tpm": "Not published", "rpd": "50", "tpd": "Not published", "verified": "2026-12-03"},
+            ],
+        }
+        obs = {
+            "route": "feed",
+            "provider": "OpenRouter",
+            "ok": True,
+            "http_status": 200,
+            "error_code": None,
+            "payload": {"priced": True, "free_models": [{"id": "active/model:free"}]},
+            "docs_text": "",
+            "agent_meta": {},
+        }
+        bloated_verdict = {
+            "status": "active",
+            "is_free_active": True,
+            "models": [
+                {"name": "active/model:free", "cost": "$0", "context": "128K"},
+                {"name": "retired/ghost:free", "cost": "$0", "context": "128K"},
+            ],
+            "summary": "Returned retired ghost too",
+        }
+        self.assertIsNotNone(verifier.validate_verification_output(bloated_verdict, obs=obs))
+        gate = verifier.apply_write_gate(prov_or, obs, bloated_verdict, "2026-12-07", apply_updates=True)
+        self.assertTrue(gate["write_applied"])
+        self.assertEqual([m["name"] for m in prov_or["models"]], ["active/model:free"])
+
+        # Populated provider must not be mutated pre-verification by Models.dev fanout
+        cat = {
+            "providers": [
+                {
+                    "name": "NVIDIA NIM (build.nvidia.com)",
+                    "url": "https://build.nvidia.com",
+                    "channel": "api",
+                    "models": [{"name": "meta/llama-3.1-8b-instruct", "cost": "$0"}],
+                }
+            ]
+        }
+        mdev = {"nvidia": {"models": {"stale/ghost": {"name": "stale/ghost", "cost": {"input": 0, "output": 0}}}}}
+        with mock.patch("urllib.request.urlopen", return_value=_FakeResponse(mdev)):
+            added = scout.expand_base_catalog_from_sources(cat, apply_updates=True)
+        self.assertEqual(added, [])
+        self.assertEqual([m["name"] for m in cat["providers"][0]["models"]], ["meta/llama-3.1-8b-instruct"])
+
+    def test_chrome_empty_cancel_retries_once_and_non_monday_skips_dead(self):
+        prov = {"name": "Dots Studio", "url": "https://dots.example", "channel": "web", "models": []}
+        cancelled_obs = {
+            "route": "web",
+            "provider": "Dots Studio",
+            "ok": False,
+            "http_status": 200,
+            "error_code": "AGENT_FAILED",
+            "payload": {},
+            "docs_text": "",
+            "agent_meta": {"acquisition_mode": "antigravity_chrome", "status": "cancelled", "steps": 0, "total_tokens": 0},
+        }
+        ok_obs = {
+            "route": "web",
+            "provider": "Dots Studio",
+            "ok": True,
+            "http_status": 200,
+            "error_code": None,
+            "payload": {},
+            "docs_text": "Verified free tier active.",
+            "agent_meta": {"acquisition_mode": "antigravity_chrome", "status": "completed", "steps": 3, "total_tokens": 9000},
+        }
+        with mock.patch.object(intake, "_run_antigravity_chrome", side_effect=[cancelled_obs, ok_obs]) as m_chrome, mock.patch("time.sleep"):
+            obs = intake.fetch_web_route_antigravity(prov, gemini_key="fake_key")
+        self.assertTrue(obs["ok"])
+        self.assertEqual(m_chrome.call_count, 2)
+
+        dead_cat = {
+            "providers": [
+                {
+                    "name": "Kimi For Coding (Moonshot AI)",
+                    "url": "https://kimi.example",
+                    "channel": "web",
+                    "status": "deprecated",
+                    "dead": True,
+                    "models": [{"name": "kimi-k2"}],
+                }
+            ]
+        }
+
+        import datetime
+
+        class _TuesdayDate(datetime.date):
+            @classmethod
+            def today(cls):
+                return cls(2026, 12, 8)
+
+        with mock.patch.object(verifier, "date", _TuesdayDate), mock.patch.object(verifier, "verify_provider") as m_vp:
+            res = verifier.verify_catalog(dead_cat, apply_updates=False, force_all=False, key="fake_key")
+        self.assertEqual(res, [])
+        self.assertEqual(m_vp.call_count, 0)
 
 
 if __name__ == "__main__":

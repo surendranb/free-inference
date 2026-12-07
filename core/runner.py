@@ -111,8 +111,6 @@ def main():
             t_s0 = time.time()
             added_to_base = expand_base_catalog_from_sources(catalog, apply_updates=args.apply)
             print(f"Base Catalog Expansion: {len(added_to_base)} new $0 models attached cleanly.")
-            for item in added_to_base:
-                contradictions.append(f"New Free Model Added: `{item['model']}` to *{item['provider']}* ({item['context']})")
 
             discovered = scout_frontier(catalog, apply_updates=args.apply, key=key)
             tracer.log_span(

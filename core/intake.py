@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html as _html
 import json
+import random
 import re
 import threading
 import time
@@ -724,9 +725,19 @@ def fetch_web_route_antigravity(
     gemini_key: Optional[str],
     timeout: int = 260,
 ) -> Dict[str, Any]:
-    """Route 3 (Website): Run Cloud Antigravity Agent (real Chrome) with bounded concurrency."""
+    """Route 3 (Website): Run Cloud Antigravity Agent (real Chrome) with bounded concurrency + empty-cancel retry."""
     with _CHROME_SEMAPHORE:
-        return _run_antigravity_chrome(provider, gemini_key=gemini_key, timeout=timeout)
+        obs = _run_antigravity_chrome(provider, gemini_key=gemini_key, timeout=timeout)
+        meta = obs.get("agent_meta") or {}
+        if (
+            not obs.get("ok")
+            and meta.get("status") == "cancelled"
+            and int(meta.get("steps") or 0) == 0
+            and int(meta.get("total_tokens") or 0) == 0
+        ):
+            time.sleep(random.uniform(3.0, 7.0))
+            obs = _run_antigravity_chrome(provider, gemini_key=gemini_key, timeout=timeout)
+        return obs
 
 
 def _run_antigravity_chrome(

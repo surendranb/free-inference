@@ -105,10 +105,16 @@ def validate_verification_output(data: dict, obs: Optional[Dict[str, Any]] = Non
             if isinstance(m, dict) and m.get("name")
         }
         missing = sorted(expected - got)
+        extra = sorted(got - expected)
         if missing:
             return (
                 f"Priced feed returned {len(expected)} canonical free models, but your output missed "
                 f"{len(missing)} of them ({missing[:5]}). Include EVERY non-duplicate item from payload.free_models."
+            )
+        if extra:
+            return (
+                f"Priced feed returned {len(expected)} canonical free models, but your output included "
+                f"{len(extra)} retired/unverified model(s) absent from live feed ({extra[:5]}). Omit models absent from payload.free_models."
             )
     return None
 
@@ -289,9 +295,10 @@ def apply_write_gate(
 
     merged_models = _dedup_and_merge_models(proposed, old_models, today, provider=provider)
 
-    # Guard priced feeds against partial LLM omissions (e.g. Kilo 15 -> 1 truncation)
+    # Guard priced feeds against partial omissions and prune retired models absent from live feed
     expected_feed = _expected_priced_feed_keys(obs)
     if expected_feed:
+        merged_models = [m for m in merged_models if normalize_model_key(m["name"]) in expected_feed]
         got_feed = {normalize_model_key(m["name"]) for m in merged_models}
         missing_feed = expected_feed - got_feed
         if missing_feed:
@@ -512,6 +519,13 @@ def verify_catalog(
         if provider_filter and provider_filter.lower() not in pname.lower():
             continue
         if not force_all and not provider_filter and p.get("verified") == today and p.get("verified_method") == "live-probe":
+            continue
+        if (
+            not force_all
+            and not provider_filter
+            and date.today().weekday() != 0
+            and (p.get("dead") or p.get("status") == "deprecated")
+        ):
             continue
         if apply_updates and resolve_route(p) != p.get("channel") and route in ("feed", "api", "web"):
             p["channel"] = route

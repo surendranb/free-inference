@@ -78,6 +78,9 @@ def expand_base_catalog_from_sources(catalog_data: dict, apply_updates: bool = F
             if not our_pname or our_pname not in our_provs:
                 continue
             our_p = our_provs[our_pname]
+            # Only fill empty provider stubs from Models.dev; populated & dead entries verify via Phase 2 authoritative routes.
+            if our_p.get("dead") or our_p.get("status") == "deprecated" or our_p.get("models"):
+                continue
             existing = _known_model_keys(our_p.get("models", []))
             template = our_p["models"][0] if our_p.get("models") else {}
 

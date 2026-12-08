@@ -4,6 +4,7 @@ import json
 import os
 import random
 import subprocess
+import threading
 import time
 from typing import Any, Dict, List, Optional
 import urllib.error
@@ -12,11 +13,52 @@ import urllib.request
 MODEL_CASCADE = [
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
-    "gemini-3.1-flash-lite-preview",
+    "gemini-3.6-flash",
+    "gemini-2.5-flash",
 ]
 MODEL_NAME = MODEL_CASCADE[0]
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 TRANSIENT_HTTP_CODES = (404, 429, 500, 502, 503, 504)
+_PACE_LOCK = threading.Lock()
+_NEXT_REQUEST_AT = 0.0
+_COOLDOWN_UNTIL = 0.0
+# Free-tier ceiling on primary gemini-3.5-flash-lite is 15 RPM (1 req / 4.0s).
+_MIN_REQUEST_INTERVAL_S = 4.1
+
+
+def _pace_wait() -> None:
+    """Serialize request start times across workers and honor shared 429/503 cooldowns."""
+    global _NEXT_REQUEST_AT
+    sleep_s = 0.0
+    with _PACE_LOCK:
+        now = time.monotonic()
+        target = max(now, _NEXT_REQUEST_AT, _COOLDOWN_UNTIL)
+        _NEXT_REQUEST_AT = target + _MIN_REQUEST_INTERVAL_S
+        sleep_s = target - now
+    if sleep_s > 0:
+        time.sleep(sleep_s)
+
+
+def _push_cooldown(delay_s: float) -> None:
+    """Extend shared cooldown window when Gemini signals 429/503 capacity pressure."""
+    with _PACE_LOCK:
+        target = time.monotonic() + max(0.0, delay_s)
+        global _COOLDOWN_UNTIL
+        if target > _COOLDOWN_UNTIL:
+            _COOLDOWN_UNTIL = target
+
+
+def _retry_after_seconds(err: urllib.error.HTTPError) -> Optional[float]:
+    headers = getattr(err, "headers", None)
+    if not headers:
+        return None
+    raw = headers.get("Retry-After") or headers.get("retry-after")
+    if not raw:
+        return None
+    try:
+        return min(max(float(raw.strip()), 1.0), 20.0)
+    except ValueError:
+        return None
 
 
 def get_api_key() -> str:
@@ -74,6 +116,7 @@ def _generate_content(
         }).encode("utf-8")
 
         for attempt in range(attempts_per_model):
+            _pace_wait()
             req = urllib.request.Request(
                 url,
                 data=payload,
@@ -90,9 +133,15 @@ def _generate_content(
                 last_err = e
                 if e.code not in TRANSIENT_HTTP_CODES:
                     raise
-                # Fail fast on 404 without retrying the same missing model
                 if e.code == 404:
                     break
+                retry_s = _retry_after_seconds(e)
+                if e.code in (429, 503):
+                    wait_s = retry_s if retry_s is not None else ((2 ** (attempt + 1)) + random.uniform(0.4, 1.4))
+                    _push_cooldown(wait_s)
+                    if attempt < attempts_per_model - 1:
+                        time.sleep(wait_s)
+                    continue
             except Exception as e:
                 last_err = e
 
@@ -163,8 +212,17 @@ def call_with_self_correction(
             if not err:
                 return output
             last_err = err
+        except json.JSONDecodeError as e:
+            last_err = f"JSON decoding error: {e}"
         except Exception as e:
-            last_err = f"API or JSON decoding error: {e}"
+            # All models/retries in MODEL_CASCADE already ran inside _generate_content; fail fast.
+            return {
+                "status": "inconclusive",
+                "is_free_active": None,
+                "models": [],
+                "_model_failed": True,
+                "summary": f"Model API error: {e}",
+            }
 
         current_prompt = (
             f"{base_prompt}\n\n"

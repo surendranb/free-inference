@@ -105,10 +105,16 @@ def validate_verification_output(data: dict, obs: Optional[Dict[str, Any]] = Non
             if isinstance(m, dict) and m.get("name")
         }
         missing = sorted(expected - got)
+        extra = sorted(got - expected)
         if missing:
             return (
                 f"Priced feed returned {len(expected)} canonical free models, but your output missed "
                 f"{len(missing)} of them ({missing[:5]}). Include EVERY non-duplicate item from payload.free_models."
+            )
+        if extra:
+            return (
+                f"Priced feed returned {len(expected)} canonical free models, but your output included "
+                f"{len(extra)} retired/unverified model(s) absent from live feed ({extra[:5]}). Omit models absent from payload.free_models."
             )
     return None
 
@@ -289,9 +295,10 @@ def apply_write_gate(
 
     merged_models = _dedup_and_merge_models(proposed, old_models, today, provider=provider)
 
-    # Guard priced feeds against partial LLM omissions (e.g. Kilo 15 -> 1 truncation)
+    # Guard priced feeds against partial omissions and prune retired models absent from live feed
     expected_feed = _expected_priced_feed_keys(obs)
     if expected_feed:
+        merged_models = [m for m in merged_models if normalize_model_key(m["name"]) in expected_feed]
         got_feed = {normalize_model_key(m["name"]) for m in merged_models}
         missing_feed = expected_feed - got_feed
         if missing_feed:
@@ -384,9 +391,43 @@ def verify_provider(
             "summary": f"{route} acquisition failed ({obs.get('error_code')}): {obs.get('docs_text', '')[:160]}",
         }
     else:
-        verdict = _reason(obs)
-        # Escalate seamlessly from llms.txt/.md -> Chrome only when machine docs are inconclusive
-        if acq_mode == "llms_md" and verdict.get("status") == "inconclusive" and key:
+        expected_feed = _expected_priced_feed_keys(obs)
+        old_feed = {
+            normalize_model_key(m.get("name", ""))
+            for m in provider.get("models", [])
+            if isinstance(m, dict) and m.get("name")
+        }
+        if expected_feed and expected_feed == old_feed:
+            verdict = {
+                "status": "active",
+                "is_free_active": True,
+                "payment_method_required": bool(provider.get("card_required", False)),
+                "free_type": provider.get("free_type"),
+                "models": [
+                    {
+                        "name": m.get("name", ""),
+                        "cost": m.get("cost", "$0"),
+                        "context": m.get("context", "Not published"),
+                        "modality": m.get("modality"),
+                        "rpm": m.get("rpm"),
+                        "tpm": m.get("tpm"),
+                        "rpd": m.get("rpd"),
+                        "tpd": m.get("tpd"),
+                    }
+                    for m in provider.get("models", [])
+                    if isinstance(m, dict) and m.get("name")
+                ],
+                "summary": f"Live priced feed matches all {len(expected_feed)} cataloged free models.",
+            }
+        else:
+            verdict = _reason(obs)
+        # Escalate llms.txt/.md -> Chrome only when docs were genuinely inconclusive, never on Gemini API outages
+        if (
+            acq_mode == "llms_md"
+            and verdict.get("status") == "inconclusive"
+            and not verdict.get("_model_failed")
+            and key
+        ):
             chrome_obs = fetch_web_route_antigravity(provider, gemini_key=key)
             acq_mode = "llms_then_chrome"
             obs = chrome_obs
@@ -512,6 +553,13 @@ def verify_catalog(
         if provider_filter and provider_filter.lower() not in pname.lower():
             continue
         if not force_all and not provider_filter and p.get("verified") == today and p.get("verified_method") == "live-probe":
+            continue
+        if (
+            not force_all
+            and not provider_filter
+            and date.today().weekday() != 0
+            and (p.get("dead") or p.get("status") == "deprecated")
+        ):
             continue
         if apply_updates and resolve_route(p) != p.get("channel") and route in ("feed", "api", "web"):
             p["channel"] = route

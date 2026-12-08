@@ -798,7 +798,7 @@
       "name": "Cerebras",
       "url": "https://inference-docs.cerebras.ai/support/rate-limits",
       "free_type": "Trial credits",
-      "notes": "Trial credits expire 30 days after issuance. Access is inactive until a payment method is verified. Total TPM is 3x uncached for gpt-oss-120b and 5x for qwen-3.8-27b.",
+      "notes": "Trial credits expire 30 days after issuance. Access is inactive until a payment method is verified.",
       "timeout": "Not published",
       "verified": "2026-12-08",
       "models": [
@@ -1973,7 +1973,7 @@
       "models": [
         {
           "name": "SWE-2 Flash Medium",
-          "cost": "$0 (Free until December 4, 2026)",
+          "cost": "$0 (Free until December 4, 2026 at 18:00 UTC)",
           "context": "Standard",
           "context_tokens": null,
           "modality": "code",
@@ -1985,7 +1985,7 @@
         },
         {
           "name": "SWE-2",
-          "cost": "$0 through November 30, 2026",
+          "cost": "$0 through November 30, 2026 (Pacific time)",
           "context": "Standard",
           "context_tokens": null,
           "modality": "code",
@@ -1997,7 +1997,7 @@
         },
         {
           "name": "SWE-2.1",
-          "cost": "$0 through December 8, 2026",
+          "cost": "$0 through December 8, 2026 (Pacific time)",
           "context": "Standard",
           "context_tokens": null,
           "modality": "code",
@@ -2062,8 +2062,8 @@
     {
       "name": "Qoder",
       "url": "https://docs.qoder.com/account/pricing",
-      "free_type": "Rate-limited free",
-      "notes": "Account login required, no credit card required. 14-day Pro trial available for new users with 300 credits.",
+      "free_type": "Rate-limited free (Free Trial)",
+      "notes": "Account login required, no credit card required. Includes a 14-day Pro trial with 300 credits for new users, followed by ongoing access to basic models with daily and monthly limits.",
       "timeout": "Not published",
       "verified": "2026-12-08",
       "models": [
@@ -2123,7 +2123,7 @@
       "name": "Google Colab",
       "url": "https://research.google.com/colaboratory/faq.html",
       "free_type": "Rate-limited free",
-      "notes": "Google Colab offers free hosted Jupyter notebook runtimes with shared GPUs/TPUs and integrated Gemini AI features. No credit card is required for the free tier, though usage limits apply and select AI features are subject to time-limited availability.",
+      "notes": "Colab offers free hosted Jupyter notebook runtimes with shared GPUs/TPUs and integrated Gemini AI features. No credit card is required for the free tier, though usage limits apply and select advanced features or unrestricted runtimes require optional paid upgrades.",
       "timeout": "Not published",
       "verified": "2026-12-08",
       "models": [
@@ -2179,7 +2179,7 @@
       "free_type": "Rate-limited free",
       "notes": "Figma Starter offers free AI generation credits capped at 150/day and 500/month with no credit card required.",
       "timeout": "Not published",
-      "verified": "2026-12-06",
+      "verified": "2026-12-08",
       "models": [
         {
           "name": "Figma Make",
@@ -2191,7 +2191,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-06"
+          "verified": "2026-12-08"
         },
         {
           "name": "The Figma agent",
@@ -2203,7 +2203,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-06"
+          "verified": "2026-12-08"
         },
         {
           "name": "GPT Image 2.5 Sunburst",
@@ -2215,7 +2215,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-06"
+          "verified": "2026-12-08"
         },
         {
           "name": "Nano Banana 2 Lite",
@@ -2227,7 +2227,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-06"
+          "verified": "2026-12-08"
         },
         {
           "name": "Nano Banana 2",
@@ -2239,7 +2239,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-06"
+          "verified": "2026-12-08"
         },
         {
           "name": "Nano Banana 2.1",
@@ -2251,7 +2251,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-06"
+          "verified": "2026-12-08"
         },
         {
           "name": "GPT 2.6 Flare",
@@ -2263,7 +2263,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-06"
+          "verified": "2026-12-08"
         },
         {
           "name": "GPT 2.6 Image Sunburst",
@@ -2275,7 +2275,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-06"
+          "verified": "2026-12-08"
         }
       ],
       "verified_method": "docs",

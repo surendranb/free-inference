@@ -25,7 +25,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [OpenRouter](https://openrouter.ai/models?max_price=0) | api_key | Rate-limited free | nvidia/nemotron-3-ultra-550b-a55b:free, nvidia/nemotron-3.5-super-vl:free, stealth/tinsel-alpha, nvidia/nemotron-3.5-lightning:free, scaledown/toolcall:free, particle-ai/particle-1:free, +8 more | OpenRouter offers permanently free models with flexible context windows, translating to 50 requests/day (1,000 requests/day with + purchased credits). No credit card required. |
 | [Google AI Studio (Gemini API)](https://ai.google.dev/gemini-api/docs/rate-limits) | api_key | Rate-limited free | gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemma-4-26b-a4b-it, gemma-4-31b-it, gemini-4-hydrogen, gemini-3.5-flash, +11 more | Google AI Studio offers free model access with generous rate limits. Premium models like Gemini 4 Argon, Carbon, and Neon are excluded from the free tier. No credit card required. |
 | [Groq](https://console.groq.com/docs/rate-limits) | api_key | Rate-limited free | llama-3.3-70b-versatile, llama-3.1-8b-instant, openai/gpt-oss-120b, openai/gpt-oss-20b, openai/gpt-oss-safeguard-20b, qwen/qwen3.8-27b, +6 more | Groq continues to offer free access to its models without requiring a payment method on the Free tier. |
-| [Cerebras](https://inference-docs.cerebras.ai/support/rate-limits) | api_key | Trial credits | gpt-oss-120b, qwen-3.8-27b | Trial credits expire 30 days after issuance. Access is inactive until a payment method is verified. Total TPM is 3x uncached for gpt-oss-120b and 5x for qwen-3.8-27b. |
+| [Cerebras](https://inference-docs.cerebras.ai/support/rate-limits) | api_key | Trial credits | gpt-oss-120b, qwen-3.8-27b | Trial credits expire 30 days after issuance. Access is inactive until a payment method is verified. |
 | [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/limits) | api_key | Rate-limited free | @cf/meta/llama-3.3-70b-instruct-fp8-fast, @cf/deepseek-ai/deepseek-r1-distill-qwen-32b, @cf/qwen/qwen2.5-72b-instruct, @cf/meta/llama-3.1-8b-instruct, @cf/openai/whisper | Workers AI free inference tier remains fully active with default limits per task type and no credit card required. |
 | [Mistral La Plateforme](https://docs.mistral.ai) | api_key | Rate-limited free | mistral-small-latest, codestral-latest, open-mistral-nemo | Mistral provides a rate-limited free tier on La Plateforme for developers evaluating frontier and open models. Access is available via direct API key upon account registration. |
 | [SambaNova Cloud](https://cloud.sambanova.ai/apis) | api_key | Rate-limited free | gemma-4-31B-it, gpt-oss-120b | SambaNova Cloud provides a free developer tier when no payment method is linked, offering access to preview models like gemma-4-31B-it and gpt-oss-120b. |
@@ -43,9 +43,9 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [Cursor (Hobby)](https://cursor.com/pricing) | bundled | Rate-limited free | Grok 4.7, Grok 4.6, Grok 4.5, Composer 2.5 | Cursor provides a complimentary Free tier for developers subject to monthly request allowances and rate limits. Third-party models are unavailable on Free and Plus tiers. |
 | [Windsurf](https://docs.windsurf.com/windsurf/accounts/usage) | bundled | Rate-limited free | SWE-2 Flash Medium, SWE-2, SWE-2.1 | Quota-based system providing daily and weekly usage allowances with specific promotional free periods for SWE model variants. |
 | [Devin (Free)](https://devin.ai/pricing) | bundled | Rate-limited free | SWE-2 (Free), Limited models (auto-selected) | Devin Free tier offers a light quota, limited model availability, unlimited inline edits, and unlimited Tab completions. No credit card required. |
-| [Qoder](https://docs.qoder.com/account/pricing) | bundled | Rate-limited free | Basic models | Account login required, no credit card required. 14-day Pro trial available for new users with 300 credits. |
+| [Qoder](https://docs.qoder.com/account/pricing) | bundled | Rate-limited free (Free Trial) | Basic models | Account login required, no credit card required. Includes a 14-day Pro trial with 300 credits for new users, followed by ongoing access to basic models with daily and monthly limits. |
 | [Antigravity CLI (Google)](https://antigravity.google/pricing) | login | Rate-limited free | Gemini 4 Hydrogen | Free tier is available via Google account authentication without a payment instrument, supporting Gemini 4 Hydrogen as the default model. |
-| [Google Colab](https://research.google.com/colaboratory/faq.html) | login | Rate-limited free | Gemini (AI features) + GPU for your code, gemini-2.5-flash, gemini-2.5-flash-lite | Google Colab offers free hosted Jupyter notebook runtimes with shared GPUs/TPUs and integrated Gemini AI features. No credit card is required for the free tier, though usage limits apply and select AI features are subject to time-limited availability. |
+| [Google Colab](https://research.google.com/colaboratory/faq.html) | login | Rate-limited free | Gemini (AI features) + GPU for your code, gemini-2.5-flash, gemini-2.5-flash-lite | Colab offers free hosted Jupyter notebook runtimes with shared GPUs/TPUs and integrated Gemini AI features. No credit card is required for the free tier, though usage limits apply and select advanced features or unrestricted runtimes require optional paid upgrades. |
 | [Figma (Starter)](https://www.figma.com/pricing/) | bundled | Rate-limited free | Figma Make, The Figma agent, GPT Image 2.5 Sunburst, Nano Banana 2 Lite, Nano Banana 2, Nano Banana 2.1, +2 more | Figma Starter offers free AI generation credits capped at 150/day and 500/month with no credit card required. |
 | [Canva (Free)](https://www.canva.com/en/pricing/) | bundled | Rate-limited free | craft_v1_2k, lucid_origin, z_image_turbo | Canva Free users receive a recurring monthly shared AI allowance across standard and premium tools, excluding Ultra AI tools. |
 | [Framer (Free)](https://www.framer.com/pricing) | bundled | Rate-limited free | Framer Agents | 500 AI credits are provided monthly for workspaces without active subscriptions. No credit card is required to sign up. |
@@ -312,9 +312,9 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SWE-2 Flash Medium | $0 (Free until December 4, 2026) | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-08 |
-| SWE-2 | $0 through November 30, 2026 | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-08 |
-| SWE-2.1 | $0 through December 8, 2026 | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-08 |
+| SWE-2 Flash Medium | $0 (Free until December 4, 2026 at 18:00 UTC) | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-08 |
+| SWE-2 | $0 through November 30, 2026 (Pacific time) | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-08 |
+| SWE-2.1 | $0 through December 8, 2026 (Pacific time) | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-08 |
 
 ### Devin (Free)
 
@@ -347,14 +347,14 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Figma Make | $0 (150 AI credits/day, up to 500/mo) | Not published | Not published | Not published | Not published | Not published | 2026-12-06 |
-| The Figma agent | $0 (150 AI credits/day, up to 500/mo) | Not published | Not published | Not published | Not published | Not published | 2026-12-06 |
-| GPT Image 2.5 Sunburst | $0 (2 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-06 |
-| Nano Banana 2 Lite | $0 (6 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-06 |
-| Nano Banana 2 | $0 (16 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-06 |
-| Nano Banana 2.1 | $0 (7 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-06 |
-| GPT 2.6 Flare | $0 (9 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-06 |
-| GPT 2.6 Image Sunburst | $0 (10 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-06 |
+| Figma Make | $0 (150 AI credits/day, up to 500/mo) | Not published | Not published | Not published | Not published | Not published | 2026-12-08 |
+| The Figma agent | $0 (150 AI credits/day, up to 500/mo) | Not published | Not published | Not published | Not published | Not published | 2026-12-08 |
+| GPT Image 2.5 Sunburst | $0 (2 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-08 |
+| Nano Banana 2 Lite | $0 (6 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-08 |
+| Nano Banana 2 | $0 (16 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-08 |
+| Nano Banana 2.1 | $0 (7 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-08 |
+| GPT 2.6 Flare | $0 (9 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-08 |
+| GPT 2.6 Image Sunburst | $0 (10 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-08 |
 
 ### Canva (Free)
 

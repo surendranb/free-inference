@@ -391,9 +391,43 @@ def verify_provider(
             "summary": f"{route} acquisition failed ({obs.get('error_code')}): {obs.get('docs_text', '')[:160]}",
         }
     else:
-        verdict = _reason(obs)
-        # Escalate seamlessly from llms.txt/.md -> Chrome only when machine docs are inconclusive
-        if acq_mode == "llms_md" and verdict.get("status") == "inconclusive" and key:
+        expected_feed = _expected_priced_feed_keys(obs)
+        old_feed = {
+            normalize_model_key(m.get("name", ""))
+            for m in provider.get("models", [])
+            if isinstance(m, dict) and m.get("name")
+        }
+        if expected_feed and expected_feed == old_feed:
+            verdict = {
+                "status": "active",
+                "is_free_active": True,
+                "payment_method_required": bool(provider.get("card_required", False)),
+                "free_type": provider.get("free_type"),
+                "models": [
+                    {
+                        "name": m.get("name", ""),
+                        "cost": m.get("cost", "$0"),
+                        "context": m.get("context", "Not published"),
+                        "modality": m.get("modality"),
+                        "rpm": m.get("rpm"),
+                        "tpm": m.get("tpm"),
+                        "rpd": m.get("rpd"),
+                        "tpd": m.get("tpd"),
+                    }
+                    for m in provider.get("models", [])
+                    if isinstance(m, dict) and m.get("name")
+                ],
+                "summary": f"Live priced feed matches all {len(expected_feed)} cataloged free models.",
+            }
+        else:
+            verdict = _reason(obs)
+        # Escalate llms.txt/.md -> Chrome only when docs were genuinely inconclusive, never on Gemini API outages
+        if (
+            acq_mode == "llms_md"
+            and verdict.get("status") == "inconclusive"
+            and not verdict.get("_model_failed")
+            and key
+        ):
             chrome_obs = fetch_web_route_antigravity(provider, gemini_key=key)
             acq_mode = "llms_then_chrome"
             obs = chrome_obs

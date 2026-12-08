@@ -12,11 +12,9 @@ import urllib.request
 
 MODEL_CASCADE = [
     "gemini-3.5-flash-lite",
-    "gemini-3.6-flash",
     "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
     "gemini-2.5-flash",
-    "gemini-flash-lite-latest",
-    "gemini-3.1-flash-lite-preview",
 ]
 MODEL_NAME = MODEL_CASCADE[0]
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -24,7 +22,8 @@ TRANSIENT_HTTP_CODES = (404, 429, 500, 502, 503, 504)
 _PACE_LOCK = threading.Lock()
 _NEXT_REQUEST_AT = 0.0
 _COOLDOWN_UNTIL = 0.0
-_MIN_REQUEST_INTERVAL_S = 0.25
+# Free-tier ceiling on primary gemini-3.5-flash-lite is 15 RPM (1 req / 4.0s).
+_MIN_REQUEST_INTERVAL_S = 4.1
 
 
 def _pace_wait() -> None:
@@ -213,8 +212,17 @@ def call_with_self_correction(
             if not err:
                 return output
             last_err = err
+        except json.JSONDecodeError as e:
+            last_err = f"JSON decoding error: {e}"
         except Exception as e:
-            last_err = f"API or JSON decoding error: {e}"
+            # All models/retries in MODEL_CASCADE already ran inside _generate_content; fail fast.
+            return {
+                "status": "inconclusive",
+                "is_free_active": None,
+                "models": [],
+                "_model_failed": True,
+                "summary": f"Model API error: {e}",
+            }
 
         current_prompt = (
             f"{base_prompt}\n\n"

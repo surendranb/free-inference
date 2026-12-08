@@ -573,13 +573,14 @@ class TestThreeRouteUpdateSystem(unittest.TestCase):
         self.assertIn("gemini-3.6-flash", model.MODEL_CASCADE)
         self.assertIn("gemini-2.5-flash", model.MODEL_CASCADE)
         self.assertNotIn("gemini-2.5-flash-lite", model.MODEL_CASCADE)
+        self.assertEqual(model._MIN_REQUEST_INTERVAL_S, 4.1)
 
         calls = []
 
         def fake_urlopen(req, timeout=60):
             url = req.full_url if hasattr(req, "full_url") else str(req)
             calls.append(url)
-            if "gemini-3.5-flash-lite" in url:
+            if "gemini-3.5-flash-lite" in url or "gemini-3.1-flash-lite" in url:
                 raise urllib.error.HTTPError(url, 429, "Too Many Requests", {"Retry-After": "1"}, None)
             return _FakeResponse({
                 "candidates": [{"content": {"parts": [{"text": '{"ok": true}'}]}}]
@@ -653,32 +654,59 @@ class TestThreeRouteUpdateSystem(unittest.TestCase):
         self.assertEqual(added, [])
         self.assertEqual([m["name"] for m in cat["providers"][0]["models"]], ["meta/llama-3.1-8b-instruct"])
 
-    def test_chrome_empty_cancel_retries_once_and_non_monday_skips_dead(self):
-        prov = {"name": "Dots Studio", "url": "https://dots.example", "channel": "web", "models": []}
-        cancelled_obs = {
-            "route": "web",
-            "provider": "Dots Studio",
-            "ok": False,
-            "http_status": 200,
-            "error_code": "AGENT_FAILED",
-            "payload": {},
-            "docs_text": "",
-            "agent_meta": {"acquisition_mode": "antigravity_chrome", "status": "cancelled", "steps": 0, "total_tokens": 0},
+    def test_api_outage_fails_fast_without_chrome_escalation_and_skips_dead(self):
+        prov = {
+            "name": "StubDocs",
+            "url": "https://stubdocs.example",
+            "channel": "web",
+            "free_type": "Free tier",
+            "models": [{"name": "stub-1", "cost": "$0", "context": "32K", "rpm": "10", "tpm": "10K", "rpd": "100", "tpd": "1M", "verified": "2026-12-01"}],
         }
-        ok_obs = {
+        md_obs = {
             "route": "web",
-            "provider": "Dots Studio",
+            "provider": "StubDocs",
             "ok": True,
             "http_status": 200,
             "error_code": None,
             "payload": {},
-            "docs_text": "Verified free tier active.",
-            "agent_meta": {"acquisition_mode": "antigravity_chrome", "status": "completed", "steps": 3, "total_tokens": 9000},
+            "docs_text": "# Pricing\nFree tier active.",
+            "agent_meta": {"acquisition_mode": "llms_md"},
         }
-        with mock.patch.object(intake, "_run_antigravity_chrome", side_effect=[cancelled_obs, ok_obs]) as m_chrome, mock.patch("time.sleep"):
-            obs = intake.fetch_web_route_antigravity(prov, gemini_key="fake_key")
-        self.assertTrue(obs["ok"])
-        self.assertEqual(m_chrome.call_count, 2)
+        with (
+            mock.patch.object(verifier, "acquire_observation", return_value=md_obs),
+            mock.patch.object(model, "call_gemini_json", side_effect=RuntimeError("HTTP 503")) as m_gem,
+            mock.patch.object(verifier, "fetch_web_route_antigravity") as m_chrome,
+        ):
+            res = verifier.verify_provider(prov, key="fake_key", apply_updates=False, today="2026-12-08")
+        self.assertEqual(m_gem.call_count, 1)  # fail-fast, not 3x self-correction loop
+        self.assertEqual(m_chrome.call_count, 0)  # API outage must NOT trigger Chrome escalation
+        self.assertEqual(res["status"], "inconclusive")
+
+        # Unchanged priced feed should verify deterministically with 0 Gemini calls
+        unchanged_or = {
+            "name": "OpenRouter",
+            "url": "https://openrouter.ai/models",
+            "free_type": "Rate-limited free",
+            "verified": "2026-12-07",
+            "verified_method": "live-probe",
+            "channel": "feed",
+            "models": [{"name": "active/model:free", "cost": "$0", "context": "128K", "rpm": "20", "tpm": "Not published", "rpd": "50", "tpd": "Not published", "verified": "2026-12-07"}],
+        }
+        feed_obs = {
+            "route": "feed",
+            "provider": "OpenRouter",
+            "ok": True,
+            "http_status": 200,
+            "error_code": None,
+            "payload": {"priced": True, "free_models": [{"id": "active/model:free"}]},
+            "docs_text": "",
+            "agent_meta": {},
+        }
+        with mock.patch.object(verifier, "acquire_observation", return_value=feed_obs), mock.patch.object(verifier, "call_with_self_correction") as m_llm:
+            res_or = verifier.verify_provider(unchanged_or, key="fake_key", apply_updates=True, today="2026-12-08")
+        self.assertEqual(m_llm.call_count, 0)
+        self.assertEqual(res_or["status"], "active")
+        self.assertTrue(res_or["write_applied"])
 
         dead_cat = {
             "providers": [

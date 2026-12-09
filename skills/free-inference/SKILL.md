@@ -1,8 +1,8 @@
 ---
 name: free-inference
-description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 391 models.
+description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 397 models.
 version: 1.0.0
-updated: 2026-12-08
+updated: 2026-12-09
 homepage: https://freeinference.dev
 update_url: https://freeinference.dev/skills/free-inference/SKILL.md
 short_url: https://freeinference.dev/skill.md
@@ -37,11 +37,11 @@ When the user specifies a task, prioritize these verified $0 providers:
   - Top Models: `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it`
 - **OpenRouter**: Rate-limited free (no credit card required).
   - Base URL: `https://openrouter.ai/api/v1`
-  - Top Models: `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free`, `stealth/tinsel-alpha`
+  - Top Models: `meta/muse-ember-1.1:free`, `~recursive/flint-latest:free`, `recursive/flint-v1.1:free`
 
 ### B. Massive Context Windows (>= 128K - 1M Tokens)
 - **Google AI Studio (Gemini API)**: up to 1M context (`gemini-3.5-flash-lite`) at `https://generativelanguage.googleapis.com/v1beta/openai/`.
-- **OpenRouter**: up to 1M context (`nvidia/nemotron-3-ultra-550b-a55b:free`) at `https://openrouter.ai/api/v1`.
+- **OpenRouter**: up to 1M context (`meta/muse-ember-1.1:free`) at `https://openrouter.ai/api/v1`.
 - **Mistral La Plateforme**: up to 256K context (`codestral-latest`) at `https://api.mistral.ai/v1`.
 
 ### C. Drop-in OpenAI Compatibility (`base_url` swap)
@@ -56,8 +56,8 @@ To use any free provider in code expecting OpenAI's client, swap `base_url` and 
 - Mistral La Plateforme: `https://api.mistral.ai/v1`
 
 ### D. Credit Card Policy
-- **No credit card required:** Synap by Linkrra, OpenCode Zen, OpenRouter, Google AI Studio, Groq, Cloudflare Workers AI, Mistral La Plateforme, SambaNova Cloud, NVIDIA NIM, Z.AI, DeepInfra, Kilo Gateway, Nous Portal, Cohere, Requesty, OVHcloud AI Endpoints, SiliconFlow, Braintrust, Deepgram, AssemblyAI, Dots Studio, Liquid AI, Alibaba DashScope, ModelScope, AMD Developer Cloud, InferX, SCNet, AIHubMix
-- **Card verification required:** Cerebras, DeepSeek Platform
+- **No credit card required:** Synap by Linkrra, OpenCode Zen, OpenRouter, Google AI Studio, Groq, Cloudflare Workers AI, SambaNova Cloud, NVIDIA NIM, Z.AI, DeepInfra, Kilo Gateway, Nous Portal, Cohere, Requesty, OVHcloud AI Endpoints, SiliconFlow, Braintrust, Deepgram, AssemblyAI, Dots Studio, Liquid AI, Alibaba DashScope, ModelScope, AMD Developer Cloud, InferX, SCNet, AIHubMix
+- **Card verification required:** Cerebras, Mistral La Plateforme
 
 ---
 

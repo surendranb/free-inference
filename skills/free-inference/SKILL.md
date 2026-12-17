@@ -1,8 +1,8 @@
 ---
 name: free-inference
-description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 426 models.
+description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 50 providers and 425 models.
 version: 1.0.0
-updated: 2026-12-16
+updated: 2026-12-17
 homepage: https://freeinference.dev
 update_url: https://freeinference.dev/skills/free-inference/SKILL.md
 short_url: https://freeinference.dev/skill.md
@@ -37,11 +37,11 @@ When the user specifies a task, prioritize these verified $0 providers:
   - Top Models: `gemma-4-26b-a4b-it`, `gemma-4-31b-it`, `gemini-flash-latest`
 - **OpenRouter**: Rate-limited free (no credit card required).
   - Base URL: `https://openrouter.ai/api/v1`
-  - Top Models: `meta/muse-ember-1.1:free`, `~recursive/flint-latest:free`, `recursive/flint-v1.1:free`
+  - Top Models: `google/lyria-4`, `scaledown/toolcall-fast:free`, `~recursive/flint-latest:free`
 
 ### B. Massive Context Windows (>= 128K - 1M Tokens)
 - **Google AI Studio (Gemini API)**: up to 1M context (`gemini-flash-latest`) at `https://generativelanguage.googleapis.com/v1beta/openai/`.
-- **OpenRouter**: up to 1M context (`meta/muse-ember-1.1:free`) at `https://openrouter.ai/api/v1`.
+- **OpenRouter**: up to 1M context (`google/lyria-4`) at `https://openrouter.ai/api/v1`.
 
 ### C. Drop-in OpenAI Compatibility (`base_url` swap)
 To use any free provider in code expecting OpenAI's client, swap `base_url` and `api_key`:

@@ -2,7 +2,7 @@
 
 Free AI & LLM inference you can build with: an API key, a CLI login, or inference bundled inside a coding tool or builder. Speech-to-text, voice synthesis, code, vision, and reasoning. The test is whether you can ship an artifact you keep — code, an app, an audio file, a site, a design, an agent, a skill. Chat-only free tiers are excluded on purpose.
 
-> **2026-12-17** · 50 providers · 425 models
+> **2026-12-18** · 50 providers · 426 models
 > Interactive site: https://freeinference.dev · Agent summary: https://freeinference.dev/llms.txt · Machine data: https://freeinference.dev/data/providers.json (validate against https://freeinference.dev/data/schema.json)
 
 ### Quick Navigation & Machine Access
@@ -32,8 +32,8 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [NVIDIA NIM (build.nvidia.com)](https://build.nvidia.com) | api_key | Trial credits | bigcode/starcoder2-15b, fastino/gliner2-pii, google/gemma-3-12b-it, google/gemma-3-4b-it, minimaxai/minimax-m3.1-flash, moonshotai/kimi-k3.1-pro, +28 more | NVIDIA NIM offers free trial credits across catalog models with no credit card required. |
 | [Z.AI (Zhipu)](https://z.ai) | api_key | Rate-limited free | GLM-4.7-Flash, GLM-4.5-Flash, GLM-4.6V-Flash | Z.AI offers free API access to flash-tier models without requiring a credit card. |
 | [DeepInfra](https://docs.deepinfra.com/account/rate-limits) | api_key | Trial credits | deepseek-ai/DeepSeek-V3.1, Qwen/Qwen3-32B, Qwen/Qwen2.5-72B-Instruct, zai-org/GLM-4.7 | DeepInfra offers $5 signup trial credit across available models with no credit card required. |
-| [GitHub Copilot (Free)](https://github.com/features/copilot) | login | Rate-limited free | Auto model selection only | Copilot Free is restricted to individual developers without organizational or enterprise access, limited to 2000 completions per month, and excludes Copilot Chat skills in IDEs. |
-| [Kiro (AWS)](https://kiro.dev/pricing) | login | Rate-limited free | Auto, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Sonnet 4.5, Claude Haiku 5.5, +12 more | Claude Sonnet 4.0 is EOL. Free tier users are restricted to 50 credits/month and specific models; paid tiers now include a 500 trial credit offer for first-time upgrades. |
+| [GitHub Copilot (Free)](https://github.com/features/copilot) | login | Rate-limited free | Auto model selection only | Copilot Free is restricted to individual developers without organizational or enterprise access. It is limited to 2000 completions per month and excludes Copilot Chat skills in IDEs. |
+| [Kiro (AWS)](https://kiro.dev/pricing) | login | Rate-limited free | Auto, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Sonnet 4.5, Claude Sonnet 4.0, +16 more | Claude Sonnet 4.0 is EOL. Free tier users are restricted to 50 credits/month and specific models; paid tiers now include a 500 trial credit offer for first-time upgrades. |
 | [Trae (ByteDance)](https://www.trae.ai/pricing) | bundled | Rate-limited free | Frontier models (bundled, auto-selected) | Free tier provides auto-mode usage with a one-time allowance, 5,000 monthly autocompletions, and 2 concurrent cloud tasks. No payment method required. |
 | [Bolt.new](https://support.bolt.new/account-and-subscription/tokens) | bundled | Rate-limited free | Frontier models (bundled, auto-selected) | Free tier includes up to 1,000,000 tokens per month with a 300,000 daily token cap, plus free hosting up to 10 GB bandwidth and 333,333 requests. No credit card required. |
 | [Lovable](https://docs.lovable.dev/introduction/credits-and-usage) | bundled | Rate-limited free | Lovable Agent (Fable 5.1) | Free tier includes 5 daily build credits (capped at 30 per month) and a daily chat allowance. Additional usage requires upgrading to a paid plan. |
@@ -46,11 +46,11 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [Qoder](https://docs.qoder.com/account/pricing) | bundled | Rate-limited free (Free Trial) | Qwen4-Max, Qwen3.8-Max, Qwen3.8-Flash, DeepSeek-V4-Pro, DeepSeek-Flash, GLM-5.3, +4 more | Account login required, no credit card required. Includes a 14-day Pro trial with 300 credits for new users, followed by ongoing access to basic models with daily and monthly limits. |
 | [Antigravity CLI (Google)](https://antigravity.google/pricing) | login | Rate-limited free | Gemini 4 Hydrogen, Nano Banana 2 | Free tier is available via Google account authentication without a payment instrument, supporting Gemini 4 Hydrogen and Nano Banana 2. |
 | [Google Colab](https://research.google.com/colaboratory/faq.html) | login | Rate-limited free | google/gemini-3.8-flash, google/gemini-3.5-flash-lite, Gemini (AI features) + GPU for your code | Colab offers free hosted Jupyter notebook runtimes with shared resources and integrated Gemini AI features. No credit card required. |
-| [Figma (Starter)](https://www.figma.com/pricing/) | bundled | Rate-limited free | Figma Make, The Figma agent, Code layers, Nano Banana 3, GPT 2.6 Flare, GPT 2.6 Image Sunburst, +6 more | Starter tier includes 150 AI credits/day and up to 500/month. No credit card required. |
+| [Figma (Starter)](https://www.figma.com/pricing/) | bundled | Rate-limited free | Figma Make, The Figma agent, Code layers, Nano Banana 3, GPT 2.6 Flare, GPT 2.6 Image Sunburst, +2 more | Starter tier includes 150 AI credits/day and up to 500/month. No credit card required. |
 | [Canva (Free)](https://www.canva.com/en/pricing/) | bundled | Rate-limited free | craft_v1_2k, lucid_origin, z_image_turbo | Canva Free users receive a recurring monthly shared AI allowance across standard and premium tools via user-authenticated OAuth flows. |
 | [Framer (Free)](https://www.framer.com/pricing) | bundled | Rate-limited free | Framer Agents | 500 AI credits are provided monthly for workspaces without active subscriptions. No credit card is required to sign up. |
 | [Replit (Starter)](https://docs.replit.com/help/pricing-and-plans) | bundled | Rate-limited free | Frontier models (bundled, auto-selected) | Starter plan is deprecated for new signups as of November 2026, but existing builders keep a limited Free Mode allowance. |
-| [Kilo Gateway](https://kilo.ai/gateway) | api_key | Rate-limited free | upstage/solar-mini-4-5-free, google/lyria-4, scaledown/toolcall-fast:free, recursive/flint-v1.1:free, scaledown/toolcall:free, nvidia/nemotron-3.5-super-vl:free, +10 more | Kilo Gateway offers free models with standard rate limits. No credit card required. |
+| [Kilo Gateway](https://kilo.ai/gateway) | api_key | Rate-limited free | upstage/solar-mini-4-5-free, google/lyria-4, scaledown/toolcall-fast:free, ~recursive/flint-latest:free, recursive/flint-v1.1:free, scaledown/toolcall:free, +11 more | Kilo Gateway offers free models with standard rate limits. No credit card required. |
 | [Nous Portal](https://portal.nousresearch.com/api-docs) | api_key | Rate-limited free | upstage/solar-mini-4-5:free | Nous Portal offers free models with 50 requests/minute and 500,000 tokens/minute. Free account registration required, no credit card required. |
 | [Cohere](https://docs.cohere.com/docs/rate-limits) | api_key | Rate-limited free | Command A+, Command A Reasoning, Command A Translate, Command A Vision, Command A, Command R+, +4 more | Trial keys are limited to 1,000 API calls per month and 20 requests per minute per model. |
 | [Requesty](https://www.requesty.ai/pricing) | api_key | Rate-limited free | nvidia/nemotron-3.5-lightning-30b-a3b, nvidia/nemotron-3-ultra-550b-a55b, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning, google/gemma-4-31b-it | Requesty offers free models with 200 requests/day per account. Email registration required, no credit card required. |
@@ -77,103 +77,103 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen3-coder-30b | $0 (100,000 tokens/day account allowance) | 98.3K | 10 | Not published | 50 | 100000 | 2026-12-17 |
+| qwen3-coder-30b | $0 (100,000 tokens/day account allowance) | 98.3K | 10 | Not published | 50 | 100000 | 2026-12-18 |
 
 ### OpenCode Zen
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Big Pickle | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| Tidepool Alpha Free | $0 | 1M | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| Seaglass Alpha Free | $0 | 1M | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| Iceman Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| DeepSeek V4.1 Flash 1214 Free | $0 | Unknown | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Flint 1.1 Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| Hy4 flash Free | $0 | 1M | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| MiMo-V2.6-Flash Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| Nemotron 3.5 Lightning Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| Nemotron 3.5 Super VL Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| Jev 1.13 Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| Muse Ember 1.1 Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
-| SubQ Savant 1.4 Free | $0 | 4M | Unknown | Unknown | Unknown | Unknown | 2026-12-17 |
+| Big Pickle | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| Tidepool Alpha Free | $0 | 1M | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| Seaglass Alpha Free | $0 | 1M | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| Iceman Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| DeepSeek V4.1 Flash 1214 Free | $0 | Unknown | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Flint 1.1 Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| Hy4 flash Free | $0 | 1M | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| MiMo-V2.6-Flash Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| Nemotron 3.5 Lightning Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| Nemotron 3.5 Super VL Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| Jev 1.13 Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| Muse Ember 1.1 Free | $0 | Unknown | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
+| SubQ Savant 1.4 Free | $0 | 4M | Unknown | Unknown | Unknown | Unknown | 2026-12-18 |
 
 ### OpenRouter
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| google/lyria-4 | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| scaledown/toolcall-fast:free | $0 | 97.7K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| ~recursive/flint-latest:free | $0 | 256K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| recursive/flint-v1.1:free | $0 | 256K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| scaledown/toolcall:free | $0 | 1.0M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| liquid/lfm-3-1.7b:free | $0 | 256K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| nvidia/nemotron-3.5-super-vl:free | $0 | 1.0M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| ~z-ai/glm-latest:free | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| z-ai/glm-5.3:free | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| nvidia/nemotron-3.5-lightning:free | $0 | 1.0M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| nvidia/nemotron-3-ultra-550b-a55b:free | $0 | 1.0M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free | $0 | 250K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| google/gemma-4-26b-a4b-it:free | $0 | 256K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| google/gemma-4-31b-it:free | $0 | 256K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| google/lyria-3-pro-preview | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
-| google/lyria-3-clip-preview | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-17 |
+| google/lyria-4 | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| scaledown/toolcall-fast:free | $0 | 97.7K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| ~recursive/flint-latest:free | $0 | 256K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| recursive/flint-v1.1:free | $0 | 256K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| scaledown/toolcall:free | $0 | 1.0M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| liquid/lfm-3-1.7b:free | $0 | 256K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| nvidia/nemotron-3.5-super-vl:free | $0 | 1.0M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| ~z-ai/glm-latest:free | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| z-ai/glm-5.3:free | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| nvidia/nemotron-3.5-lightning:free | $0 | 1.0M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| nvidia/nemotron-3-ultra-550b-a55b:free | $0 | 1.0M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free | $0 | 250K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| google/gemma-4-26b-a4b-it:free | $0 | 256K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| google/gemma-4-31b-it:free | $0 | 256K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| google/lyria-3-pro-preview | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
+| google/lyria-3-clip-preview | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-18 |
 
 ### Google AI Studio (Gemini API)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| gemma-4-26b-a4b-it | $0 | 256K | 30 | 16K | 14.4K | Not published | 2026-12-17 |
-| gemma-4-31b-it | $0 | 256K | 30 | 16K | 14.4K | Not published | 2026-12-17 |
-| gemini-flash-latest | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-flash-lite-latest | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-2.5-flash | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-2.5-flash-lite | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-3-flash-preview | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-3.1-flash-lite-preview | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-3.1-flash-lite | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-3.5-flash | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-3.5-flash-lite | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-3.6-flash | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-3.7-flash | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-3.8-flash | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-17 |
-| gemini-4-hydrogen | $0 | 1024K | Varies by account | Varies by account | Not published | Not published | 2026-12-17 |
-| gemini-4-live | $0 | 128K | Not set | 65000 | Not set | Not published | 2026-12-17 |
-| gemini-4-live-translate | $0 | 16K | Not set | 20000 | Not set | Not published | 2026-12-17 |
+| gemma-4-26b-a4b-it | $0 | 256K | 30 | 16K | 14.4K | Not published | 2026-12-18 |
+| gemma-4-31b-it | $0 | 256K | 30 | 16K | 14.4K | Not published | 2026-12-18 |
+| gemini-flash-latest | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-flash-lite-latest | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-2.5-flash | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-2.5-flash-lite | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-3-flash-preview | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-3.1-flash-lite-preview | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-3.1-flash-lite | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-3.5-flash | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-3.5-flash-lite | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-3.6-flash | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-3.7-flash | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-3.8-flash | $0 | 1024K | Varies by account | Varies by account | Varies by account | Not published | 2026-12-18 |
+| gemini-4-hydrogen | $0 | 1024K | Varies by account | Varies by account | Not published | Not published | 2026-12-18 |
+| gemini-4-live | $0 | 128K | Not set | 65000 | Not set | Not published | 2026-12-18 |
+| gemini-4-live-translate | $0 | 16K | Not set | 20000 | Not set | Not published | 2026-12-18 |
 
 ### Groq
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| llama-3.3-70b-versatile | $0 | 131K | 30 | 12K | 1,000 | 100K tokens/day | 2026-12-17 |
-| llama-3.1-8b-instant | $0 | 131K | 30 | 6K | 14,400 | 500K tokens/day | 2026-12-17 |
-| openai/gpt-oss-120b | $0 | 131K | 10 | 8K | 1,000 | 200K tokens/day | 2026-12-17 |
-| openai/gpt-oss-20b | $0 | 131K | 10 | 8K | 1,000 | 200K tokens/day | 2026-12-17 |
-| openai/gpt-oss-safeguard-20b | $0 | 131K | 3 | 2K | 1,000 | 200K tokens/day | 2026-12-17 |
-| qwen/qwen3.8-27b | $0 | 131K | 10 | 8K | 1,000 | 2M tokens/day | 2026-12-17 |
-| meta-llama/llama-prompt-guard-2-22m | $0 | 512 | 10 | 15K | 14,400 | 500K tokens/day | 2026-12-17 |
-| meta-llama/llama-prompt-guard-2-86m | $0 | 512 | 10 | 15K | 14,400 | 500K tokens/day | 2026-12-17 |
-| whisper-large-v3-turbo | $0 | 100MB audio | 10 | 7.2K ASH | 2,000 | 28.8K ASD | 2026-12-17 |
-| whisper-large-v3 | $0 | 100MB audio | 10 | 7.2K ASH | 2,000 | 28.8K ASD | 2026-12-17 |
-| canopylabs/orpheus-v1-english | $0 | 4K | 10 | 1.2K | 100 | 3.6K ASD | 2026-12-17 |
-| canopylabs/orpheus-arabic-saudi | $0 | 4K | 10 | 1.2K | 100 | 3.6K ASD | 2026-12-17 |
+| llama-3.3-70b-versatile | $0 | 131K | 30 | 12K | 1,000 | 100K tokens/day | 2026-12-18 |
+| llama-3.1-8b-instant | $0 | 131K | 30 | 6K | 14,400 | 500K tokens/day | 2026-12-18 |
+| openai/gpt-oss-120b | $0 | 131K | 10 | 8K | 1,000 | 200K tokens/day | 2026-12-18 |
+| openai/gpt-oss-20b | $0 | 131K | 10 | 8K | 1,000 | 200K tokens/day | 2026-12-18 |
+| openai/gpt-oss-safeguard-20b | $0 | 131K | 3 | 2K | 1,000 | 200K tokens/day | 2026-12-18 |
+| qwen/qwen3.8-27b | $0 | 131K | 10 | 8K | 1,000 | 2M tokens/day | 2026-12-18 |
+| meta-llama/llama-prompt-guard-2-22m | $0 | 512 | 10 | 15K | 14,400 | 500K tokens/day | 2026-12-18 |
+| meta-llama/llama-prompt-guard-2-86m | $0 | 512 | 10 | 15K | 14,400 | 500K tokens/day | 2026-12-18 |
+| whisper-large-v3-turbo | $0 | 100MB audio | 10 | 7.2K ASH | 2,000 | 28.8K ASD | 2026-12-18 |
+| whisper-large-v3 | $0 | 100MB audio | 10 | 7.2K ASH | 2,000 | 28.8K ASD | 2026-12-18 |
+| canopylabs/orpheus-v1-english | $0 | 4K | 10 | 1.2K | 100 | 3.6K ASD | 2026-12-18 |
+| canopylabs/orpheus-arabic-saudi | $0 | 4K | 10 | 1.2K | 100 | 3.6K ASD | 2026-12-18 |
 
 ### Cerebras
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| inkling-2-small | $5 trial credits (30-day, card required) | 64k free / 262k paid | 15 | 30K (Uncached), 150K (Total) | Not published | Not published | 2026-12-17 |
-| gpt-oss-120b | $5 trial credits (30-day, card required) | 65k free / 131k paid | 5 | 30K (Uncached), 90K (Total) | Not published | 1M tokens/day (per model) | 2026-12-17 |
-| qwen-3.8-27b | $5 trial credits (30-day, card required) | 64k free / 128k paid | 300 | 150K (Uncached), 750K (Total) | Not published | 1M tokens/day (per model) | 2026-12-17 |
+| inkling-2-small | $5 trial credits (30-day, card required) | 64k free / 262k paid | 15 | 30K (Uncached), 150K (Total) | Not published | Not published | 2026-12-18 |
+| gpt-oss-120b | $5 trial credits (30-day, card required) | 65k free / 131k paid | 5 | 30K (Uncached), 90K (Total) | Not published | 1M tokens/day (per model) | 2026-12-18 |
+| qwen-3.8-27b | $5 trial credits (30-day, card required) | 64k free / 128k paid | 300 | 150K (Uncached), 750K (Total) | Not published | 1M tokens/day (per model) | 2026-12-18 |
 
 ### Cloudflare Workers AI
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| @cf/meta/llama-3.3-70b-instruct-fp8-fast | $0 | 128K | 300 | Model-dependent | Not published | 10,000 neurons/day | 2026-12-17 |
-| @cf/deepseek-ai/deepseek-r1-distill-qwen-32b | $0 | 128K | 300 | Model-dependent | Not published | 10,000 neurons/day | 2026-12-17 |
-| @cf/qwen/qwen2.5-72b-instruct | $0 | 128K | 300 | Model-dependent | Not published | 10,000 neurons/day | 2026-12-17 |
-| @cf/meta/llama-3.1-8b-instruct | $0 | 128K | 300 | Model-dependent | Not published | 10,000 neurons/day | 2026-12-17 |
-| @cf/openai/whisper | $0 | 25MB audio | 720 | Model-dependent | Not published | 10,000 neurons/day | 2026-12-17 |
+| @cf/meta/llama-3.3-70b-instruct-fp8-fast | $0 | 128K | 300 | Model-dependent | Not published | 10,000 neurons/day | 2026-12-18 |
+| @cf/deepseek-ai/deepseek-r1-distill-qwen-32b | $0 | 128K | 300 | Model-dependent | Not published | 10,000 neurons/day | 2026-12-18 |
+| @cf/qwen/qwen2.5-72b-instruct | $0 | 128K | 300 | Model-dependent | Not published | 10,000 neurons/day | 2026-12-18 |
+| @cf/meta/llama-3.1-8b-instruct | $0 | 128K | 300 | Model-dependent | Not published | 10,000 neurons/day | 2026-12-18 |
+| @cf/openai/whisper | $0 | 25MB audio | 720 | Model-dependent | Not published | 10,000 neurons/day | 2026-12-18 |
 
 ### Mistral La Plateforme
 
@@ -186,318 +186,319 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| gemma-4-31B-it | $0 (free tier) | 131072 | 20 | Not published or limited to TPD quota bounds of 200000 tokens per day maximum free tier limits per model setup explicitly documented as TPD: 200000, RPD: 20, RPM: 20 across daily usage bounds if specified, or specific model TPD cap applies via provider rules where TPD is 200000 for free tier limits per model setup, but kept exact to doc terms or unknown if per-minute token metric is absent from per-minute table columns directly, though TPD is 200000 according to free tier docs table specification headers explicitly documented as TPD: 200000, RPD: 20, RPM: 20. Wait, mapping standard fields: rpd is &#x27;20&#x27;, rpm is &#x27;20&#x27;, tpd is &#x27;200000&#x27;. Let&#x27;s provide tpd: &#x27;200000&#x27; and rpd: &#x27;20&#x27; and rpm: &#x27;20&#x27;. Let&#x27;s make sure fields are exact strings: rpd: &#x27;20&#x27;, tpd: &#x27;200000&#x27;, rpm: &#x27;20&#x27;. Let&#x27;s revise context fields correctly based on docs or payload 131072 tokens or 128k = 131072 context length from payload or table info. Let&#x27;s provide exact strings: context: &#x27;131072&#x27;, rpm: &#x27;20&#x27;, rpd: &#x27;20&#x27;, tpd: &#x27;200000&#x27;. Wait, let&#x27;s keep it strictly parseable schema compliance. Let&#x27;s simplify per schema constraints, tpm is not in schema but rpd, rpm, tpd are supported string properties if desired, wait, schema only defines properties: name, cost, context, modality, rpd, rpm, tpd, tpm. Let&#x27;s pass rpm: &#x27;20&#x27;, rpd: &#x27;20&#x27;, tpd: &#x27;200000&#x27;. Let&#x27;s check fields: name, cost, context, modality, rpm, rpd, tpd. | 20 | 200000 | 2026-12-17 |
-| gpt-oss-120b | $0 (free tier) | 131072 | 20 | Not published or limited to TPD quota bounds of 200000 tokens per day maximum free tier limits per model setup explicitly documented as TPD: 200000, RPD: 20, RPM: 20 across daily usage bounds if specified, or specific model TPD cap applies via provider rules where TPD is 200000 for free tier limits per model setup, but kept exact to doc terms or unknown if per-minute token metric is absent from per-minute table columns directly, though TPD is 200000 according to free tier docs table specification headers explicitly documented as TPD: 200000, RPD: 20, RPM: 20. Wait, mapping standard fields: rpd is &#x27;20&#x27;, rpm is &#x27;20&#x27;, tpd is &#x27;200000&#x27;. Let&#x27;s provide tpd: &#x27;200000&#x27; and rpd: &#x27;20&#x27; and rpm: &#x27;20&#x27;. Let&#x27;s make sure fields are exact strings: rpd: &#x27;20&#x27;, tpd: &#x27;200000&#x27;, rpm: &#x27;20&#x27;. Let&#x27;s revise context fields correctly based on docs or payload 131072 tokens or 128k = 131072 context length from payload or table info. Let&#x27;s provide exact strings: context: &#x27;131072&#x27;, rpm: &#x27;20&#x27;, rpd: &#x27;20&#x27;, tpd: &#x27;200000&#x27;. Wait, let&#x27;s keep it strictly parseable schema compliance. Let&#x27;s simplify per schema constraints, tpm is not in schema but rpd, rpm, tpd are supported string properties if desired, wait, schema only defines properties: name, cost, context, modality, rpd, rpm, tpd, tpm. Let&#x27;s pass rpm: &#x27;20&#x27;, rpd: &#x27;20&#x27;, tpd: &#x27;200000&#x27;. Let&#x27;s check fields: name, cost, context, modality, rpm, rpd, tpd. | 20 | 200000 | 2026-12-17 |
+| gemma-4-31B-it | $0 (free tier) | 131072 | 20 | 200000 | 20 | 200000 | 2026-12-18 |
+| gpt-oss-120b | $0 (free tier) | 131072 | 20 | 200000 | 20 | 200000 | 2026-12-18 |
 
 ### NVIDIA NIM (build.nvidia.com)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| bigcode/starcoder2-15b | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| fastino/gliner2-pii | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| google/gemma-3-12b-it | $0 (trial credits) | 128K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| google/gemma-3-4b-it | $0 (trial credits) | 128K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| minimaxai/minimax-m3.1-flash | $0 (trial credits) | 256K | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-17 |
-| moonshotai/kimi-k3.1-pro | $0 (trial credits) | 1.0M | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/ai-synthetic-video-detector | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/cosmos-reason2-8b | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/embed-qa-4 | $0 (trial credits) | 8K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/ising-calibration-1.5-31b | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/llama-3.1-nemoguard-8b-topic-control | $0 (trial credits) | 125K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/llama-3.1-nemotron-safety-guard-8b-v3 | $0 (trial credits) | 125K | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-17 |
-| nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1 | $0 (trial credits) | 8K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/llama-3.2-nv-embedqa-1b-v1 | $0 (trial credits) | 8K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning | $0 (trial credits) | 250K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/nemotron-3-ultra-550b-a55b | $0 (trial credits) | 1.0M | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-17 |
-| nvidia/nemotron-3.5-bolt-e4b | $0 (trial credits) | 125K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/nemotron-3.5-decision-8b | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/nemotron-3.5-content-safety | $0 (trial credits) | 125K | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-17 |
-| nvidia/nemotron-3.5-embed-1b | $0 (trial credits) | 8K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/nemotron-3.5-embed-8b | $0 (trial credits) | 8K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/nemotron-3.5-lightning-30b-a3b | $0 (trial credits) | 256K | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-17 |
-| nvidia/nemotron-3.5-super-vl-120b-a12b | $0 (trial credits) | 1M | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-17 |
-| nvidia/nv-embedqa-mistral-7b-v2 | $0 (trial credits) | 32K | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/nvclip | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| nvidia/riva-translate-4b-instruct-v2 | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| perplexity-ai/pplx-decider-v1.3 | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| poolside/laguna-xs-2.1 | $0 (trial credits) | 256K | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-17 |
-| qwen/qwen4-35b-a3b | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| snowflake/arctic-embed-l | $0 (trial credits) | 512 | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| stepfun-ai/step-5-preview | $0 (trial credits) | 1M | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-17 |
-| thinkingmachines/inkling-2-mini | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| thinkingmachines/inkling-2-small | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-17 |
-| z-ai/glm-5.3-flash | $0 (trial credits) | 1.0M | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-17 |
+| bigcode/starcoder2-15b | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| fastino/gliner2-pii | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| google/gemma-3-12b-it | $0 (trial credits) | 128K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| google/gemma-3-4b-it | $0 (trial credits) | 128K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| minimaxai/minimax-m3.1-flash | $0 (trial credits) | 256K | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-18 |
+| moonshotai/kimi-k3.1-pro | $0 (trial credits) | 1.0M | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/ai-synthetic-video-detector | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/cosmos-reason2-8b | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/embed-qa-4 | $0 (trial credits) | 8K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/ising-calibration-1.5-31b | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/llama-3.1-nemoguard-8b-topic-control | $0 (trial credits) | 125K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/llama-3.1-nemotron-safety-guard-8b-v3 | $0 (trial credits) | 125K | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-18 |
+| nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1 | $0 (trial credits) | 8K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/llama-3.2-nv-embedqa-1b-v1 | $0 (trial credits) | 8K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning | $0 (trial credits) | 250K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/nemotron-3-ultra-550b-a55b | $0 (trial credits) | 1.0M | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-18 |
+| nvidia/nemotron-3.5-bolt-e4b | $0 (trial credits) | 125K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/nemotron-3.5-decision-8b | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/nemotron-3.5-content-safety | $0 (trial credits) | 125K | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-18 |
+| nvidia/nemotron-3.5-embed-1b | $0 (trial credits) | 8K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/nemotron-3.5-embed-8b | $0 (trial credits) | 8K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/nemotron-3.5-lightning-30b-a3b | $0 (trial credits) | 256K | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-18 |
+| nvidia/nemotron-3.5-super-vl-120b-a12b | $0 (trial credits) | 1M | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-18 |
+| nvidia/nv-embedqa-mistral-7b-v2 | $0 (trial credits) | 32K | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/nvclip | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| nvidia/riva-translate-4b-instruct-v2 | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| perplexity-ai/pplx-decider-v1.3 | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| poolside/laguna-xs-2.1 | $0 (trial credits) | 256K | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-18 |
+| qwen/qwen4-35b-a3b | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| snowflake/arctic-embed-l | $0 (trial credits) | 512 | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| stepfun-ai/step-5-preview | $0 (trial credits) | 1M | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-18 |
+| thinkingmachines/inkling-2-mini | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| thinkingmachines/inkling-2-small | $0 (trial credits) | Model-dependent | ~40 | Not published | Not published | Not published | 2026-12-18 |
+| z-ai/glm-5.3-flash | $0 (trial credits) | 1.0M | ~40 | Not published | Not published | ~1,000 credits at signup (up to ~5,000) | 2026-12-18 |
 
 ### Z.AI (Zhipu)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GLM-4.7-Flash | $0 | 203K | 3 (burst) | Not published | 1,000 | Not published | 2026-12-17 |
-| GLM-4.5-Flash | $0 | 203K | 3 (burst) | Not published | 1,000 | Not published | 2026-12-17 |
-| GLM-4.6V-Flash | $0 | 125K | 3 (burst) | Not published | 1,000 | Not published | 2026-12-17 |
+| GLM-4.7-Flash | $0 | 203K | 3 (burst) | Not published | 1,000 | Not published | 2026-12-18 |
+| GLM-4.5-Flash | $0 | 203K | 3 (burst) | Not published | 1,000 | Not published | 2026-12-18 |
+| GLM-4.6V-Flash | $0 | 125K | 3 (burst) | Not published | 1,000 | Not published | 2026-12-18 |
 
 ### DeepInfra
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| deepseek-ai/DeepSeek-V3.1 | $0 (trial credits) | Model-dependent | ~60 (varies by model) | Not published | Not published | $5 signup credits | 2026-12-17 |
-| Qwen/Qwen3-32B | $0 (trial credits) | Model-dependent | ~60 (varies by model) | Not published | Not published | $5 signup credits | 2026-12-17 |
-| Qwen/Qwen2.5-72B-Instruct | $0 (trial credits) | Model-dependent | ~60 (varies by model) | Not published | Not published | $5 signup credits | 2026-12-17 |
-| zai-org/GLM-4.7 | $0 (trial credits) | Model-dependent | ~60 (varies by model) | Not published | Not published | $5 signup credits | 2026-12-17 |
+| deepseek-ai/DeepSeek-V3.1 | $0 (trial credits) | Model-dependent | ~60 (varies by model) | Not published | Not published | $5 signup credits | 2026-12-18 |
+| Qwen/Qwen3-32B | $0 (trial credits) | Model-dependent | ~60 (varies by model) | Not published | Not published | $5 signup credits | 2026-12-18 |
+| Qwen/Qwen2.5-72B-Instruct | $0 (trial credits) | Model-dependent | ~60 (varies by model) | Not published | Not published | $5 signup credits | 2026-12-18 |
+| zai-org/GLM-4.7 | $0 (trial credits) | Model-dependent | ~60 (varies by model) | Not published | Not published | $5 signup credits | 2026-12-18 |
 
 ### GitHub Copilot (Free)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Auto model selection only | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
+| Auto model selection only | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
 
 ### Kiro (AWS)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Auto | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Sonnet 5.5 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Sonnet 5 | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Sonnet 4.6 | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Sonnet 4.5 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Haiku 5.5 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Haiku 4.5 | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Opus 5.5 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Opus 5 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Opus 4.8 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Opus 4.7 | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Opus 4.6 | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Claude Opus 4.5 | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-16 |
-| MiniMax M2.5 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-16 |
-| GLM-5 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-16 |
-| DeepSeek 3.2 | $0 | 128K | Not published | Not published | Not published | Not published | 2026-12-16 |
-| MiniMax M2.1 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-16 |
-| Qwen3 Coder Next | $0 | 256K | Not published | Not published | Not published | Not published | 2026-12-16 |
+| Auto | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Sonnet 5.5 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Sonnet 5 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Sonnet 4.6 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Sonnet 4.5 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Sonnet 4.0 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Haiku 5.5 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Haiku 4.5 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Opus 5.5 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Opus 5 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Opus 4.8 | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Opus 4.7 | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Opus 4.6 | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Claude Opus 4.5 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| MiniMax M2.5 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| GLM-5 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| DeepSeek 3.2 | $0 | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| MiniMax M2.1 | $0 | 200K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Qwen3 Coder Next | $0 | 256K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| GPT-5.6 Sol | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-18 |
+| GPT-5.6 Terra | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-18 |
+| GPT-5.6 Luna | $0 | 1M | Not published | Not published | Not published | Not published | 2026-12-18 |
 
 ### Trae (ByteDance)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Frontier models (bundled, auto-selected) | $0 (one-time allowance, 5,000 autocompletions/month) | Not published | Not published | Not published | Not published | Not published | 2026-12-14 |
+| Frontier models (bundled, auto-selected) | $0 (one-time allowance, 5,000 autocompletions/month) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
 
 ### Bolt.new
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Frontier models (bundled, auto-selected) | $0 | Dynamic project context | Unspecified | Unspecified | Unspecified | 300,000 tokens/day (1,000,000 tokens/month) | 2026-12-17 |
+| Frontier models (bundled, auto-selected) | $0 | Dynamic project context | Unspecified | Unspecified (1,000,000 tokens/month pool with 300,000 daily cap for Free plan users; daily usage resets at 00:00 UTC and monthly cap resets on the 1st of each month). Free tier also includes hosting up to 10 GB bandwidth and 333,333 requests per month. | Unspecified | 300,000 tokens/day (1,000,000 tokens/month) | 2026-12-18 |
 
 ### Lovable
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lovable Agent (Fable 5.1) | $0 (5 daily build credits, capped at 30/month) | Not specified | Not published | Not published | Not published | 5 daily build credits (capped at 30/month on Free plan) | 2026-12-17 |
+| Lovable Agent (Fable 5.1) | $0 (5 daily build credits, capped at 30/month) | Not specified | Not published | Not published | Not published | 5 daily build credits (capped at 30/month on Free plan) | 2026-12-18 |
 
 ### v0 (Vercel)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GPT-6 Luna | $0 (via $5 credit grant) | unspecified | Not published | Not published | 7 messages | Not published | 2026-12-17 |
-| GPT-6.1 Sol | $0 (via $5 credit grant) | unspecified | Not published | Not published | 7 messages | Not published | 2026-12-17 |
-| GPT-6 Astra | $0 (via $5 credit grant) | unspecified | Not published | Not published | 7 messages | Not published | 2026-12-17 |
+| GPT-6 Luna | $0 (via $5 credit grant) | unspecified | Not published | Not published | 7 messages | Not published | 2026-12-18 |
+| GPT-6.1 Sol | $0 (via $5 credit grant) | unspecified | Not published | Not published | 7 messages | Not published | 2026-12-18 |
+| GPT-6 Astra | $0 (via $5 credit grant) | unspecified | Not published | Not published | 7 messages | Not published | 2026-12-18 |
 
 ### Kaggle Notebooks
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Open-weight models you load (GPU runtime) | $0 | Model-dependent (16 GB P100 / 2x16 GB T4 VRAM, 29 GB RAM) | N/A | N/A | N/A | 30 GPU hours/week (resets weekly) | 2026-12-17 |
+| Open-weight models you load (GPU runtime) | $0 | Model-dependent (16 GB P100 / 2x16 GB T4 VRAM, 29 GB RAM) | N/A | N/A | N/A | 30 GPU hours/week (resets weekly) | 2026-12-18 |
 
 ### Hugging Face Spaces
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Any Hugging Face model you load (ZeroGPU) | $0 | Model-dependent (up to 96 GB VRAM; 60s default / 120s max GPU duration per call) | Rate-limited (queue-based) | Not specified | Rate-limited (queue-based) | 5 minutes GPU time / day | 2026-12-17 |
-| GLM-4.7-Flash | $0 | 195.3K | Rate-limited (queue-based) | Not specified | Rate-limited (queue-based) | 5 minutes GPU time / day | 2026-12-17 |
+| Any Hugging Face model you load (ZeroGPU) | $0 | Model-dependent (up to 96 GB VRAM; 60s default / 120s max GPU duration per call) | Rate-limited (queue-based) | Not specified | Rate-limited (queue-based) | 5 minutes GPU time / day | 2026-12-18 |
+| GLM-4.7-Flash | $0 | 195.3K | Rate-limited (queue-based) | Not specified | Rate-limited (queue-based) | 5 minutes GPU time / day | 2026-12-18 |
 
 ### Cursor (Hobby)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Grok 4.7 | $0 | 500k | Rate-limited | Rate-limited | Rate-limited | Rate-limited | 2026-12-17 |
-| Grok 4.6 | $0 | 500k | Rate-limited | Rate-limited | Rate-limited | Rate-limited | 2026-12-17 |
-| Grok 4.5 | $0 | 500k | Rate-limited | Rate-limited | Rate-limited | Rate-limited | 2026-12-17 |
-| Composer 2.5 | $0 | Not specified | Rate-limited | Rate-limited | Rate-limited | Rate-limited | 2026-12-17 |
+| Grok 4.7 | $0 | 500k | Rate-limited | Rate-limited | Rate-limited | Rate-limited | 2026-12-18 |
+| Grok 4.6 | $0 | 500k | Rate-limited | Rate-limited | Rate-limited | Rate-limited | 2026-12-18 |
+| Grok 4.5 | $0 | 500k | Rate-limited | Rate-limited | Rate-limited | Rate-limited | 2026-12-18 |
+| Composer 2.5 | $0 | Not specified | Rate-limited | Rate-limited | Rate-limited | Rate-limited | 2026-12-18 |
 
 ### Windsurf
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SWE-2 Flash Medium | $0 (Free with no end date on Pro, Max, and Teams plans) | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-17 |
-| SWE-2 | $0 (Free with no end date on Pro, Max, and Teams plans) | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-17 |
-| SWE-2.1 | $0 (Free with no end date on Pro, Max, and Teams plans) | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-17 |
+| SWE-2 Flash Medium | $0 (Free with no end date on Pro, Max, and Teams plans) | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-18 |
+| SWE-2 | $0 (Free with no end date on Pro, Max, and Teams plans) | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-18 |
+| SWE-2.1 | $0 (Free with no end date on Pro, Max, and Teams plans) | Standard | Not specified | Not specified | Not specified | Not specified | 2026-12-18 |
 
 ### Devin (Free)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SWE-2 (Free) | $0 | Not published | Light quota | Not published | Not published | Not published | 2026-12-17 |
-| Limited models (auto-selected) | $0 | Not published | Light quota | Not published | Not published | Not published | 2026-12-17 |
+| SWE-2 (Free) | $0 | Not published | Light quota | Not published | Not published | Not published | 2026-12-18 |
+| Limited models (auto-selected) | $0 | Not published | Light quota | Not published | Not published | Not published | 2026-12-18 |
 
 ### Qoder
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Qwen4-Max | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Qwen3.8-Max | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Qwen3.8-Flash | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| DeepSeek-V4-Pro | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| DeepSeek-Flash | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| GLM-5.3 | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| GLM-5.3-Flash | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Kimi-K3.1-Pro | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Kimi-K2.8-Preview | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| MiniMax-M3.1-Flash | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
+| Qwen4-Max | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Qwen3.8-Max | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Qwen3.8-Flash | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| DeepSeek-V4-Pro | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| DeepSeek-Flash | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| GLM-5.3 | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| GLM-5.3-Flash | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Kimi-K3.1-Pro | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Kimi-K2.8-Preview | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| MiniMax-M3.1-Flash | $0 (subject to credits/basic limits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
 
 ### Antigravity CLI (Google)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Gemini 4 Hydrogen | $0 | Standard | N/A | N/A | Not published | Not published | 2026-12-17 |
-| Nano Banana 2 | $0 | Standard | N/A | N/A | Not published | Not published | 2026-12-17 |
+| Gemini 4 Hydrogen | $0 | Standard | N/A | N/A | Not published | Not published | 2026-12-18 |
+| Nano Banana 2 | $0 | Standard | N/A | N/A | Not published | Not published | 2026-12-18 |
 
 ### Google Colab
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| google/gemini-3.8-flash | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-15 |
-| google/gemini-3.5-flash-lite | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-15 |
-| Gemini (AI features) + GPU for your code | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-15 |
+| google/gemini-3.8-flash | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| google/gemini-3.5-flash-lite | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Gemini (AI features) + GPU for your code | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
 
 ### Figma (Starter)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Figma Make | $0 (150 AI credits/day, up to 500/mo) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| The Figma agent | $0 (150 AI credits/day, up to 500/mo) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Code layers | $0 (150 AI credits/day, up to 500/mo) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Nano Banana 3 | $0 (7 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| GPT 2.6 Flare | $0 (9 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| GPT 2.6 Image Sunburst | $0 (10 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| GPT-5.6 Terra | $0 (Variable credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| GPT-6.1 Sol | $0 (Variable credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Claude Sonnet 4.5 | $0 (Variable credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Claude Opus 5.5 | $0 (Variable credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Gemini 3.8 Flash | $0 (Promo credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Gemini 4 Argon | $0 (Variable credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
+| Figma Make | $0 (150 AI credits/day, up to 500/mo) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| The Figma agent | $0 (150 AI credits/day, up to 500/mo) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Code layers | $0 (150 AI credits/day, up to 500/mo) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Nano Banana 3 | $0 (7 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| GPT 2.6 Flare | $0 (9 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| GPT 2.6 Image Sunburst | $0 (10 credits/image) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| GPT-5.6 Terra | $0 (Variable credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Gemini 4 Argon | $0 (Variable credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
 
 ### Canva (Free)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| craft_v1_2k | $0 (via user-authenticated allowance) | 1-10,000 characters prompt, 1-12 input images | 20 req/min (user-auth) | unknown | Not published | Not published | 2026-12-17 |
-| lucid_origin | $0 (via user-authenticated allowance) | 1-10,000 characters prompt | 20 req/min (user-auth) | unknown | Not published | Not published | 2026-12-17 |
-| z_image_turbo | $0 (via user-authenticated allowance) | 1-10,000 characters prompt | 20 req/min (user-auth) | unknown | Not published | Not published | 2026-12-17 |
+| craft_v1_2k | $0 (via user-authenticated allowance) | 1-10,000 characters prompt, 1-12 input images | 20 req/min (user-auth) | unknown | Not published | Not published | 2026-12-18 |
+| lucid_origin | $0 (via user-authenticated allowance) | 1-10,000 characters prompt | 20 req/min (user-auth) | unknown | Not published | Not published | 2026-12-18 |
+| z_image_turbo | $0 (via user-authenticated allowance) | 1-10,000 characters prompt | 20 req/min (user-auth) | unknown | Not published | Not published | 2026-12-18 |
 
 ### Framer (Free)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Framer Agents | $0 (500 AI credits / month) | Canvas-native web design, layout, styling, CMS, and copy generation | Not specified | Not specified | Not specified | 500 credits | 2026-12-17 |
+| Framer Agents | $0 (500 AI credits / month) | Canvas-native web design, layout, styling, CMS, and copy generation | Not specified | Not specified | Not specified | 500 credits | 2026-12-18 |
 
 ### Replit (Starter)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Frontier models (bundled, auto-selected) | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-17 |
+| Frontier models (bundled, auto-selected) | $0 | Not published | Not published | Not published | Not published | Not published | 2026-12-18 |
 
 ### Kilo Gateway
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| upstage/solar-mini-4-5-free | $0 | 512K | 20 | Provider-dependent | Not published | Not published | 2026-12-17 |
-| google/lyria-4 | $0 | 1M | 20 | Provider-dependent | Not published | Not published | 2026-12-17 |
-| scaledown/toolcall-fast:free | $0 | 97.7K | 20 | Provider-dependent | Not published | Not published | 2026-12-17 |
-| recursive/flint-v1.1:free | $0 | 256K | 20 | Provider-dependent | 200/day | Not published | 2026-12-17 |
-| scaledown/toolcall:free | $0 | 1.0M | 20 | Provider-dependent | 200/day | Not published | 2026-12-17 |
-| nvidia/nemotron-3.5-super-vl:free | $0 | 1.0M | 20 | Provider-dependent | 200/day | Not published | 2026-12-17 |
-| ~z-ai/glm-latest:free | $0 | 1M | 20 | Provider-dependent | Not published | Not published | 2026-12-17 |
-| z-ai/glm-5.3:free | $0 | 1M | 20 | Provider-dependent | Not published | Not published | 2026-12-17 |
-| nvidia/nemotron-3.5-lightning:free | $0 | 1.0M | 20 | Provider-dependent | 200/day | Not published | 2026-12-17 |
-| nvidia/nemotron-3-ultra-550b-a55b:free | $0 | 1.0M | 20 | Provider-dependent | Not published | Not published | 2026-12-17 |
-| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free | $0 | 250K | 20 | Provider-dependent | Not published | Not published | 2026-12-17 |
-| google/lyria-3-pro-preview | $0 | 1M | 20 | Provider-dependent | 200/day | Not published | 2026-12-17 |
-| google/lyria-3-clip-preview | $0 | 1M | 20 | Provider-dependent | 200/day | Not published | 2026-12-17 |
-| quiverai/arrow-2.5 | $0 | 128K | 20 | Provider-dependent | Not published | Not published | 2026-12-17 |
-| subquadratic/subq-savant-1.4 | $0 | 4M | 20 | Provider-dependent | Not published | Not published | 2026-12-17 |
-| stealth/glyph-cluster | $0 | 250K | 20 | Provider-dependent | 200/day | Not published | 2026-12-17 |
+| upstage/solar-mini-4-5-free | $0 | 512K | 20 | Provider-dependent | Not published | Not published | 2026-12-18 |
+| google/lyria-4 | $0 | 1M | 20 | Provider-dependent | Not published | Not published | 2026-12-18 |
+| scaledown/toolcall-fast:free | $0 | 97.7K | 20 | Provider-dependent | Not published | Not published | 2026-12-18 |
+| ~recursive/flint-latest:free | $0 | 256K | 20 | Provider-dependent | Not published | Not published | 2026-12-18 |
+| recursive/flint-v1.1:free | $0 | 256K | 20 | Provider-dependent | 200/day | Not published | 2026-12-18 |
+| scaledown/toolcall:free | $0 | 1.0M | 20 | Provider-dependent | 200/day | Not published | 2026-12-18 |
+| nvidia/nemotron-3.5-super-vl:free | $0 | 1.0M | 20 | Provider-dependent | 200/day | Not published | 2026-12-18 |
+| ~z-ai/glm-latest:free | $0 | 1M | 20 | Provider-dependent | Not published | Not published | 2026-12-18 |
+| z-ai/glm-5.3:free | $0 | 1M | 20 | Provider-dependent | Not published | Not published | 2026-12-18 |
+| nvidia/nemotron-3.5-lightning:free | $0 | 1.0M | 20 | Provider-dependent | 200/day | Not published | 2026-12-18 |
+| nvidia/nemotron-3-ultra-550b-a55b:free | $0 | 1.0M | 20 | Provider-dependent | Not published | Not published | 2026-12-18 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free | $0 | 250K | 20 | Provider-dependent | Not published | Not published | 2026-12-18 |
+| google/lyria-3-pro-preview | $0 | 1M | 20 | Provider-dependent | 200/day | Not published | 2026-12-18 |
+| google/lyria-3-clip-preview | $0 | 1M | 20 | Provider-dependent | 200/day | Not published | 2026-12-18 |
+| quiverai/arrow-2.5 | $0 | 128K | 20 | Provider-dependent | Not published | Not published | 2026-12-18 |
+| subquadratic/subq-savant-1.4 | $0 | 4M | 20 | Provider-dependent | Not published | Not published | 2026-12-18 |
+| stealth/glyph-cluster | $0 | 250K | 20 | Provider-dependent | 200/day | Not published | 2026-12-18 |
 
 ### Nous Portal
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| upstage/solar-mini-4-5:free | $0 | 512K | 50 | 500K | Not published | Not published | 2026-12-17 |
+| upstage/solar-mini-4-5:free | $0 | 512K | 50 | 500K | Not published | Not published | 2026-12-18 |
 
 ### Cohere
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Command A+ | $0 | 128k | 20 | N/A | N/A | N/A | 2026-12-17 |
-| Command A Reasoning | $0 | 256k | 20 | N/A | N/A | N/A | 2026-12-17 |
-| Command A Translate | $0 | 8k | 20 | Not published | Not published | Not published | 2026-12-17 |
-| Command A Vision | $0 | 128k | 20 | Not published | Not published | Not published | 2026-12-17 |
-| Command A | $0 | 256k | 20 | Not published | Not published | Not published | 2026-12-17 |
-| Command R+ | $0 | 128k | 20 | N/A | N/A | N/A | 2026-12-17 |
-| Command R | $0 | 128k | 20 | N/A | N/A | N/A | 2026-12-17 |
-| Command R7B | $0 | 128k | 20 | N/A | N/A | N/A | 2026-12-17 |
-| North Mini Code | $0 | 256k | 20 | N/A | N/A | N/A | 2026-12-17 |
-| North Small Translate | $0 | 16k | 20 | N/A | N/A | N/A | 2026-12-17 |
+| Command A+ | $0 | 128k | 20 | N/A | N/A | N/A | 2026-12-18 |
+| Command A Reasoning | $0 | 256k | 20 | N/A | N/A | N/A | 2026-12-18 |
+| Command A Translate | $0 | 8k | 20 | Not published | Not published | Not published | 2026-12-18 |
+| Command A Vision | $0 | 128k | 20 | Not published | Not published | Not published | 2026-12-18 |
+| Command A | $0 | 256k | 20 | Not published | Not published | Not published | 2026-12-18 |
+| Command R+ | $0 | 128k | 20 | N/A | N/A | N/A | 2026-12-18 |
+| Command R | $0 | 128k | 20 | N/A | N/A | N/A | 2026-12-18 |
+| Command R7B | $0 | 128k | 20 | N/A | N/A | N/A | 2026-12-18 |
+| North Mini Code | $0 | 256k | 20 | N/A | N/A | N/A | 2026-12-18 |
+| North Small Translate | $0 | 16k | 20 | N/A | N/A | N/A | 2026-12-18 |
 
 ### Requesty
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| nvidia/nemotron-3.5-lightning-30b-a3b | $0 | 1M | Not published | Not published | 200/day shared | Not published | 2026-12-17 |
-| nvidia/nemotron-3-ultra-550b-a55b | $0 | 1M | Not published | Not published | 200/day shared | Not published | 2026-12-17 |
-| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning | $0 | 128K | Not published | Not published | 200/day shared | Not published | 2026-12-17 |
-| google/gemma-4-31b-it | $0 | 256K | Not published | Not published | 200/day shared | Not published | 2026-12-17 |
+| nvidia/nemotron-3.5-lightning-30b-a3b | $0 | 1M | Not published | Not published | 200/day shared | Not published | 2026-12-18 |
+| nvidia/nemotron-3-ultra-550b-a55b | $0 | 1M | Not published | Not published | 200/day shared | Not published | 2026-12-18 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning | $0 | 128K | Not published | Not published | 200/day shared | Not published | 2026-12-18 |
+| google/gemma-4-31b-it | $0 | 256K | Not published | Not published | 200/day shared | Not published | 2026-12-18 |
 
 ### OVHcloud AI Endpoints
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| solaria-3 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| qwen-3-5-397b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| nemotron3-nano-30b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| qwen3-vl-30b-a3b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| nvr-tts-es-es | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| olala-v1-0-summarise | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| clef-flash | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| gpt-oss-20b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| nvr-tts-it-it | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| qwen-3-5-9b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| qwen-3-8-27b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| olala-v1-0-translate | $0 | 8K | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| whisper-large-v3 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| qwen3-6-35b-a3b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| deepseek-v4-1-flash-1017 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| laguna-xs-2-1 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| qwen-guard-gen-8b | $0 | 32K | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| olala-v1-0-mini-7a1b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| mistral-small-3-2-24b-instruct-2506 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| nvr-tts-de-de | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| nvr-tts-en-us | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| nemotron3-omni-30b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| whisper-large-v3-turbo | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| gemma-4-26b-a4b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| qwen3-embedding-8b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| gpt-oss-120b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| qwen-guard-gen-06b | $0 | 32K | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
-| bge-m3 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-17 |
+| solaria-3 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| qwen-3-5-397b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| nemotron3-nano-30b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| qwen3-vl-30b-a3b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| nvr-tts-es-es | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| olala-v1-0-summarise | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| clef-flash | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| gpt-oss-20b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| nvr-tts-it-it | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| qwen-3-5-9b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| qwen-3-8-27b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| olala-v1-0-translate | $0 | 8K | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| whisper-large-v3 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| qwen3-6-35b-a3b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| deepseek-v4-1-flash-1017 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| laguna-xs-2-1 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| qwen-guard-gen-8b | $0 | 32K | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| olala-v1-0-mini-7a1b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| mistral-small-3-2-24b-instruct-2506 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| nvr-tts-de-de | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| nvr-tts-en-us | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| nemotron3-omni-30b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| whisper-large-v3-turbo | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| gemma-4-26b-a4b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| qwen3-embedding-8b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| gpt-oss-120b | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| qwen-guard-gen-06b | $0 | 32K | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
+| bge-m3 | $0 | Model-dependent | 2/min per IP | Not published | Not published | Not published | 2026-12-18 |
 
 ### SiliconFlow
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| deepseek-ai/DeepSeek-R1 | $0 (trial credits) | 64k | N/A | N/A | Not published | Not published | 2026-12-17 |
-| deepseek-ai/DeepSeek-V3 | $0 (trial credits) | 64k | N/A | N/A | Not published | Not published | 2026-12-17 |
-| deepseek-ai/deepseek-vl2 | $0 (trial credits) | 64k | N/A | N/A | Not published | Not published | 2026-12-17 |
-| Qwen/Qwen2.5-Coder-32B-Instruct | $0 (trial credits) | 32k | N/A | N/A | Not published | Not published | 2026-12-17 |
-| Qwen/QVQ-72B-Preview | $0 (trial credits) | 32k | N/A | N/A | Not published | Not published | 2026-12-17 |
-| stabilityai/stable-diffusion-xl-base-1.0 | $0 (trial credits) | N/A | N/A | N/A | Not published | Not published | 2026-12-17 |
+| deepseek-ai/DeepSeek-R1 | $0 (trial credits) | 64k | N/A | N/A | Not published | Not published | 2026-12-18 |
+| deepseek-ai/DeepSeek-V3 | $0 (trial credits) | 64k | N/A | N/A | Not published | Not published | 2026-12-18 |
+| deepseek-ai/deepseek-vl2 | $0 (trial credits) | 64k | N/A | N/A | Not published | Not published | 2026-12-18 |
+| Qwen/Qwen2.5-Coder-32B-Instruct | $0 (trial credits) | 32k | N/A | N/A | Not published | Not published | 2026-12-18 |
+| Qwen/QVQ-72B-Preview | $0 (trial credits) | 32k | N/A | N/A | Not published | Not published | 2026-12-18 |
+| stabilityai/stable-diffusion-xl-base-1.0 | $0 (trial credits) | N/A | N/A | N/A | Not published | Not published | 2026-12-18 |
 
 ### DeepSeek Platform
 
@@ -510,41 +511,41 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| deepseek-v4.1-flash | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| deepseek-v4-flash-0731 | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| glm-5.3-flash | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| glm-5.2 | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| kimi-k3 | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| jev | $0 (10 Braintrust credits/mo) | 256K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| gpt-6-luna | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| gpt-6-sol | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| gpt-6.1-sol | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| gpt-6-astra | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| gpt-5.6-luna | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| gpt-5.6-terra | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
-| gpt-5.6-sol | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-17 |
+| deepseek-v4.1-flash | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| deepseek-v4-flash-0731 | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| glm-5.3-flash | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| glm-5.2 | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| kimi-k3 | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| jev | $0 (10 Braintrust credits/mo) | 256K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| gpt-6-luna | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| gpt-6-sol | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| gpt-6.1-sol | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| gpt-6-astra | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| gpt-5.6-luna | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| gpt-5.6-terra | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
+| gpt-5.6-sol | $0 (10 Braintrust credits/mo) | 128K | Not published | Not published | Not published | Not published | 2026-12-18 |
 
 ### Deepgram
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| nova-3 | $0 (trial credits) | N/A | 150 (streaming) | N/A | N/A | N/A | 2026-12-17 |
-| nova-2 | $0 (trial credits) | N/A | 150 (streaming) | N/A | N/A | N/A | 2026-12-17 |
-| flux | $0 (trial credits) | N/A | 150 (streaming) | N/A | N/A | N/A | 2026-12-17 |
-| aura | $0 (trial credits) | N/A | 45 (streaming) | N/A | N/A | N/A | 2026-12-17 |
+| nova-3 | $0 (trial credits) | N/A | 150 (streaming) | N/A | N/A | N/A | 2026-12-18 |
+| nova-2 | $0 (trial credits) | N/A | 150 (streaming) | N/A | N/A | N/A | 2026-12-18 |
+| flux | $0 (trial credits) | N/A | 150 (streaming) | N/A | N/A | N/A | 2026-12-18 |
+| aura | $0 (trial credits) | N/A | 45 (streaming) | N/A | N/A | N/A | 2026-12-18 |
 
 ### AssemblyAI
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AssemblyAI-TTS-1 | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-17 |
-| AssemblyAI-TTS-1.1 | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-17 |
-| AssemblyAI-STT-3.7 | $0 (trial credits) | Unknown | Not published | Not published | Not published | 43000 minutes | 2026-12-17 |
-| Universal-2 | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-17 |
-| AssemblyAI-STT-3.7-Realtime-Agent | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-17 |
-| AssemblyAI-STT-3.7-Realtime | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Universal-3.6 Pro Realtime | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-17 |
-| Dictation API | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-17 |
+| AssemblyAI-TTS-1 | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-18 |
+| AssemblyAI-TTS-1.1 | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-18 |
+| AssemblyAI-STT-3.7 | $0 (trial credits) | Unknown | Not published | Not published | Not published | 43000 minutes | 2026-12-18 |
+| Universal-2 | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-18 |
+| AssemblyAI-STT-3.7-Realtime-Agent | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-18 |
+| AssemblyAI-STT-3.7-Realtime | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Universal-3.6 Pro Realtime | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-18 |
+| Dictation API | $0 (trial credits) | Unknown | Not published | Not published | Not published | Not published | 2026-12-18 |
 
 ### Dots Studio
 
@@ -556,15 +557,15 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| lfm3-1.7b | $0 (trial) | 262,144 | Published on portal | Not published | Not published | Not published | 2026-12-17 |
-| lfm3-vl-2b | $0 (trial) | 128,000 | Published on portal | Not published | Not published | Not published | 2026-12-17 |
-| lfm3-audio-2b | $0 (trial) | 32,768 | Published on portal | Not published | Not published | Not published | 2026-12-17 |
-| lfm3-omni-2b | $0 (trial) | 32,768 | Published on portal | Not published | Not published | Not published | 2026-12-17 |
-| lfm2.5-24b-a2b | $0 (trial) | 131,072 | Published on portal | Not published | Not published | Not published | 2026-12-17 |
-| d1.3-ultra | $0 (trial) | 65,536 | Published on portal | Not published | Not published | Not published | 2026-12-17 |
-| d1.3 | $0 (trial) | 65,536 | Published on portal | Not published | Not published | Not published | 2026-12-17 |
-| d1.2-ultra | $0 (trial) | 65,536 | Published on portal | Not published | Not published | Not published | 2026-12-17 |
-| d1.2 | $0 (trial) | 65,536 | Published on portal | Not published | Not published | Not published | 2026-12-17 |
+| lfm3-1.7b | $0 (trial) | 262,144 | Published on portal | Not published | Not published | Not published | 2026-12-18 |
+| lfm3-vl-2b | $0 (trial) | 128,000 | Published on portal | Not published | Not published | Not published | 2026-12-18 |
+| lfm3-audio-2b | $0 (trial) | 32,768 | Published on portal | Not published | Not published | Not published | 2026-12-18 |
+| lfm3-omni-2b | $0 (trial) | 32,768 | Published on portal | Not published | Not published | Not published | 2026-12-18 |
+| lfm2.5-24b-a2b | $0 (trial) | 131,072 | Published on portal | Not published | Not published | Not published | 2026-12-18 |
+| d1.3-ultra | $0 (trial) | 65,536 | Published on portal | Not published | Not published | Not published | 2026-12-18 |
+| d1.3 | $0 (trial) | 65,536 | Published on portal | Not published | Not published | Not published | 2026-12-18 |
+| d1.2-ultra | $0 (trial) | 65,536 | Published on portal | Not published | Not published | Not published | 2026-12-18 |
+| d1.2 | $0 (trial) | 65,536 | Published on portal | Not published | Not published | Not published | 2026-12-18 |
 
 ### Speka
 
@@ -602,70 +603,70 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Qwen3.8 Max | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Qwen3.8 Flash | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Qwen3.7 Plus | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Qwen3.7 Max | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Qwen3.7 Flash | $0 (promo free tokens) | 1.0M | 60 | Not published | Not published | Not published | 2026-12-17 |
-| Qwen3.6 Plus | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Qwen3.6 Flash | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| DeepSeek V4 Pro | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| DeepSeek V4.1 Flash 1017 | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| GLM-5.3 | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| MiniMax-M2.5 | $0 (promo free tokens) | 192K | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Kimi K2.7 Code | $0 (promo free tokens) | 256K | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Kimi K2.6 | $0 (promo free tokens) | 256K | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Wan2.7 Image | $0 (promo free tokens) | 8K | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Wan2.7 Image Pro | $0 (promo free tokens) | 8K | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Qwen Image 2.0 | $0 (promo free tokens) | 8K | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
-| Qwen Image 2.0 Pro | $0 (promo free tokens) | 8K | 60 | Not published | Free tier token grant | Not published | 2026-12-17 |
+| Qwen3.8 Max | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Qwen3.8 Flash | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Qwen3.7 Plus | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Qwen3.7 Max | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Qwen3.7 Flash | $0 (promo free tokens) | 1.0M | 60 | Not published | Not published | Not published | 2026-12-18 |
+| Qwen3.6 Plus | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Qwen3.6 Flash | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| DeepSeek V4 Pro | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| DeepSeek V4.1 Flash 1017 | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| GLM-5.3 | $0 (promo free tokens) | 1.0M | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| MiniMax-M2.5 | $0 (promo free tokens) | 192K | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Kimi K2.7 Code | $0 (promo free tokens) | 256K | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Kimi K2.6 | $0 (promo free tokens) | 256K | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Wan2.7 Image | $0 (promo free tokens) | 8K | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Wan2.7 Image Pro | $0 (promo free tokens) | 8K | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Qwen Image 2.0 | $0 (promo free tokens) | 8K | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
+| Qwen Image 2.0 Pro | $0 (promo free tokens) | 8K | 60 | Not published | Free tier token grant | Not published | 2026-12-18 |
 
 ### ModelScope
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| deepseek-ai/DeepSeek-V4-Flash-0731 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| deepseek-ai/DeepSeek-V4-Pro | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| deepseek-ai/DeepSeek-V4-Pro-0813 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| deepseek-ai/DeepSeek-V4.1-Flash | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| deepseek-ai/DeepSeek-V4.1-Flash-1017 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| deepseek-ai/DeepSeek-V4.1-Flash-1214 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| early-access/EA-29B-A4B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| MedAIBase/AntAngelMed | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| meituan-longcat/LongCat-Flash-Lite | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| MiniMax/MiniMax-M1-80k | $0 | 80K | 30 | Not published | Not published | Not published | 2026-12-17 |
-| MiniMax/MiniMax-M3 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| mistralai/Mistral-Large-Instruct-2407 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| moonshotai/Kimi-K3.1-Pro | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| MusePublic/Qwen-Image-Edit | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| nex-agi/Nex-N2.5-mini | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| nex-agi/Nex-N2.5-Pro | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| opencompass/CompassJudger-1-32B-Instruct | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| OpenGVLab/InternVL3_5-241B-A28B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| PaddlePaddle/ERNIE-4.5-0.3B-PT | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| PaddlePaddle/ERNIE-4.5-21B-A3B-PT | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| PaddlePaddle/ERNIE-4.5-300B-A47B-PT | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| PaddlePaddle/ERNIE-4.5-VL-28B-A3B-PT | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| Qwen/Qwen3.5-122B-A10B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| Qwen/Qwen3.5-27B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| Qwen/Qwen3.5-35B-A3B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| Qwen/Qwen3.5-397B-A17B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| Qwen/Qwen3.8-27B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| Qwen/Qwen3.8-Flash-Next | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| Qwen/Qwen4-35B-A3B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| Shanghai_AI_Laboratory/Intern-S1 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| Shanghai_AI_Laboratory/Intern-S1-mini | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| Shanghai_AI_Laboratory/Intern-S2-Preview | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| stepfun-ai/Step-3.5-Flash | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| stepfun-ai/Step-3.7-Flash | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| stepfun-ai/Step-5-Preview | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| XGenerationLab/XiYanSQL-QwenCoder-32B-2412 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| XGenerationLab/XiYanSQL-QwenCoder-32B-2504 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| XingChen-AGI/Xing4.0-29B-A4B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| XingChen-AGI/Xing4.0-29B-Intent | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| XingChen-AGI/Xing4.1-Preview | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| ZhipuAI/GLM-4.7-Flash | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
-| ZhipuAI/GLM-5.2 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-17 |
+| deepseek-ai/DeepSeek-V4-Flash-0731 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| deepseek-ai/DeepSeek-V4-Pro | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| deepseek-ai/DeepSeek-V4-Pro-0813 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| deepseek-ai/DeepSeek-V4.1-Flash | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| deepseek-ai/DeepSeek-V4.1-Flash-1017 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| deepseek-ai/DeepSeek-V4.1-Flash-1214 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| early-access/EA-29B-A4B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| MedAIBase/AntAngelMed | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| meituan-longcat/LongCat-Flash-Lite | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| MiniMax/MiniMax-M1-80k | $0 | 80K | 30 | Not published | Not published | Not published | 2026-12-18 |
+| MiniMax/MiniMax-M3 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| mistralai/Mistral-Large-Instruct-2407 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| moonshotai/Kimi-K3.1-Pro | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| MusePublic/Qwen-Image-Edit | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| nex-agi/Nex-N2.5-mini | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| nex-agi/Nex-N2.5-Pro | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| opencompass/CompassJudger-1-32B-Instruct | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| OpenGVLab/InternVL3_5-241B-A28B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| PaddlePaddle/ERNIE-4.5-0.3B-PT | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| PaddlePaddle/ERNIE-4.5-21B-A3B-PT | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| PaddlePaddle/ERNIE-4.5-300B-A47B-PT | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| PaddlePaddle/ERNIE-4.5-VL-28B-A3B-PT | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| Qwen/Qwen3.5-122B-A10B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| Qwen/Qwen3.5-27B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| Qwen/Qwen3.5-35B-A3B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| Qwen/Qwen3.5-397B-A17B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| Qwen/Qwen3.8-27B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| Qwen/Qwen3.8-Flash-Next | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| Qwen/Qwen4-35B-A3B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| Shanghai_AI_Laboratory/Intern-S1 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| Shanghai_AI_Laboratory/Intern-S1-mini | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| Shanghai_AI_Laboratory/Intern-S2-Preview | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| stepfun-ai/Step-3.5-Flash | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| stepfun-ai/Step-3.7-Flash | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| stepfun-ai/Step-5-Preview | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| XGenerationLab/XiYanSQL-QwenCoder-32B-2412 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| XGenerationLab/XiYanSQL-QwenCoder-32B-2504 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| XingChen-AGI/Xing4.0-29B-A4B | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| XingChen-AGI/Xing4.0-29B-Intent | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| XingChen-AGI/Xing4.1-Preview | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| ZhipuAI/GLM-4.7-Flash | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
+| ZhipuAI/GLM-5.2 | $0 | Not published | 30 | Not published | Not published | Not published | 2026-12-18 |
 
 ### AMD Developer Cloud
 
@@ -731,22 +732,22 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| coding-glm-5-turbo-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| coding-glm-5.3-flash-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| coding-glm-5.3-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| coding-glm-5.4-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| coding-kim-3-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| gemini-3-flash-preview-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| gemini-3.1-flash-image-preview-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| gpt-4.1-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| gpt-4.1-mini-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| gpt-4.1-nano-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| gpt-4o-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| k2.6-code-preview-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| qwen3.6-plus-preview-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| step-3.7-flash-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| wan3.0-video-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
-| wan3.0-video-prime-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-17 |
+| coding-glm-5-turbo-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| coding-glm-5.3-flash-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| coding-glm-5.3-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| coding-glm-5.4-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| coding-kim-3-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| gemini-3-flash-preview-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| gemini-3.1-flash-image-preview-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| gpt-4.1-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| gpt-4.1-mini-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| gpt-4.1-nano-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| gpt-4o-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| k2.6-code-preview-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| qwen3.6-plus-preview-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| step-3.7-flash-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| wan3.0-video-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
+| wan3.0-video-prime-free | $0 | Not published | 10 | Not published | Not published | Not published | 2026-12-18 |
 ## Definitions
 
 | Term | Meaning |

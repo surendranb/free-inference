@@ -6,6 +6,7 @@ no network, no keys. Run with `python3 tests/test_engine_checks.py`.
 """
 import copy
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -492,6 +493,87 @@ class RunRecord(unittest.TestCase):
         night = judge.judge_night(cat, cat, [{"provider": "Example AI", "status": "active", "write_applied": True}],
                                   today="2026-12-20")
         json.dumps(night)
+
+
+class ApiBudgets(unittest.TestCase):
+    """Failure: the engine ran past the key's token limits. On 20 Dec the usage page showed
+    agents at 361K of 100K tokens per minute and the decision API at 53K of 50K; throttled
+    browser runs were then recorded as AGENT_TIMEOUT or AGENT_INCOMPLETE."""
+
+    def _budget(self, **kw):
+        from core import limits
+        self.now = [0.0]
+        self.slept = []
+        def sleep(s):
+            self.slept.append(s); self.now[0] += s
+        b = limits.Budget("t", **{"rpm": 10, "tpm": 100_000, "rpd": 5, **kw})
+        return b, sleep, (lambda: self.now[0])
+
+    def test_tokens_per_minute_are_honoured(self):
+        b, sleep, clock = self._budget()
+        b.acquire(60_000, sleep=sleep, clock=clock)
+        waited = b.acquire(60_000, sleep=sleep, clock=clock)     # 120K would pass the 90K ceiling
+        self.assertGreaterEqual(waited, 59)
+        self.assertLessEqual(b.peak_tokens_per_minute, b.tpm)
+
+    def test_requests_per_minute_are_honoured(self):
+        b, sleep, clock = self._budget(rpm=2, tpm=10**9)
+        b.acquire(1, sleep=sleep, clock=clock)                   # ceiling is 90% of 2 -> 1 per minute
+        self.assertGreaterEqual(b.acquire(1, sleep=sleep, clock=clock), 59)
+
+    def test_one_oversized_request_is_not_blocked_forever(self):
+        b, sleep, clock = self._budget()
+        self.assertEqual(b.acquire(500_000, sleep=sleep, clock=clock), 0.0)
+
+    def test_api_backoff_pauses_every_caller_on_that_budget(self):
+        b, sleep, clock = self._budget()
+        b.cooldown(30, clock=clock)
+        self.assertGreaterEqual(b.acquire(1, sleep=sleep, clock=clock), 30)
+        self.assertEqual(b.throttled, 1)
+
+    def test_daily_budget_stops_with_a_named_reason(self):
+        from core import limits
+        b, sleep, clock = self._budget(rpm=1000, tpm=10**9, rpd=2)
+        b.acquire(1, sleep=sleep, clock=clock); b.acquire(1, sleep=sleep, clock=clock)
+        with self.assertRaises(limits.BudgetExhausted):
+            b.acquire(1, sleep=sleep, clock=clock)
+
+    def test_tokens_found_after_the_call_delay_the_next_one(self):
+        b, sleep, clock = self._budget()
+        b.acquire(10_000, sleep=sleep, clock=clock)
+        b.add_tokens(85_000, clock=clock)                        # the run used far more than estimated
+        self.assertGreaterEqual(b.acquire(10_000, sleep=sleep, clock=clock), 59)
+
+    def test_work_moves_to_the_model_that_has_room(self):
+        """The key has quota on several models; the engine used to wait on the first one."""
+        from core import limits
+        with mock.patch.dict(os.environ):
+            os.environ.pop("ENGINE_LIMITS", None)
+            a, b = "test-model-a", "test-model-b"
+            limits.get_budget("text", a).acquire(220_000)        # a's minute is nearly full
+            self.assertEqual(limits.order_by_room("text", [a, b], 20_000), [b, a])
+            self.assertEqual(limits.order_by_room("text", [a, b], 100)[0], a)
+
+    def test_gemma_takes_small_prompts_only(self):
+        from core import limits
+        with mock.patch.dict(os.environ):
+            os.environ.pop("ENGINE_LIMITS", None)
+            models = ["gemini-test-lite", "gemma-test-1"]
+            self.assertEqual(limits.get_budget("text", "gemma-test-1").tpm, int(16_000 * limits.HEADROOM))
+            self.assertNotIn("gemma-test-1", limits.order_by_room("text", models, 30_000))
+            self.assertIn("gemma-test-1", limits.order_by_room("text", models, 5_000))
+
+    def test_one_browser_agent_at_a_time(self):
+        self.assertEqual(intake._CHROME_SEMAPHORE._value, 1)
+
+    def test_limits_are_data(self):
+        import os
+        from core import limits
+        with mock.patch.dict(os.environ, {"ENGINE_LIMITS": '{"agent": {"tpm": 200000}}'}):
+            self.assertEqual(limits._limits_for("agent")["tpm"], 200000)
+        with mock.patch.dict(os.environ):
+            os.environ.pop("ENGINE_LIMITS", None)
+            self.assertEqual(limits._limits_for("agent")["tpm"], 100000)
 
 
 if __name__ == "__main__":

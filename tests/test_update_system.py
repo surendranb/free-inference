@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Contract and regression tests for the Three-Route FreeInference update system."""
 
+import os
+# These tests mock the network: lift the API budgets so they do not wait on real minutes.
+os.environ.setdefault("ENGINE_LIMITS", '{"text": {"rpm": 100000, "tpm": 1000000000, "rpd": 1000000}, "decision": {"rpm": 100000, "tpm": 1000000000, "rpd": 1000000}, "agent": {"rpm": 100000, "tpm": 1000000000, "rpd": 1000000}}')
+
 import io
 import json
 from pathlib import Path
@@ -599,7 +603,8 @@ class TestThreeRouteUpdateSystem(unittest.TestCase):
             )
 
         self.assertEqual(text, '{"ok": true}')
-        self.assertEqual(used_model, "gemini-3.6-flash")
+        # With both lite models throttled, the next model with quota on the key takes the call.
+        self.assertEqual(used_model, "gemma-4-26b-a4b-it")
         self.assertTrue(any("gemini-3.5-flash-lite" in u for u in calls))
 
     def test_priced_feed_prunes_retired_models_and_scout_skips_populated(self):

@@ -10,9 +10,14 @@ from typing import Any, Dict, List, Optional
 import urllib.error
 import urllib.request
 
+from core.limits import BudgetExhausted, estimate_tokens, get_budget, order_by_room
+
 MODEL_CASCADE = [
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    # Gemma has a 16K tokens-per-minute limit: it takes the small prompts only.
+    "gemma-4-26b-a4b-it",
+    "gemma-4-31b-it",
     "gemini-3.6-flash",
     "gemini-2.5-flash",
 ]
@@ -25,27 +30,6 @@ _COOLDOWN_UNTIL = 0.0
 # Free-tier ceiling on primary gemini-3.5-flash-lite is 15 RPM (1 req / 4.0s).
 _MIN_REQUEST_INTERVAL_S = 4.1
 
-
-def _pace_wait() -> None:
-    """Serialize request start times across workers and honor shared 429/503 cooldowns."""
-    global _NEXT_REQUEST_AT
-    sleep_s = 0.0
-    with _PACE_LOCK:
-        now = time.monotonic()
-        target = max(now, _NEXT_REQUEST_AT, _COOLDOWN_UNTIL)
-        _NEXT_REQUEST_AT = target + _MIN_REQUEST_INTERVAL_S
-        sleep_s = target - now
-    if sleep_s > 0:
-        time.sleep(sleep_s)
-
-
-def _push_cooldown(delay_s: float) -> None:
-    """Extend shared cooldown window when Gemini signals 429/503 capacity pressure."""
-    with _PACE_LOCK:
-        target = time.monotonic() + max(0.0, delay_s)
-        global _COOLDOWN_UNTIL
-        if target > _COOLDOWN_UNTIL:
-            _COOLDOWN_UNTIL = target
 
 
 def _retry_after_seconds(err: urllib.error.HTTPError) -> Optional[float]:
@@ -105,7 +89,7 @@ def _generate_content(
     if not api_key:
         raise ValueError("Missing GEMINI_API_KEY or GOOGLE_API_KEY")
 
-    models_to_try: List[str] = [model] if model else MODEL_CASCADE
+    models_to_try: List[str] = [model] if model else order_by_room("text", MODEL_CASCADE, estimate_tokens(prompt))
     last_err: Optional[Exception] = None
 
     for m in models_to_try:
@@ -115,8 +99,14 @@ def _generate_content(
             "generationConfig": generation_config,
         }).encode("utf-8")
 
+        budget = get_budget("text", m)
+        est_tokens = estimate_tokens(prompt)
         for attempt in range(attempts_per_model):
-            _pace_wait()
+            try:
+                budget.acquire(est_tokens)
+            except BudgetExhausted as e:
+                last_err = e
+                break
             req = urllib.request.Request(
                 url,
                 data=payload,
@@ -125,6 +115,8 @@ def _generate_content(
             try:
                 with urllib.request.urlopen(req, timeout=timeout) as r:
                     res = json.load(r)
+                used = int((res.get("usageMetadata") or {}).get("totalTokenCount") or 0)
+                budget.add_tokens(used - est_tokens)
                 text = _extract_text(res)
                 if text:
                     return text, m
@@ -138,7 +130,7 @@ def _generate_content(
                 retry_s = _retry_after_seconds(e)
                 if e.code in (429, 503):
                     wait_s = retry_s if retry_s is not None else ((2 ** (attempt + 1)) + random.uniform(0.4, 1.4))
-                    _push_cooldown(wait_s)
+                    budget.cooldown(wait_s)
                     if attempt < attempts_per_model - 1:
                         time.sleep(wait_s)
                     continue

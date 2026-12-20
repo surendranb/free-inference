@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from core.limits import BudgetExhausted, get_budget
+
 import html as _html
 import json
 import re
@@ -30,7 +32,12 @@ INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interaction
 ANTIGRAVITY_AGENT = "antigravity-preview-09-2026"
 MAX_TOTAL_TOKENS = 80000
 MAX_DOCS_CHARS = 120000
-_CHROME_SEMAPHORE = threading.Semaphore(2)
+# One browser agent at a time: a single run uses 90K-230K tokens against a
+# limit of 100K tokens per minute, so two at once throttle each other.
+_CHROME_SEMAPHORE = threading.Semaphore(1)
+# Tokens a run is expected to use in its first minute. The real total is
+# charged to the budget when the run ends.
+AGENT_TOKENS_PER_MINUTE = 75_000
 CHROME_ATTEMPTS = 2
 CHROME_RETRYABLE = {"AGENT_TIMEOUT", "AGENT_INCOMPLETE", "AGENT_FAILED", "TIMEOUT", "AGENT_INIT_ERROR"}
 # An incomplete browser run that still wrote this much text is passed to the
@@ -780,6 +787,11 @@ def _run_antigravity_chrome(
         "agent_config": {"type": "antigravity", "max_total_tokens": MAX_TOTAL_TOKENS},
     }
     encoded = json.dumps(body).encode("utf-8")
+    agent_budget = get_budget("agent")
+    try:
+        agent_budget.acquire(AGENT_TOKENS_PER_MINUTE)
+    except BudgetExhausted as e:
+        return make_observation("web", pname, False, error_code="DAILY_BUDGET_USED", docs_text=str(e), agent_meta={"acquisition_mode": "antigravity_chrome"}, source_urls=[target_url])
     t0 = time.time()
     init_res = None
     last_http_err: Optional[urllib.error.HTTPError] = None
@@ -792,7 +804,13 @@ def _run_antigravity_chrome(
         except urllib.error.HTTPError as e:
             last_http_err = e
             if e.code in (429, 500, 502, 503) and attempt < 3:
-                time.sleep(15 * (2 ** attempt))
+                delay = 15 * (2 ** attempt)
+                try:
+                    delay = max(delay, int(float(e.headers.get("Retry-After") or 0)))
+                except (TypeError, ValueError):
+                    pass
+                agent_budget.cooldown(delay)
+                agent_budget.acquire(0)
                 continue
             return make_observation("web", pname, False, http_status=e.code, error_code=f"HTTP_{e.code}", docs_text=str(e), agent_meta={"acquisition_mode": "antigravity_chrome"}, source_urls=[target_url])
         except Exception as e:
@@ -826,6 +844,10 @@ def _run_antigravity_chrome(
         steps = poll_res.get("steps", [])
         total_tokens = (poll_res.get("usage") or {}).get("total_tokens", 0)
         elapsed = round(time.time() - t0, 2)
+        # Charge what the run used in its last minute beyond the first estimate,
+        # so the next run waits until the minute has room.
+        last_minute = int(total_tokens * min(1.0, 60.0 / max(elapsed, 1.0)))
+        agent_budget.add_tokens(last_minute - AGENT_TOKENS_PER_MINUTE if elapsed <= 60 else last_minute)
         agent_meta = {
             "acquisition_mode": "antigravity_chrome",
             "interaction_id": iid,

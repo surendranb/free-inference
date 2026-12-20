@@ -16,6 +16,7 @@ import uuid
 from core.catalog_schema import enrich_catalog_types
 from core.contracts import sanitize_catalog
 from core.judge import judge_night, update_verification_streaks
+from core.limits import usage_snapshot
 from core.model import MODEL_CASCADE, get_api_key
 from core.scout import expand_base_catalog_from_sources, scout_frontier
 from core.slack import notify_job_completed, notify_job_failed, notify_job_started
@@ -175,6 +176,13 @@ def main():
 
             night = judge_night(previous_catalog, catalog, results, today=today)
             night["cleaned_fields"] = len(cleaned)
+            night["api_budgets"] = usage_snapshot()
+            for bname, b in night["api_budgets"].items():
+                print(
+                    f"  [budget] {bname}: {b['requests']} requests, {b['tokens']:,} tokens, "
+                    f"peak {b['peak_tokens_per_minute']:,}/min of {b['limits']['tpm']:,}, "
+                    f"waited {b['waited_s']}s, throttled by API {b['throttled_by_api']}x"
+                )
             night["newly_stale"] = newly_stale
             m = night["metrics"]
             print(

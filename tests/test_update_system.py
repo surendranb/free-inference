@@ -533,8 +533,9 @@ class TestThreeRouteUpdateSystem(unittest.TestCase):
             "channel": "web",
             "models": [{"name": "qwen-free", "cost": "$0", "context": "128K", "rpm": "10", "tpm": "10K", "rpd": "100", "tpd": "1M", "verified": "2026-11-08"}],
         }
-        obs = {"route": "web", "provider": "InferX", "ok": True, "http_status": 200, "error_code": None, "payload": {}, "docs_text": "No free tier", "agent_meta": {"acquisition_mode": "antigravity_chrome"}}
-        dep_verdict = {"status": "deprecated", "is_free_active": False, "payment_method_required": True, "models": [], "summary": "Free tier removed"}
+        obs = {"route": "web", "provider": "InferX", "ok": True, "http_status": 200, "error_code": None, "payload": {}, "docs_text": "Notice: the free tier was discontinued on 1 December 2026. Sign-up is card-free for trial users.", "agent_meta": {"acquisition_mode": "antigravity_chrome"}}
+        dep_verdict = {"status": "deprecated", "is_free_active": False, "payment_method_required": True, "models": [], "summary": "Free tier removed",
+                       "evidence": {"deprecation_quote": "the free tier was discontinued on 1 December 2026"}}
 
         # Run 1: pending deprecation (not dead yet)
         g1 = verifier.apply_write_gate(prov, obs, dep_verdict, "2026-11-28", apply_updates=True)
@@ -558,6 +559,7 @@ class TestThreeRouteUpdateSystem(unittest.TestCase):
             "payment_method_required": False,
             "free_type": "Rate-limited free",
             "models": [{"name": "qwen-free", "cost": "$0", "context": "128K", "modality": "chat"}],
+            "evidence": {"card_quote": "Sign-up is card-free for trial users"},
             "summary": "Restored free tier",
         }
         g3 = verifier.apply_write_gate(prov, obs, ok_verdict, "2026-11-30", apply_updates=True)

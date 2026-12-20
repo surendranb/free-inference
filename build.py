@@ -408,6 +408,7 @@ def build_schema():
                         "card_required": {"type": "boolean", "description": "Whether a credit card is required to activate the free tier"},
                         "status": {"type": "string", "enum": list(PROVIDER_STATUSES)},
                         "failure_streak": {"type": "integer", "minimum": 0},
+                        "unverified_streak": {"type": "integer", "minimum": 0, "description": "Consecutive nights the engine could not verify this provider"},
                         "models": {
                             "type": "array",
                             "items": {

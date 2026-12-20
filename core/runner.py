@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 from datetime import date, datetime, timezone
 import json
 import os
@@ -13,6 +14,8 @@ import time
 import uuid
 
 from core.catalog_schema import enrich_catalog_types
+from core.contracts import sanitize_catalog
+from core.judge import judge_night, update_verification_streaks
 from core.model import MODEL_CASCADE, get_api_key
 from core.scout import expand_base_catalog_from_sources, scout_frontier
 from core.slack import notify_job_completed, notify_job_failed, notify_job_started
@@ -93,6 +96,8 @@ def main():
     trace_id = tracer.start_trace("freeinference.run", run_id=run_id, entry_point=entry_point)
 
     catalog = load_catalog()
+    # Last night's catalog, kept untouched: the judge compares tonight's result with it.
+    previous_catalog = copy.deepcopy(catalog)
     initial_prov_count = len(catalog.get("providers", []))
     flags = " ".join(sys.argv[1:])
     print(f"=== FreeInference 3-Route Engine (run_id={run_id}, entry={entry_point}, catalog={initial_prov_count} providers) ===")
@@ -153,12 +158,42 @@ def main():
                     contradictions.append(f"*{r['provider']}* [{r['route']}/{r['status'].upper()}]: {r['summary']}")
 
         if args.apply:
+            today = date.today().isoformat()
+            # Clean stored values that break the field contract, so they are
+            # neither published nor shown to the model tomorrow.
+            cleaned = sanitize_catalog(catalog)
+            for line in cleaned[:20]:
+                print(f"  [contract] cleaned {line}")
+            newly_stale = update_verification_streaks(catalog, results) if run_verify else []
+            for name in newly_stale:
+                print(f"  [stale] {name}: not verified for several nights in a row")
+
             enrich_catalog_types(catalog)
             issues = audit_catalog_quality(catalog)
             if issues:
                 raise RuntimeError(f"Post-run catalog quality audit failed: {issues[:5]}")
 
-            today = date.today().isoformat()
+            night = judge_night(previous_catalog, catalog, results, today=today)
+            night["cleaned_fields"] = len(cleaned)
+            night["newly_stale"] = newly_stale
+            m = night["metrics"]
+            print(
+                f"\nNight verdict: {night['verdict'].upper()} · coverage {m['coverage_48h']:.0%} "
+                f"({m['providers_verified_48h']}/{m['providers_active']} active providers verified in 48h) · "
+                f"inconclusive {m['inconclusive']} · browser {m['browser_ok']}/{m['browser_attempts']} · "
+                f"oldest active row {m['oldest_active_verified']}"
+            )
+            for w in night["warnings"]:
+                print(f"::warning::{w}")
+            if night["verdict"] == "failed":
+                for b in night["blocking"]:
+                    print(f"::error::{b}")
+                # Keep last night's catalog: nothing is written.
+                raise RuntimeError(
+                    "Night failed the data checks; last night's catalog is kept. "
+                    + " | ".join(night["blocking"][:4])
+                )
+
             catalog["verified"] = today
             save_json_atomic(PROVIDERS_PATH, catalog)
             print(f"\n✓ Saved verified catalog to {PROVIDERS_PATH} (0 quality audit issues)")
@@ -176,6 +211,7 @@ def main():
                 "audited_count": len(results),
                 "routes": _summarize_routes(results),
                 "candidates_queued": len(discovered),
+                "night": night,
                 "results": results,
             }
             save_json_atomic(SUMMARY_PATH, summary_payload)

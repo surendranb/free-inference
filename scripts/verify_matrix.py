@@ -9,6 +9,11 @@ Checks:
 5. /v1/models only exposes active callable api_key models with base_url; /v1/chat/completions & skill.md models exist verbatim.
 6. Zero broken internal links (404s) across homepage, newsletter, provider, and free-* HTML pages.
 7. No truncated context tokens ("up to 1 context"), no pluralization typos ("1 free models"), concise <25KB llms.txt + llms-full.txt.
+
+Two classes of finding:
+- errors stop the run: the data, the agent-facing files, or a page is wrong or missing;
+- warnings do not: the layout or wording drifted (a footer column, a long title).
+  A layout rule must never block the night's verified data from being published.
 """
 import json
 import re
@@ -54,6 +59,7 @@ def _collect_broken_links(html_text: str, page_label: str) -> list[str]:
 def verify_matrix():
     print(f"--> Verifying authoritative projections & free-* matrix ({len(FREE_PAGES_CONFIG)} slices)...")
     errors = []
+    warnings = []  # presentation drift: reported, never blocking
 
     # 0. Core files & binary social card
     og_path = DIST / "og-image.png"
@@ -66,7 +72,7 @@ def verify_matrix():
     index_md = (DIST / "index.md").read_text()
 
     if len(llmstxt.encode("utf-8")) > 25600:
-        errors.append(f"dist/llms.txt exceeds 25KB budget ({len(llmstxt.encode('utf-8'))} bytes)")
+        warnings.append(f"dist/llms.txt exceeds 25KB budget ({len(llmstxt.encode('utf-8'))} bytes)")
     if "/llms-full.txt" not in llmstxt or not llms_full.strip():
         errors.append("dist/llms-full.txt missing or not linked from llms.txt")
     if f"{WEBSITE}/CONTRIBUTING.md" in index_md:
@@ -161,7 +167,7 @@ def verify_matrix():
         else:
             t = m_title.group(1)
             if len(t) > 75:
-                errors.append(f"{s}: title too long ({len(t)} chars > 75)")
+                warnings.append(f"{s}: title too long ({len(t)} chars > 75)")
             if t in titles:
                 errors.append(f"{s}: duplicate title '{t}'")
             titles.add(t)
@@ -185,7 +191,7 @@ def verify_matrix():
 
         # Typo / grammar guards
         if re.search(r"\b1 free [a-zA-Z0-9 .()-]*models\b", html_content):
-            errors.append(f"{s}: pluralization typo ('1 free ... models')")
+            warnings.append(f"{s}: pluralization typo ('1 free ... models')")
 
         m_tbody = re.search(r"<tbody>(.*?)</tbody>", html_content, re.DOTALL)
         if not m_tbody:
@@ -219,7 +225,7 @@ def verify_matrix():
     if index_html.count('href="/providers/') < len(ROWS):
         errors.append("Homepage footer provider links incomplete")
     if "Newly Added" in index_html:
-        errors.append("Homepage footer spilled into a 5th 'Newly Added' column")
+        warnings.append("Homepage footer shows a 5th 'Newly Added' column: assign the new providers to a footer group in build.py")
     if "Google AI Studio, Groq, OpenRouter, Cerebras, and SambaNova Cloud all provide free API keys without requiring credit card" in index_html:
         errors.append("Homepage FAQ falsely states Cerebras requires no credit card")
     errors.extend(_collect_broken_links(index_html, "index.html"))
@@ -241,7 +247,7 @@ def verify_matrix():
         if re.search(r"\bup to \d{1,3} context\b", p_html):
             errors.append(f"providers/{ps}: truncated context token in copy")
         if re.search(r"\b1 free models\b", p_html):
-            errors.append(f"providers/{ps}: pluralization typo ('1 free models')")
+            warnings.append(f"providers/{ps}: pluralization typo ('1 free models')")
         errors.extend(_collect_broken_links(p_html, f"providers/{ps}"))
 
     # Output report
@@ -250,6 +256,11 @@ def verify_matrix():
     for s, count, tlen in summary:
         print(f"{s:<30} {str(count):<16} {tlen:<10}")
     print("-" * 58)
+
+    if warnings:
+        print(f"\n{len(warnings)} presentation warning(s) (not blocking):")
+        for w in warnings:
+            print(f"::warning::{w}")
 
     if errors:
         print(f"\nFAILED: {len(errors)} error(s) detected:")

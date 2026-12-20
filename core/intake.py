@@ -31,6 +31,11 @@ ANTIGRAVITY_AGENT = "antigravity-preview-09-2026"
 MAX_TOTAL_TOKENS = 80000
 MAX_DOCS_CHARS = 120000
 _CHROME_SEMAPHORE = threading.Semaphore(2)
+CHROME_ATTEMPTS = 2
+CHROME_RETRYABLE = {"AGENT_TIMEOUT", "AGENT_INCOMPLETE", "AGENT_FAILED", "TIMEOUT", "AGENT_INIT_ERROR"}
+# An incomplete browser run that still wrote this much text is passed to the
+# reasoning step, which decides whether the text is enough.
+MIN_PARTIAL_CHARS = 400
 
 FEED_ENDPOINTS: Dict[str, str] = {
     "OpenRouter": "https://openrouter.ai/api/v1/models",
@@ -724,9 +729,19 @@ def fetch_web_route_antigravity(
     gemini_key: Optional[str],
     timeout: int = 260,
 ) -> Dict[str, Any]:
-    """Route 3 (Website): Run Cloud Antigravity Agent (real Chrome) with bounded concurrency."""
-    with _CHROME_SEMAPHORE:
-        return _run_antigravity_chrome(provider, gemini_key=gemini_key, timeout=timeout)
+    """Route 3 (Website): Run Cloud Antigravity Agent (real Chrome) with bounded concurrency.
+
+    The browser agent fails often (timeouts, incomplete runs). One retry is
+    allowed for those failures; configuration errors are not retried.
+    """
+    obs: Dict[str, Any] = {}
+    for attempt in range(CHROME_ATTEMPTS):
+        with _CHROME_SEMAPHORE:
+            obs = _run_antigravity_chrome(provider, gemini_key=gemini_key, timeout=timeout)
+        obs.setdefault("agent_meta", {})["attempts"] = attempt + 1
+        if obs.get("ok") or obs.get("error_code") not in CHROME_RETRYABLE:
+            break
+    return obs
 
 
 def _run_antigravity_chrome(
@@ -828,6 +843,18 @@ def _run_antigravity_chrome(
         summary_text = texts[0] if texts else ""
 
         if status == "completed" and summary_text:
+            return make_observation(
+                route="web",
+                provider=pname,
+                ok=True,
+                http_status=200,
+                docs_text=summary_text[:MAX_DOCS_CHARS],
+                agent_meta=agent_meta,
+                source_urls=[target_url],
+            )
+
+        if status == "incomplete" and len(summary_text) >= MIN_PARTIAL_CHARS:
+            agent_meta["partial"] = True
             return make_observation(
                 route="web",
                 provider=pname,

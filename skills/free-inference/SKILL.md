@@ -1,8 +1,8 @@
 ---
 name: free-inference
-description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 52 providers and 413 models.
+description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 52 providers and 394 models.
 version: 1.0.0
-updated: 2026-12-15
+updated: 2026-12-20
 homepage: https://freeinference.dev
 update_url: https://freeinference.dev/skills/free-inference/SKILL.md
 short_url: https://freeinference.dev/skill.md
@@ -28,20 +28,20 @@ When the user specifies a task, prioritize these verified $0 providers:
 ### A. Coding Assistants & General Chat (Cursor, Cline, Claude Code, Aider)
 - **Groq**: Rate-limited free (no credit card required).
   - Base URL: `https://api.groq.com/openai/v1`
-  - Top Models: `llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, `openai/gpt-oss-120b`
+  - Top Models: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`
 - **OpenCode Zen**: Promo free (limited time) (no credit card required).
   - Base URL: `https://opencode.ai/inference/openai/v1`
-  - Top Models: `Big Pickle`, `Tidepool Alpha Free`, `Seaglass Alpha Free`
+  - Top Models: `Big Pickle`, `Tidepool Alpha Free`, `Iceman Free`
 - **Google AI Studio (Gemini API)**: Rate-limited free (no credit card required).
   - Base URL: `https://generativelanguage.googleapis.com/v1beta/openai/`
   - Top Models: `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it`
 - **OpenRouter**: Rate-limited free (no credit card required).
   - Base URL: `https://openrouter.ai/api/v1`
-  - Top Models: `meta/muse-ember-1.1:free`, `~recursive/flint-latest:free`, `recursive/flint-v1.1:free`
+  - Top Models: `prime-intellect/intellect-4:free`, `google/lyria-4`, `scaledown/toolcall-fast:free`
 
 ### B. Massive Context Windows (>= 128K - 1M Tokens)
 - **Google AI Studio (Gemini API)**: up to 1M context (`gemini-3.5-flash-lite`) at `https://generativelanguage.googleapis.com/v1beta/openai/`.
-- **OpenRouter**: up to 1M context (`meta/muse-ember-1.1:free`) at `https://openrouter.ai/api/v1`.
+- **OpenRouter**: up to 1M context (`prime-intellect/intellect-4:free`) at `https://openrouter.ai/api/v1`.
 - **Mistral La Plateforme**: up to 256K context (`mistral-small-latest`) at `https://api.mistral.ai/v1`.
 
 ### C. Drop-in OpenAI Compatibility (`base_url` swap)
@@ -56,8 +56,8 @@ To use any free provider in code expecting OpenAI's client, swap `base_url` and 
 - Cohere: `https://api.cohere.com/v1`
 
 ### D. Credit Card Policy
-- **No credit card required:** AIHubMix, Alibaba DashScope, AMD Developer Cloud, AssemblyAI, Braintrust, Cloudflare Workers AI, Cohere, Deepgram, DeepInfra, Dots Studio, Google AI Studio, Groq, Kilo Gateway, Liquid AI, Mistral La Plateforme, ModelScope, Nous Portal, NVIDIA NIM, OpenCode Zen, OpenCSG, OpenRouter, OVHcloud AI Endpoints, Requesty, SambaNova Cloud, SCNet, SiliconFlow, Synap by Linkrra, Z.AI
-- **Card verification required:** Cerebras
+- **No credit card required:** AIHubMix, Alibaba DashScope, AMD Developer Cloud, AssemblyAI, Braintrust, Cloudflare Workers AI, Cohere, Deepgram, DeepInfra, Dots Studio, Google AI Studio, Groq, Kilo Gateway, Liquid AI, ModelScope, Nous Portal, NVIDIA NIM, OpenCode Zen, OpenCSG, OpenRouter, OVHcloud AI Endpoints, Requesty, SambaNova Cloud, SCNet, SiliconFlow, Synap by Linkrra, Z.AI
+- **Card verification required:** Cerebras, Mistral La Plateforme
 
 ---
 
@@ -94,7 +94,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="llama-3.3-70b-versatile",
+    model="openai/gpt-oss-120b",
     messages=[{"role": "user", "content": "Write a fast binary search in Python."}],
 )
 print(response.choices[0].message.content)

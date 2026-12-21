@@ -4152,9 +4152,9 @@
     },
     {
       "name": "OpenCSG",
-      "url": "https://opencsg.com/academy/hackathon/b71a9b25-cd68-4632-bc0b-22833e18517a?invite=v84b8CJE4j2TOlDCwRnC4Q",
+      "url": "https://opencsg.com/academy/hackathon/b71a9b25-cd68-4632-bc0b-22833e18517a",
       "free_type": "Trial credits",
-      "notes": "One-time signup/trial credits, not a permanent free tier. Registration plus real-name verification grants a CNY 30 token voucher and 1 month of CSGLite (list price CNY 39). Hackathon registration (2026-12-03 to 2027-01-08) grants another CNY 20 voucher after about 3 days of review. Inviting a friend grants CNY 20 per person. Vouchers valid 3 months, no card required. OpenAI-compatible endpoint https://opencsg.com/aigateway/v1, docs https://opencsg.com/docs/en/inferencefinetune/model_api_quickstart, official site https://opencsg.com. Users report its deepseek-v4.1-flash-1017 performs notably well.",
+      "notes": "One-time signup/trial credits, not a permanent free tier. Registration plus real-name verification grants a CNY 30 token voucher and 1 month of CSGLite (list price CNY 39). Hackathon registration (2026-12-03 to 2027-01-08) grants another CNY 20 voucher after about 3 days of review. Inviting a friend grants CNY 20 per person. Vouchers valid 3 months, no card required. OpenAI-compatible endpoint https://opencsg.com/aigateway/v1, docs https://opencsg.com/docs/en/inferencefinetune/model_api_quickstart, official site https://opencsg.com.",
       "timeout": "Not published",
       "verified": "2026-12-20",
       "models": [

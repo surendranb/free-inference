@@ -449,7 +449,7 @@ FOOTER_PROVIDER_GROUPS = [
     ("Inference Gateways", [
         "openrouter", "groq", "cerebras", "deepinfra", "opencode-zen",
         "siliconflow", "requesty", "kilo-gateway", "nous-portal", "ovhcloud-ai-endpoints",
-        "synap-by-linkrra", "speka", "inferx", "aihubmix",
+        "synap-by-linkrra", "speka", "inferx", "aihubmix", "opencsg", "omni-hub-ai",
     ]),
     ("Coding Agents & IDEs", [
         "github-copilot--free", "cursor--hobby", "windsurf", "devin--free", "kiro--aws",

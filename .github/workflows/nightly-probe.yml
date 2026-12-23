@@ -12,6 +12,28 @@ jobs:
       contents: write
       issues: write
     steps:
+      - name: Notify Slack on start
+        continue-on-error: true
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL_ID: "C0BLW648J3T"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$SLACK_BOT_TOKEN" ]; then
+            echo "::warning::SLACK_BOT_TOKEN not set; skipping start notification"
+            exit 0
+          fi
+          IST_NOW="$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M IST')"
+          MSG="[started] ${REPO} nightly-probe (${EVENT_NAME}) at ${IST_NOW}"$'\n'"Run: ${RUN_URL}"
+          PAYLOAD="$(jq -nc --arg ch "$SLACK_CHANNEL_ID" --arg txt "$MSG" '{channel:$ch,text:$txt}')"
+          RESP="$(curl -sS -X POST https://slack.com/api/chat.postMessage \
+            -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d "$PAYLOAD")"
+          echo "$RESP" | jq -e '.ok == true' >/dev/null || echo "::warning::Slack post failed: $RESP"
+
       - uses: actions/checkout@v4
         with:
           persist-credentials: true

@@ -25,9 +25,9 @@
     "source": "Models.dev API",
     "evaluation": {
       "is_valid_free_tier": false,
-      "provider_name": "MiniMax Token Plan",
+      "provider_name": "MiniMax",
       "free_tier_type": "None",
-      "summary": "MiniMax M Plan is a paid subscription for individuals offering Go, Explore, Build, and Scale tiers. It does not provide a genuine free developer API tier."
+      "summary": "MiniMax offers an 'M Plan' which consists of paid subscription tiers (Go, Explore, Build, and Scale) for individuals to access their models and tools. There is no mention of a genuine free developer API tier or free credits without a paid subscription."
     }
   },
   {
@@ -57,7 +57,7 @@
       "is_valid_free_tier": false,
       "provider_name": "AMD Token Factory (China)",
       "free_tier_type": "None",
-      "summary": "The provided documentation page is a dynamic web application that requires JavaScript and offers no explicit public details regarding a free API tier or trial credits."
+      "summary": "The provided documentation and pricing content only show a loading screen requiring JavaScript and do not mention any genuine free developer API tier, rate-limited free access, or trial credits."
     }
   },
   {
@@ -87,7 +87,7 @@
       "is_valid_free_tier": false,
       "provider_name": "AMD Token Factory (China)",
       "free_tier_type": "None",
-      "summary": "The provided documentation page is a dynamic web application that requires JavaScript and offers no explicit public details regarding a free API tier or trial credits."
+      "summary": "The provided documentation and pricing content only show a loading screen requiring JavaScript and do not mention any genuine free developer API tier, rate-limited free access, or trial credits."
     }
   },
   {
@@ -118,7 +118,7 @@
       "is_valid_free_tier": false,
       "provider_name": "Kimi For Coding",
       "free_tier_type": "None",
-      "summary": "Kimi For Coding requires a paid membership subscription (such as Plus, Pro, Andante, Moderato, or Allegretto plans) to unlock models, context windows, and API access."
+      "summary": "Kimi For Coding requires paid membership subscription plans (such as Plus, Pro, Andante, Allegretto, etc.) to unlock models like K3.2 Flash, K3.1 Pro, and others via their API. There is no mention of a genuine free developer API tier or free credits."
     }
   },
   {

@@ -235,7 +235,7 @@
       "free_type": "Trial credits",
       "notes": "Free quota is automatically granted upon account activation with identity verification, but post-quota pay-as-you-go billing is enabled by default unless worry-free mode is toggled.",
       "timeout": "300s",
-      "verified": "2026-12-24",
+      "verified": "2026-12-25",
       "models": [
         {
           "name": "qwen3.8-max",
@@ -247,7 +247,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-24"
+          "verified": "2026-12-25"
         },
         {
           "name": "qwen3.8-flash",
@@ -259,7 +259,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-24"
+          "verified": "2026-12-25"
         },
         {
           "name": "qwen3.7-plus",
@@ -271,7 +271,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-24"
+          "verified": "2026-12-25"
         },
         {
           "name": "MiniMax-M2.5",
@@ -283,7 +283,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-24"
+          "verified": "2026-12-25"
         },
         {
           "name": "wan2.7-image",
@@ -295,7 +295,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-24"
+          "verified": "2026-12-25"
         },
         {
           "name": "qwen4-max",
@@ -307,7 +307,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-24"
+          "verified": "2026-12-25"
         }
       ],
       "verified_method": "docs",
@@ -319,7 +319,7 @@
       "card_required": true,
       "status": "active",
       "failure_streak": 0,
-      "unverified_streak": 1
+      "unverified_streak": 0
     },
     {
       "name": "AMD Developer Cloud",
@@ -459,13 +459,13 @@
       "card_required": false,
       "status": "active",
       "failure_streak": 0,
-      "unverified_streak": 1
+      "unverified_streak": 2
     },
     {
       "name": "Antigravity CLI (Google)",
       "url": "https://antigravity.google/pricing",
       "free_type": "Rate-limited free",
-      "notes": "Free tier is available via Google account authentication without a payment instrument, supporting Gemini 4 Hydrogen as the default model.",
+      "notes": "Free tier is available via Google account authentication without a payment instrument, supporting Gemini Helium and Gemini Hydrogen.",
       "timeout": "Not published",
       "verified": "2026-12-25",
       "models": [
@@ -542,9 +542,9 @@
           "context": "Not published",
           "context_tokens": null,
           "modality": "stt",
-          "rpm": "5 parallel transcriptions",
+          "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "5 parallel transcriptions",
           "tpd": "Not published",
           "verified": "2026-12-25"
         },
@@ -554,9 +554,9 @@
           "context": "Not published",
           "context_tokens": null,
           "modality": "stt",
-          "rpm": "5 parallel transcriptions",
+          "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "5 parallel transcriptions",
           "tpd": "Not published",
           "verified": "2026-12-25"
         },
@@ -655,7 +655,7 @@
       "name": "Braintrust",
       "url": "https://www.braintrust.dev/pricing",
       "free_type": "Trial credits",
-      "notes": "The Starter plan provides 10 Braintrust credits per month, which can be used for built-in inference. Usage beyond this allowance requires enabling on-demand billing.",
+      "notes": "The Starter plan provides 10 Braintrust credits per month for built-in inference features. No credit card required.",
       "timeout": "Not published",
       "verified": "2026-12-25",
       "models": [
@@ -833,7 +833,7 @@
       "free_type": "Rate-limited free",
       "notes": "Canva Free users receive a recurring monthly shared AI allowance across standard and premium tools via user-authenticated OAuth flows.",
       "timeout": "Not published",
-      "verified": "2026-12-24",
+      "verified": "2026-12-25",
       "models": [
         {
           "name": "craft_v1_2k",
@@ -845,7 +845,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-24"
+          "verified": "2026-12-25"
         },
         {
           "name": "lucid_origin",
@@ -857,7 +857,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-24"
+          "verified": "2026-12-25"
         },
         {
           "name": "z_image_turbo",
@@ -869,7 +869,7 @@
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
-          "verified": "2026-12-24"
+          "verified": "2026-12-25"
         }
       ],
       "verified_method": "docs",
@@ -880,7 +880,7 @@
       "card_required": false,
       "status": "active",
       "failure_streak": 0,
-      "unverified_streak": 1
+      "unverified_streak": 0
     },
     {
       "name": "Cerebras",
@@ -952,7 +952,7 @@
           "context": "128K",
           "context_tokens": 131072,
           "modality": "chat",
-          "rpm": "300 requests per minute",
+          "rpm": "300",
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
@@ -964,7 +964,7 @@
           "context": "25MB audio",
           "context_tokens": null,
           "modality": "stt",
-          "rpm": "720 requests per minute",
+          "rpm": "720",
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
@@ -1404,9 +1404,10 @@
         }
       ],
       "card_required": false,
-      "status": "active",
+      "status": "stale",
       "failure_streak": 0,
-      "unverified_streak": 2
+      "unverified_streak": 3,
+      "status_reason": "Not verified for 3 nights in a row; last verified 2026-12-23."
     },
     {
       "name": "Figma (Starter)",
@@ -1414,79 +1415,79 @@
       "free_type": "Rate-limited free",
       "notes": "Starter tier provides 150 AI credits/day and up to 500/month. No credit card required.",
       "timeout": "Not published",
-      "verified": "2026-12-24",
+      "verified": "2026-12-25",
       "models": [
         {
           "name": "Figma Make",
-          "cost": "$0 (Variable credits)",
+          "cost": "Variable credits",
           "context": "Not published",
           "context_tokens": null,
           "modality": "image",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 AI credits/day",
-          "tpd": "500 AI credits/month",
-          "verified": "2026-12-24"
+          "rpd": "150 credits/day",
+          "tpd": "500 credits/month",
+          "verified": "2026-12-25"
         },
         {
           "name": "The Figma agent",
-          "cost": "$0 (Variable credits)",
+          "cost": "Variable credits",
           "context": "Not published",
           "context_tokens": null,
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 AI credits/day",
-          "tpd": "500 AI credits/month",
-          "verified": "2026-12-24"
+          "rpd": "150 credits/day",
+          "tpd": "500 credits/month",
+          "verified": "2026-12-25"
         },
         {
           "name": "Code layers",
-          "cost": "$0 (Variable credits)",
+          "cost": "Variable credits",
           "context": "Not published",
           "context_tokens": null,
           "modality": "code",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 AI credits/day",
-          "tpd": "500 AI credits/month",
-          "verified": "2026-12-24"
+          "rpd": "150 credits/day",
+          "tpd": "500 credits/month",
+          "verified": "2026-12-25"
         },
         {
           "name": "Nano Banana 3",
-          "cost": "$0 (7 credits/image)",
+          "cost": "7 credits/image",
           "context": "Not published",
           "context_tokens": null,
           "modality": "image",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 AI credits/day",
-          "tpd": "500 AI credits/month",
-          "verified": "2026-12-24"
+          "rpd": "150 credits/day",
+          "tpd": "500 credits/month",
+          "verified": "2026-12-25"
         },
         {
           "name": "GPT 2.6 Flare",
-          "cost": "$0 (9 credits/image)",
+          "cost": "9 credits/image",
           "context": "Not published",
           "context_tokens": null,
           "modality": "image",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 AI credits/day",
-          "tpd": "500 AI credits/month",
-          "verified": "2026-12-24"
+          "rpd": "150 credits/day",
+          "tpd": "500 credits/month",
+          "verified": "2026-12-25"
         },
         {
           "name": "GPT 2.6 Image Sunburst",
-          "cost": "$0 (10 credits/image)",
+          "cost": "10 credits/image",
           "context": "Not published",
           "context_tokens": null,
           "modality": "image",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 AI credits/day",
-          "tpd": "500 AI credits/month",
-          "verified": "2026-12-24"
+          "rpd": "150 credits/day",
+          "tpd": "500 credits/month",
+          "verified": "2026-12-25"
         }
       ],
       "verified_method": "docs",
@@ -1497,7 +1498,7 @@
       "card_required": false,
       "status": "active",
       "failure_streak": 0,
-      "unverified_streak": 1
+      "unverified_streak": 0
     },
     {
       "name": "Framer (Free)",
@@ -1861,7 +1862,7 @@
       "card_required": false,
       "status": "active",
       "failure_streak": 0,
-      "unverified_streak": 1
+      "unverified_streak": 2
     },
     {
       "name": "Groq",
@@ -1874,7 +1875,7 @@
         {
           "name": "canopylabs/orpheus-arabic-saudi",
           "cost": "$0",
-          "context": "4,000",
+          "context": "4000",
           "context_tokens": 4000,
           "modality": "tts",
           "rpm": "10",
@@ -1886,7 +1887,7 @@
         {
           "name": "canopylabs/orpheus-v1-english",
           "cost": "$0",
-          "context": "4,000",
+          "context": "4000",
           "context_tokens": 4000,
           "modality": "tts",
           "rpm": "10",
@@ -2211,7 +2212,7 @@
         {
           "name": "Open-weight models you load (GPU runtime)",
           "cost": "$0",
-          "context": "Model-dependent (NVIDIA Tesla P100 / T4 VRAM)",
+          "context": "Model-dependent (NVIDIA Tesla P100 VRAM)",
           "context_tokens": null,
           "modality": "code",
           "rpm": "Not published",
@@ -2654,7 +2655,7 @@
         {
           "name": "lfm3-1.7b",
           "cost": "$0 (trial)",
-          "context": "262,144",
+          "context": "262144",
           "context_tokens": 262144,
           "modality": "chat",
           "rpm": "Not published",
@@ -2666,7 +2667,7 @@
         {
           "name": "lfm3-vl-2b",
           "cost": "$0 (trial)",
-          "context": "128,000",
+          "context": "128000",
           "context_tokens": 128000,
           "modality": "vision",
           "rpm": "Not published",
@@ -2678,8 +2679,8 @@
         {
           "name": "lfm3-audio-2b",
           "cost": "$0 (trial)",
-          "context": "32K",
-          "context_tokens": 32768,
+          "context": "32000",
+          "context_tokens": 32000,
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
@@ -2690,8 +2691,8 @@
         {
           "name": "lfm3-omni-2b",
           "cost": "$0 (trial)",
-          "context": "32K",
-          "context_tokens": 32768,
+          "context": "32000",
+          "context_tokens": 32000,
           "modality": "vision",
           "rpm": "Not published",
           "tpm": "Not published",
@@ -2702,7 +2703,7 @@
         {
           "name": "lfm2.5-24b-a2b",
           "cost": "$0 (trial)",
-          "context": "131,072",
+          "context": "131072",
           "context_tokens": 131072,
           "modality": "chat",
           "rpm": "Not published",
@@ -2714,7 +2715,7 @@
         {
           "name": "d1.3-ultra",
           "cost": "$0 (trial)",
-          "context": "65,536",
+          "context": "65536",
           "context_tokens": 65536,
           "modality": "chat",
           "rpm": "Not published",
@@ -2726,7 +2727,7 @@
         {
           "name": "d1.2-ultra",
           "cost": "$0 (trial)",
-          "context": "65,536",
+          "context": "65536",
           "context_tokens": 65536,
           "modality": "chat",
           "rpm": "Not published",
@@ -4123,7 +4124,7 @@
       "artifact": "code",
       "base_url": "https://opencode.ai/inference/openai/v1",
       "channel": "web",
-      "card_required": false,
+      "card_required": true,
       "status": "active",
       "failure_streak": 0,
       "unverified_streak": 0
@@ -4795,7 +4796,7 @@
       "access_method": "bundled",
       "artifact": "app/website",
       "channel": "web",
-      "card_required": false,
+      "card_required": true,
       "status": "active",
       "failure_streak": 0,
       "unverified_streak": 0
@@ -5072,7 +5073,7 @@
       "card_required": false,
       "status": "stale",
       "failure_streak": 0,
-      "unverified_streak": 6,
+      "unverified_streak": 7,
       "status_reason": "Not verified for 3 nights in a row; last verified 2026-12-20."
     },
     {
@@ -5573,13 +5574,13 @@
       "card_required": false,
       "status": "active",
       "failure_streak": 0,
-      "unverified_streak": 0
+      "unverified_streak": 1
     },
     {
       "name": "v0 (Vercel)",
       "url": "https://v0.app/docs/pricing",
       "free_type": "Rate-limited free (Free Trial)",
-      "notes": "New users receive a one-time $5 credit grant, and the Free plan includes a daily limit of 7 messages.",
+      "notes": "New users who sign up under the one-time Free credit offer receive $5 once per user, and the Free plan includes a daily message limit of 7 messages.",
       "timeout": "Not published",
       "verified": "2026-12-25",
       "models": [

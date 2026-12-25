@@ -23,10 +23,10 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [AIHubMix](https://aihubmix.com) | api_key | Promo free (limited time) | coding-glm-5-turbo-free, coding-glm-5.3-flash-free, coding-glm-5.3-free, coding-glm-5.4-free, coding-kim-3-free, gemini-3-flash-preview-free, +10 more | AIHubMix provides promotional zero-cost endpoints accessible via self-service sign-up without credit cards, subject to global limits. |
 | [Alibaba DashScope (Bailian)](https://www.alibabacloud.com/help/en/model-studio/developer-reference/get-api-key) | api_key | Trial credits | qwen3.8-max, qwen3.8-flash, qwen3.7-plus, MiniMax-M2.5, wan2.7-image, qwen4-max | Free quota is automatically granted upon account activation with identity verification, but post-quota pay-as-you-go billing is enabled by default unless worry-free mode is toggled. |
 | [AMD Developer Cloud](https://cloud.amd.com/) | api_key | Trial credits | MiniCPM5-2B, DeepSeek-V4-Flash-0731, DeepSeek-V4.1-Flash-1214, MiniCPM-V-4.7-1B, MiniCPM-V-4.7-35B-A3B, Qwen3.8-27B, +4 more | AMD Token Lab provides a 5-point complimentary budget per API key valid for 30 days with a rate limit of 30 RPM. No credit card required. |
-| [Antigravity CLI (Google)](https://antigravity.google/pricing) | login | Rate-limited free | Gemini Helium, Gemini Hydrogen | Free tier is available via Google account authentication without a payment instrument, supporting Gemini 4 Hydrogen as the default model. |
+| [Antigravity CLI (Google)](https://antigravity.google/pricing) | login | Rate-limited free | Gemini Helium, Gemini Hydrogen | Free tier is available via Google account authentication without a payment instrument, supporting Gemini Helium and Gemini Hydrogen. |
 | [AssemblyAI](https://www.assemblyai.com/pricing) | api_key | Trial credits | AssemblyAI-TTS-1, AssemblyAI-TTS-1.1, AssemblyAI-STT-3.7, Universal-2, AssemblyAI-STT-3.7-Realtime-Agent, AssemblyAI-STT-3.7-Realtime, +2 more | New accounts receive $50 in free credits covering Pre-recorded STT, Real-time STT, Speech Understanding, and Streaming TTS. No credit card is required to start. |
 | [Bolt.new](https://support.bolt.new/account-and-subscription/tokens) | bundled | Rate-limited free | Bolt Agent (Standard/Max) | Free tier includes up to 1,000,000 tokens per month with a 300,000 daily token cap, plus free hosting up to 10 GB bandwidth and 333,333 requests. No credit card required. |
-| [Braintrust](https://www.braintrust.dev/pricing) | api_key | Trial credits | deepseek-v4.1-flash, deepseek-v4-flash-0731, glm-5.3-flash, glm-5.2, kimi-k3, jev, +7 more | The Starter plan provides 10 Braintrust credits per month, which can be used for built-in inference. Usage beyond this allowance requires enabling on-demand billing. |
+| [Braintrust](https://www.braintrust.dev/pricing) | api_key | Trial credits | deepseek-v4.1-flash, deepseek-v4-flash-0731, glm-5.3-flash, glm-5.2, kimi-k3, jev, +7 more | The Starter plan provides 10 Braintrust credits per month for built-in inference features. No credit card required. |
 | [Canva (Free)](https://www.canva.com/en/pricing/) | bundled | Rate-limited free | craft_v1_2k, lucid_origin, z_image_turbo | Canva Free users receive a recurring monthly shared AI allowance across standard and premium tools via user-authenticated OAuth flows. |
 | [Cerebras](https://inference-docs.cerebras.ai/support/rate-limits) | api_key | Rate-limited free (Free Trial) | inkling-2-small, gpt-oss-120b, qwen-3.8-27b | Trial credits expire 30 days after issuance. Access is inactive until a payment method is verified. |
 | [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/limits) | api_key | Rate-limited free | @cf/meta/llama-3.3-70b-instruct-fp8-fast, whisper | Workers AI free inference tier remains fully active with default limits per task type and no credit card required. |
@@ -69,7 +69,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [Speka](https://speka.me) | api_key | Trial credits | deepseek-ai/deepseek-v4-flash, deepseek-ai/deepseek-v4-pro, nvidia/nemotron-3-super-120b-a12b, nvidia/nemotron-3-nano-30b-a3b, nvidia/llama-3.3-nemotron-super-49b-v1.5, nvidia/nvidia-nemotron-nano-9b-v2, +21 more | Speka provides a $1 lifetime usage credit upon signup with a rate limit of 2 RPM without requiring a credit card. |
 | [Synap by Linkrra](https://synap402.com/ai/account.html) | api_key | Rate-limited free | qwen3-coder-30b | Synap provides a no-card free tier for qwen3-coder-30b through an OpenAI-compatible API, granting 100,000 tokens and 50 requests per day upon Google, GitHub or email sign-in. |
 | [Trae (ByteDance)](https://www.trae.ai/pricing) | bundled | Rate-limited free | Frontier models (bundled, auto-selected) | Free tier provides auto-mode usage with a limited allowance and 5,000 monthly autocompletions. No payment method required. Documentation contains conflicting information on whether the allowance is one-time or monthly. |
-| [v0 (Vercel)](https://v0.app/docs/pricing) | bundled | Rate-limited free (Free Trial) | GPT-6 Luna, GPT-6.1 Sol, GPT-6 Astra | New users receive a one-time $5 credit grant, and the Free plan includes a daily limit of 7 messages. |
+| [v0 (Vercel)](https://v0.app/docs/pricing) | bundled | Rate-limited free (Free Trial) | GPT-6 Luna, GPT-6.1 Sol, GPT-6 Astra | New users who sign up under the one-time Free credit offer receive $5 once per user, and the Free plan includes a daily message limit of 7 messages. |
 | [Windsurf](https://docs.windsurf.com/windsurf/accounts/usage) | bundled | Rate-limited free | SWE-2 Flash Medium, SWE-2, SWE-2.1 | Transitioned to a quota-based daily/weekly usage allowance system in March 2026. |
 | [Z.AI (Zhipu)](https://z.ai) | api_key | Rate-limited free | GLM-4.7-Flash, GLM-4.5-Flash, GLM-4.6V-Flash | Z.AI offers free API access to flash-tier models without requiring a credit card. |
 
@@ -100,12 +100,12 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen3.8-max | $0 (1 million tokens free quota) | 1M | Not published | Not published | Not published | Not published | 2026-12-24 |
-| qwen3.8-flash | $0 (1 million tokens free quota) | 1M | Not published | Not published | Not published | Not published | 2026-12-24 |
-| qwen3.7-plus | $0 (1 million tokens free quota) | 1M | Not published | Not published | Not published | Not published | 2026-12-24 |
-| MiniMax-M2.5 | $0 (1 million tokens free quota) | 192K | Not published | Not published | Not published | Not published | 2026-12-24 |
-| wan2.7-image | $0 (50 images free quota) | 8K | Not published | Not published | Not published | Not published | 2026-12-24 |
-| qwen4-max | $0 (1 million tokens free quota) | Not published | Not published | Not published | Not published | Not published | 2026-12-24 |
+| qwen3.8-max | $0 (1 million tokens free quota) | 1M | Not published | Not published | Not published | Not published | 2026-12-25 |
+| qwen3.8-flash | $0 (1 million tokens free quota) | 1M | Not published | Not published | Not published | Not published | 2026-12-25 |
+| qwen3.7-plus | $0 (1 million tokens free quota) | 1M | Not published | Not published | Not published | Not published | 2026-12-25 |
+| MiniMax-M2.5 | $0 (1 million tokens free quota) | 192K | Not published | Not published | Not published | Not published | 2026-12-25 |
+| wan2.7-image | $0 (50 images free quota) | 8K | Not published | Not published | Not published | Not published | 2026-12-25 |
+| qwen4-max | $0 (1 million tokens free quota) | Not published | Not published | Not published | Not published | Not published | 2026-12-25 |
 
 ### AMD Developer Cloud
 
@@ -135,8 +135,8 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AssemblyAI-TTS-1 | $0 (trial credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-25 |
 | AssemblyAI-TTS-1.1 | $0 (trial credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-25 |
-| AssemblyAI-STT-3.7 | $0 (trial credits) | Not published | 5 parallel transcriptions | Not published | Not published | Not published | 2026-12-25 |
-| Universal-2 | $0 (trial credits) | Not published | 5 parallel transcriptions | Not published | Not published | Not published | 2026-12-25 |
+| AssemblyAI-STT-3.7 | $0 (trial credits) | Not published | Not published | Not published | 5 parallel transcriptions | Not published | 2026-12-25 |
+| Universal-2 | $0 (trial credits) | Not published | Not published | Not published | 5 parallel transcriptions | Not published | 2026-12-25 |
 | AssemblyAI-STT-3.7-Realtime-Agent | $0 (trial credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-25 |
 | AssemblyAI-STT-3.7-Realtime | $0 (trial credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-25 |
 | Universal-3.6 Pro Realtime | $0 (trial credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-25 |
@@ -170,9 +170,9 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| craft_v1_2k | $0 (via user-authenticated allowance) | 10000 characters (prompt max) | 20 | Not published | Not published | Not published | 2026-12-24 |
-| lucid_origin | $0 (via user-authenticated allowance) | 10000 characters (prompt max) | 20 | Not published | Not published | Not published | 2026-12-24 |
-| z_image_turbo | $0 (via user-authenticated allowance) | 10000 characters (prompt max) | 20 | Not published | Not published | Not published | 2026-12-24 |
+| craft_v1_2k | $0 (via user-authenticated allowance) | 10000 characters (prompt max) | 20 | Not published | Not published | Not published | 2026-12-25 |
+| lucid_origin | $0 (via user-authenticated allowance) | 10000 characters (prompt max) | 20 | Not published | Not published | Not published | 2026-12-25 |
+| z_image_turbo | $0 (via user-authenticated allowance) | 10000 characters (prompt max) | 20 | Not published | Not published | Not published | 2026-12-25 |
 
 ### Cerebras
 
@@ -186,8 +186,8 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| @cf/meta/llama-3.3-70b-instruct-fp8-fast | $0 | 128K | 300 requests per minute | Not published | Not published | Not published | 2026-12-25 |
-| whisper | $0 | 25MB audio | 720 requests per minute | Not published | Not published | Not published | 2026-12-25 |
+| @cf/meta/llama-3.3-70b-instruct-fp8-fast | $0 | 128K | 300 | Not published | Not published | Not published | 2026-12-25 |
+| whisper | $0 | 25MB audio | 720 | Not published | Not published | Not published | 2026-12-25 |
 
 ### Cohere
 
@@ -252,12 +252,12 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Figma Make | $0 (Variable credits) | Not published | Not published | Not published | 150 AI credits/day | 500 AI credits/month | 2026-12-24 |
-| The Figma agent | $0 (Variable credits) | Not published | Not published | Not published | 150 AI credits/day | 500 AI credits/month | 2026-12-24 |
-| Code layers | $0 (Variable credits) | Not published | Not published | Not published | 150 AI credits/day | 500 AI credits/month | 2026-12-24 |
-| Nano Banana 3 | $0 (7 credits/image) | Not published | Not published | Not published | 150 AI credits/day | 500 AI credits/month | 2026-12-24 |
-| GPT 2.6 Flare | $0 (9 credits/image) | Not published | Not published | Not published | 150 AI credits/day | 500 AI credits/month | 2026-12-24 |
-| GPT 2.6 Image Sunburst | $0 (10 credits/image) | Not published | Not published | Not published | 150 AI credits/day | 500 AI credits/month | 2026-12-24 |
+| Figma Make | Variable credits | Not published | Not published | Not published | 150 credits/day | 500 credits/month | 2026-12-25 |
+| The Figma agent | Variable credits | Not published | Not published | Not published | 150 credits/day | 500 credits/month | 2026-12-25 |
+| Code layers | Variable credits | Not published | Not published | Not published | 150 credits/day | 500 credits/month | 2026-12-25 |
+| Nano Banana 3 | 7 credits/image | Not published | Not published | Not published | 150 credits/day | 500 credits/month | 2026-12-25 |
+| GPT 2.6 Flare | 9 credits/image | Not published | Not published | Not published | 150 credits/day | 500 credits/month | 2026-12-25 |
+| GPT 2.6 Image Sunburst | 10 credits/image | Not published | Not published | Not published | 150 credits/day | 500 credits/month | 2026-12-25 |
 
 ### Framer (Free)
 
@@ -307,8 +307,8 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| canopylabs/orpheus-arabic-saudi | $0 | 4,000 | 10 | 1.2K | 100 | 3.6K | 2026-12-25 |
-| canopylabs/orpheus-v1-english | $0 | 4,000 | 10 | 1.2K | 100 | 3.6K | 2026-12-25 |
+| canopylabs/orpheus-arabic-saudi | $0 | 4000 | 10 | 1.2K | 100 | 3.6K | 2026-12-25 |
+| canopylabs/orpheus-v1-english | $0 | 4000 | 10 | 1.2K | 100 | 3.6K | 2026-12-25 |
 | meta-llama/llama-prompt-guard-2-22m | $0 | 512 | 10 | 15K | 100 | 500K | 2026-12-25 |
 | meta-llama/llama-prompt-guard-2-86m | $0 | 512 | 10 | 15K | 100 | 500K | 2026-12-25 |
 | openai/gpt-oss-120b | $0 | 131,072 | 10 | 8K | 100 | 200K | 2026-12-25 |
@@ -345,7 +345,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Open-weight models you load (GPU runtime) | $0 | Model-dependent (NVIDIA Tesla P100 / T4 VRAM) | Not published | Not published | Not published | 30 hours/week | 2026-12-25 |
+| Open-weight models you load (GPU runtime) | $0 | Model-dependent (NVIDIA Tesla P100 VRAM) | Not published | Not published | Not published | 30 hours/week | 2026-12-25 |
 
 ### Kilo Gateway
 
@@ -395,13 +395,13 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| lfm3-1.7b | $0 (trial) | 262,144 | Not published | Not published | Not published | Not published | 2026-12-25 |
-| lfm3-vl-2b | $0 (trial) | 128,000 | Not published | Not published | Not published | Not published | 2026-12-25 |
-| lfm3-audio-2b | $0 (trial) | 32K | Not published | Not published | Not published | Not published | 2026-12-25 |
-| lfm3-omni-2b | $0 (trial) | 32K | Not published | Not published | Not published | Not published | 2026-12-25 |
-| lfm2.5-24b-a2b | $0 (trial) | 131,072 | Not published | Not published | Not published | Not published | 2026-12-25 |
-| d1.3-ultra | $0 (trial) | 65,536 | Not published | Not published | Not published | Not published | 2026-12-25 |
-| d1.2-ultra | $0 (trial) | 65,536 | Not published | Not published | Not published | Not published | 2026-12-25 |
+| lfm3-1.7b | $0 (trial) | 262144 | Not published | Not published | Not published | Not published | 2026-12-25 |
+| lfm3-vl-2b | $0 (trial) | 128000 | Not published | Not published | Not published | Not published | 2026-12-25 |
+| lfm3-audio-2b | $0 (trial) | 32000 | Not published | Not published | Not published | Not published | 2026-12-25 |
+| lfm3-omni-2b | $0 (trial) | 32000 | Not published | Not published | Not published | Not published | 2026-12-25 |
+| lfm2.5-24b-a2b | $0 (trial) | 131072 | Not published | Not published | Not published | Not published | 2026-12-25 |
+| d1.3-ultra | $0 (trial) | 65536 | Not published | Not published | Not published | Not published | 2026-12-25 |
+| d1.2-ultra | $0 (trial) | 65536 | Not published | Not published | Not published | Not published | 2026-12-25 |
 
 ### Lovable
 

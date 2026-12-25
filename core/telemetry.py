@@ -72,6 +72,8 @@ def _to_otlp_attr(key: str, value: Any) -> Optional[Dict[str, Any]]:
 
 
 class ArizeTracer:
+    SITE = "free-inference"
+    TELEMETRY_STANDARD = "v1"
     """Thread-safe, resilient OTLP HTTP tracer for FreeInference verification runs."""
 
     def __init__(
@@ -116,7 +118,7 @@ class ArizeTracer:
         )
         rid = run_id or meta.get("run_id") or trace_id[:12]
         with self._lock:
-            self._trace_context[trace_id] = {"run_id": str(rid), "entry_point": str(ep)}
+            self._trace_context[trace_id] = {"run_id": str(rid), "entry_point": str(ep), "event": "pipeline_run"}
         return trace_id
 
     def log_span(
@@ -172,6 +174,8 @@ class ArizeTracer:
                     "resource": {
                         "attributes": [
                             {"key": "service.name", "value": {"stringValue": self.service_name}},
+                            {"key": "site", "value": {"stringValue": self.SITE}},
+                            {"key": "telemetry.standard", "value": {"stringValue": self.TELEMETRY_STANDARD}},
                             {"key": "project_name", "value": {"stringValue": self.project_name}},
                             {"key": "openinference.project.name", "value": {"stringValue": self.project_name}},
                         ]

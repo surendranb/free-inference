@@ -115,14 +115,62 @@ TURNSTILE_SCRIPT = """<!-- Cloudflare Turnstile -->
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>"""
 
 
-def gtag():
-    # ponytail: one gtag snippet for every page; empty when ga_measurement_id unset
-    ga_id = DATA.get("ga_measurement_id", "")
-    if not ga_id:
+# --- Telemetry Standard v1 (docs/telemetry.md) — keep identical across all five sites. ---
+TELEMETRY_SITE_ID = "free-inference"
+TELEMETRY_JS = """<script>
+(function(){
+  var SITE="free-inference";
+  window.siteTrack=function(event,props){
+    props=Object.assign({site:SITE,surface:"web"},props||{});
+    try{if(typeof window.gtag==="function")window.gtag("event",event,props);}catch(e){}
+    try{if(window.posthog&&typeof window.posthog.capture==="function")window.posthog.capture(event,props);}catch(e){}
+  };
+  document.addEventListener("click",function(e){
+    try{
+      var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
+      if(!a)return;
+      var u=new URL(a.href,location.href);
+      if(u.protocol!=="http:"&&u.protocol!=="https:")return;
+      if(u.host===location.host)return;
+      window.siteTrack("outbound_click",{target_host:u.host,page_path:location.pathname});
+    }catch(x){}
+  },true);
+})();
+</script>"""
+POSTHOG_JS = """<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.crossOrigin="anonymous",p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init("__KEY__",{api_host:"__HOST__",capture_pageview:true,person_profiles:"identified_only"});
+</script>"""
+
+
+def telemetry_js() -> str:
+    return TELEMETRY_JS.replace("free-inference", TELEMETRY_SITE_ID)
+
+
+def posthog_js(key, host="") -> str:
+    key = str(key or "").strip()
+    if not key:
         return ""
-    return (f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga_id}"></script>\n'
+    host = (str(host or "").strip() or "https://us.i.posthog.com").rstrip("/")
+    return POSTHOG_JS.replace("__KEY__", key).replace("__HOST__", host)
+# --- end Telemetry Standard v1 ---
+
+
+def gtag():
+    # GA4 when configured, plus the canonical siteTrack helper (and PostHog when a project key is set)
+    ga_id = str(DATA.get("ga_measurement_id") or "").strip()
+    parts = []
+    if ga_id:
+        parts.append(
+            f'<script async src="https://www.googletagmanager.com/gtag/js?id={html.escape(ga_id)}"></script>\n'
             f'<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}};'
-            f"gtag('js',new Date());gtag('config','{ga_id}');</script>")
+            f"gtag('js',new Date());gtag('config','{html.escape(ga_id)}');</script>"
+        )
+    parts.append(telemetry_js())
+    ph = posthog_js(DATA.get("posthog_project_key"), DATA.get("posthog_host"))
+    if ph:
+        parts.append(ph)
+    return "\n".join(parts)
 
 
 FAVICON_TAGS = """<link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -436,7 +484,7 @@ def build_schema():
 
 
 
-NEWSLETTER_FORM_SNIPPET = f"""<form class="newsletter-form" onsubmit="event.preventDefault();var f=this,b=f.querySelector('button'),i=f.querySelector('input[type=email]'),hp=f.querySelector('input[name=b_name]'),m=f.querySelector('.newsletter-msg');var token='';if(typeof turnstile!=='undefined'){{try{{token=turnstile.getResponse()||'';}}catch(e){{}}}}if(!token){{var ti=f.querySelector('[name=cf-turnstile-response]');if(ti)token=ti.value||'';}}if(!token){{m.textContent='Please complete the security check.';m.style.color='#991b1b';return;}}b.disabled=true;b.textContent='Subscribing...';fetch('/api/subscribe',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{email:i.value,turnstileToken:token,b_name:hp?hp.value:''}})}}).then(function(r){{return r.json()}}).then(function(d){{if(d.success){{b.textContent='Subscribed!';i.disabled=true;m.textContent='You are on the list. Issues drop Mondays at 09:00 IST.';m.style.color='#166534';}}else{{b.disabled=false;b.textContent='Subscribe';m.textContent=d.error||'Failed to subscribe';m.style.color='#991b1b';if(typeof turnstile!=='undefined'){{try{{turnstile.reset()}}catch(e){{}}}}}}}}).catch(function(){{b.disabled=false;b.textContent='Subscribe';m.textContent='Network error. Please try again.';m.style.color='#991b1b';}});"><div style="position:absolute;left:-9999px;opacity:0;pointer-events:none;" aria-hidden="true"><input type="text" name="b_name" tabindex="-1" autocomplete="off"></div><div class="newsletter-form-row"><input type="email" name="email" placeholder="you@domain.com" required aria-label="Your email address"><button type="submit">Subscribe</button></div><div class="cf-turnstile" data-sitekey="{TURNSTILE_SITE_KEY}" data-theme="light" data-size="flexible" style="margin-top:6px;"></div><div class="newsletter-msg"></div></form>"""
+NEWSLETTER_FORM_SNIPPET = f"""<form class="newsletter-form" onsubmit="event.preventDefault();var f=this,b=f.querySelector('button'),i=f.querySelector('input[type=email]'),hp=f.querySelector('input[name=b_name]'),m=f.querySelector('.newsletter-msg');var token='';if(typeof turnstile!=='undefined'){{try{{token=turnstile.getResponse()||'';}}catch(e){{}}}}if(!token){{var ti=f.querySelector('[name=cf-turnstile-response]');if(ti)token=ti.value||'';}}if(!token){{m.textContent='Please complete the security check.';m.style.color='#991b1b';return;}}b.disabled=true;b.textContent='Subscribing...';fetch('/api/subscribe',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{email:i.value,turnstileToken:token,b_name:hp?hp.value:''}})}}).then(function(r){{return r.json()}}).then(function(d){{if(d.success){{b.textContent='Subscribed!';i.disabled=true;m.textContent='You are on the list. Issues drop Mondays at 09:00 IST.';m.style.color='#166534';if(window.siteTrack)window.siteTrack('subscribe',{{status:'success',surface:'web'}});}}else{{b.disabled=false;b.textContent='Subscribe';m.textContent=d.error||'Failed to subscribe';m.style.color='#991b1b';if(typeof turnstile!=='undefined'){{try{{turnstile.reset()}}catch(e){{}}}}}}}}).catch(function(){{b.disabled=false;b.textContent='Subscribe';m.textContent='Network error. Please try again.';m.style.color='#991b1b';}});"><div style="position:absolute;left:-9999px;opacity:0;pointer-events:none;" aria-hidden="true"><input type="text" name="b_name" tabindex="-1" autocomplete="off"></div><div class="newsletter-form-row"><input type="email" name="email" placeholder="you@domain.com" required aria-label="Your email address"><button type="submit">Subscribe</button></div><div class="cf-turnstile" data-sitekey="{TURNSTILE_SITE_KEY}" data-theme="light" data-size="flexible" style="margin-top:6px;"></div><div class="newsletter-msg"></div></form>"""
 
 
 FOOTER_PROVIDER_GROUPS = [

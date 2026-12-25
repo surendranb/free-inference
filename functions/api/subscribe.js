@@ -1,48 +1,4 @@
-import { classifyClient, buildEventPoint, capturePostHog, EVENTS_BINDING } from "../[[path]].js";
-
-// Canonical newsletter conversion event (Telemetry Standard v1 — docs/telemetry.md).
-// Non-blocking and failure-proof: a missing binding or sink never breaks the response.
-function logSubscribe(context, source) {
-  try {
-    const env = (context && context.env) || {};
-    const req = context && context.request;
-    if (!req) return;
-    const ua = req.headers.get("user-agent") || "";
-    const cls = classifyClient(ua);
-    const cf = req.cf || {};
-    const point = buildEventPoint({
-      event: "subscribe",
-      surface: "api",
-      path: "/api/subscribe",
-      method: "POST",
-      fileType: "api",
-      ua,
-      clientClass: cls.client_class,
-      clientFamily: cls.client_family,
-      accept: req.headers.get("accept") || "",
-      country: cf.country || req.headers.get("cf-ipcountry") || "",
-      asnOrg: cf.asOrganization || "",
-      colo: cf.colo || "",
-      contentType: "application/json; charset=utf-8",
-      detail: String(source || "web_form").slice(0, 128),
-      status: 200,
-      asn: cf.asn || 0,
-    });
-    const dataset = env[EVENTS_BINDING];
-    if (dataset && typeof dataset.writeDataPoint === "function") dataset.writeDataPoint(point);
-    const task = capturePostHog(env, "subscribe", `${req.headers.get("cf-connecting-ip") || ""}|${ua}`, {
-      surface: "api",
-      path: "/api/subscribe",
-      status: "success",
-      source: String(source || "web_form"),
-      client_class: cls.client_class,
-      client_family: cls.client_family,
-    });
-    if (typeof context.waitUntil === "function") context.waitUntil(task);
-  } catch (e) {
-    // telemetry must never break subscription
-  }
-}
+import { emitRequestEvent } from "../_telemetry.js";
 
 // Cloudflare Pages Function: /api/subscribe
 // Stores newsletter subscribers directly into Cloudflare KV (free_inference_subscribers)
@@ -61,6 +17,32 @@ export async function onRequestOptions() {
       "Access-Control-Max-Age": "86400",
     },
   });
+}
+
+
+const TELEMETRY_SITE = "free-inference";
+const EVENTS_BINDING = "FI_EVENTS";
+
+// Canonical newsletter conversion event (Telemetry Standard v1 — docs/telemetry.md).
+// Records the raw request (URL/query/referer/IP/UA/CF geo) plus the conversion detail.
+// Non-blocking and failure-proof: a missing binding never breaks the response.
+function logSubscribe(context, source) {
+  try {
+    const body = { source: String(source || "web_form").slice(0, 128) };
+    emitRequestEvent(context, {
+      site: TELEMETRY_SITE,
+      binding: EVENTS_BINDING,
+      event: "subscribe",
+      surface: "api",
+      path: "/api/subscribe",
+      fileType: "api",
+      contentType: "application/json; charset=utf-8",
+      status: 200,
+      detail: body,
+    });
+  } catch (e) {
+    // telemetry must never break subscription
+  }
 }
 
 export async function onRequestPost(context) {

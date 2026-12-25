@@ -22,10 +22,13 @@ CANONICAL_EVENTS = [
     "subscribe", "mcp_initialize", "mcp_tool_call", "mcp_request", "pipeline_run",
 ]
 LEGACY_NAMES = ["agent_asset_hit", "webmcp_tool_call", "$mcp_tool_call", "apply_redirect", "posthog", "POSTHOG"]
+SHIM_SHA256 = "3bdba27143a43fba5e6cf74e3e586d627a5b3bcbc77545cfb0083ee0244ebab7"
+CLASSIFIER_SHA256 = "8d31302fd1a5cf50327d1629f62a0cc480d154e97f7d12db8a78fd2c912dde62"
 
 NODE_HARNESS = r'''
 import { onRequest } from "./fn.mjs";
-import { deriveClient, BLOB_FIELDS, DOUBLE_FIELDS } from "./_telemetry.js";
+import { BLOB_FIELDS, DOUBLE_FIELDS } from "./_telemetry.js";
+import { classifyClient } from "./_classifier.js";
 
 const SITE = "free-inference";
 const BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 13_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
@@ -99,20 +102,21 @@ try {
 }
 out.failingBindingOk = throwOk;
 
-out.derive = {};
-const deriveCases = [
-  ["ChatGPT-User", "", "ChatGPT-User/1.0"],
-  ["Claude-User", "", "Claude-User (claude-code/2.1)"],
-  ["ExaUser", "", "Mozilla/5.0 ExaUser"],
-  ["ExaSearchBot", "", "Mozilla/5.0 ExaSearchBot"],
-  ["GPTBot", "", "Mozilla/5.0 GPTBot/1.4"],
-  ["Googlebot", "", "Mozilla/5.0 (compatible; Googlebot/2.1)"],
-  ["browser", "", BROWSER_UA],
-  ["curl", "", "curl/8.7.1"],
-  ["MCP", "my-mcp-client", "node-fetch/1.0"],
+out.classify = {};
+const classifyCases = [
+  ["ChatGPT-User", "ChatGPT-User/1.0", ""],
+  ["Claude-User", "Claude-User (claude-code/2.1)", ""],
+  ["ExaUser", "Mozilla/5.0 ExaUser", ""],
+  ["ExaSearchBot", "Mozilla/5.0 ExaSearchBot", ""],
+  ["GPTBot", "Mozilla/5.0 GPTBot/1.4", ""],
+  ["Googlebot", "Mozilla/5.0 (compatible; Googlebot/2.1)", ""],
+  ["browser", BROWSER_UA, ""],
+  ["curl", "curl/8.7.1", ""],
+  ["MCP", "node-fetch/1.0", "my-mcp-client"],
+  ["internal", "freeinference-engine/1.0", ""],
 ];
-for (const [name, clientName, ua] of deriveCases) {
-  out.derive[name] = deriveClient(ua, clientName);
+for (const [name, ua, clientName] of classifyCases) {
+  out.classify[name] = classifyClient(ua, clientName);
 }
 console.log(JSON.stringify(out));
 '''
@@ -127,24 +131,30 @@ class TelemetryStandardContract(unittest.TestCase):
             self.assertIn(event, doc)
         self.assertIn(SITE, doc)
         self.assertIn(BINDING, doc)
-        for field in ["query", "url", "referer", "user_agent", "ip", "country", "region", "city", "timezone", "asn_org"]:
+        for field in ["schema_version", "event_id", "session_id", "actor", "query", "url", "referer", "user_agent", "ip", "country", "region", "city", "timezone", "asn_org"]:
             self.assertIn(field, doc)
-        for audience in ["agent_for_human", "indexer_ai_rag", "indexer_search", "indexer_training", "human"]:
+        for audience in ["human", "assistant", "indexer", "internal"]:
             self.assertIn(audience, doc)
-        self.assertIn("R2", doc)
-        self.assertIn("D1", doc)
-        self.assertNotIn("PostHog", doc)
+        for layer in ["Bronze", "Silver", "Gold", "R2", "D1"]:
+            self.assertIn(layer, doc)
+        self.assertNotIn("posthog", doc.lower())
 
     def test_shared_module_vendored(self):
         self.assertTrue(MODULE.exists(), "functions/_telemetry.js missing")
         src = MODULE.read_text()
         self.assertIn('export const TELEMETRY_STANDARD = "v1"', src)
+        self.assertIn('export const TELEMETRY_SCHEMA_NUMBER = 1', src)
         for field in ["query", "url", "referer", "user_agent", "ip", "country", "region", "city", "timezone", "asn_org", "detail"]:
             self.assertIn('"%s"' % field, src)
         self.assertIn("export function emitRequestEvent", src)
-        self.assertIn("export function deriveClient", src)
+        self.assertNotIn("deriveClient", src, "capture shim must not classify")
         self.assertEqual(src.count("blobs: ["), 1)
         self.assertEqual(src.count("doubles: ["), 1)
+        self.assertEqual(hashlib.sha256(MODULE.read_bytes()).hexdigest(), SHIM_SHA256, "capture shim must be byte-identical across all five repos")
+        cls = ROOT / "functions" / "_classifier.js"
+        self.assertTrue(cls.exists(), "functions/_classifier.js missing")
+        self.assertEqual(hashlib.sha256(cls.read_bytes()).hexdigest(), CLASSIFIER_SHA256, "classifier must be byte-identical across all five repos")
+        self.assertIn("export function classifyClient", cls.read_text())
 
     def test_edge_function_uses_shared_logger(self):
         src = EDGE.read_text()
@@ -156,14 +166,9 @@ class TelemetryStandardContract(unittest.TestCase):
         self.assertIn('"page_view"', src)
         self.assertIn('"data_fetch"', src)
 
-    def test_rollup_job_present(self):
-        self.assertTrue(ROLLUP.exists(), "scripts/telemetry_rollup.py missing")
-        wf = ROOT / ".github" / "workflows" / "telemetry-rollup.yml"
-        self.assertTrue(wf.exists(), "telemetry-rollup workflow missing")
-        script = ROLLUP.read_text()
-        self.assertIn("R2", script)
-        self.assertIn("telemetry_daily", script)
-        self.assertIn("D1", script.replace("d1", "D1"))
+    def test_no_per_repo_pipeline(self):
+        self.assertFalse((ROOT / "scripts" / "telemetry_rollup.py").exists(), "pipeline lives in surendranb/telemetry-standard")
+        self.assertFalse((ROOT / ".github" / "workflows" / "telemetry-rollup.yml").exists(), "pipeline workflow lives in surendranb/telemetry-standard")
 
     def test_browser_helper_uses_canonical_event_names(self):
         app_js = ROOT / "static" / "app.js"
@@ -179,6 +184,7 @@ class TelemetryStandardContract(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             shutil.copy(EDGE, Path(td) / "fn.mjs")
             shutil.copy(MODULE, Path(td) / "_telemetry.js")
+            shutil.copy(ROOT / "functions" / "_classifier.js", Path(td) / "_classifier.js")
             script = Path(td) / "run.mjs"
             harness = NODE_HARNESS.replace("FI_EVENTS", BINDING).replace("free-inference", SITE)
             script.write_text(harness)
@@ -212,6 +218,9 @@ class TelemetryStandardContract(unittest.TestCase):
         self.assertEqual(blobs[18], "Airtel")
         detail = json.loads(blobs[19])
         self.assertEqual(detail["site"], SITE)
+        self.assertEqual(detail["schema_version"], 1)
+        self.assertTrue(detail["event_id"])
+        self.assertTrue(detail["ts"])
         self.assertEqual(doubles[0], 200)
         self.assertEqual(doubles[3], 24560, "ASN double captured")
         self.assertEqual(doubles[4], 12.97)
@@ -230,16 +239,17 @@ class TelemetryStandardContract(unittest.TestCase):
         self.assertTrue(data["missingBindingOk"], "missing Analytics Engine binding must not break serving")
         self.assertTrue(data["failingBindingOk"], "failing Analytics Engine binding must not break serving")
 
-        d = data["derive"]
-        self.assertEqual((d["ChatGPT-User"]["audience"], d["ChatGPT-User"]["client_class"], d["ChatGPT-User"]["harness"]), ("agent_for_human", "agent", "ChatGPT-User"))
-        self.assertEqual((d["Claude-User"]["audience"], d["Claude-User"]["harness"]), ("agent_for_human", "Claude-User"))
-        self.assertEqual(d["ExaUser"]["audience"], "agent_for_human")
-        self.assertEqual(d["ExaSearchBot"]["audience"], "indexer_ai_rag")
-        self.assertEqual(d["GPTBot"]["audience"], "indexer_training")
-        self.assertEqual(d["Googlebot"]["audience"], "indexer_search")
-        self.assertEqual((d["browser"]["audience"], d["browser"]["client_class"]), ("human", "browser"))
-        self.assertEqual((d["curl"]["audience"], d["curl"]["client_class"]), ("other_automation", "cli"))
-        self.assertEqual((d["MCP"]["audience"], d["MCP"]["harness"]), ("agent_for_human", "my-mcp-client"))
+        c = data["classify"]
+        self.assertEqual((c["ChatGPT-User"]["audience"], c["ChatGPT-User"]["client_class"], c["ChatGPT-User"]["client_family"], c["ChatGPT-User"]["harness"]), ("assistant", "agent", "openai", "ChatGPT-User"))
+        self.assertEqual((c["Claude-User"]["audience"], c["Claude-User"]["harness"]), ("assistant", "Claude-User"))
+        self.assertEqual(c["ExaUser"]["audience"], "assistant")
+        self.assertEqual(c["ExaSearchBot"]["audience"], "indexer")
+        self.assertEqual(c["GPTBot"]["audience"], "indexer")
+        self.assertEqual(c["Googlebot"]["audience"], "indexer")
+        self.assertEqual((c["browser"]["audience"], c["browser"]["client_class"]), ("human", "browser"))
+        self.assertEqual((c["curl"]["audience"], c["curl"]["client_class"]), ("unknown", "cli"))
+        self.assertEqual((c["MCP"]["audience"], c["MCP"]["client_family"], c["MCP"]["harness"]), ("assistant", "mcp", "my-mcp-client"))
+        self.assertEqual(c["internal"]["audience"], "internal")
 
     def test_pipeline_tracer_emits_standard_resource(self):
         sys.path.insert(0, str(ROOT))

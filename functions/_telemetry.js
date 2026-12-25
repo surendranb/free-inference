@@ -4,9 +4,10 @@
 // Raw per-request capture at the Cloudflare Pages Function: every cheap field the runtime can
 // already see is stored in one Analytics Engine point (20 blobs + 8 doubles + 1 index).
 // Nothing is dropped at capture; audience / client class / harness derivation happens
-// downstream (deriveClient below mirrors the documented rules for tests and rollups).
+// downstream in the shared pipeline (see surendranb/telemetry-standard), never here.
 
 export const TELEMETRY_STANDARD = "v1";
+export const TELEMETRY_SCHEMA_NUMBER = 1;
 
 // Canonical blob layout — keep identical in every repo and in docs/telemetry.md.
 export const BLOB_FIELDS = [
@@ -108,7 +109,16 @@ export function emitRequestEvent(context, spec) {
       ? spec.status
       : (res ? res.status : 0);
     const base = spec.detail && typeof spec.detail === "object" ? spec.detail : {};
-    const detail = { site: spec.site || "", ...base };
+    const eventId = (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function")
+      ? globalThis.crypto.randomUUID().replace(/-/g, "")
+      : (Math.random().toString(16).slice(2) + Date.now().toString(16));
+    const detail = {
+      schema_version: TELEMETRY_SCHEMA_NUMBER,
+      event_id: eventId,
+      ts: new Date().toISOString(),
+      site: spec.site || "",
+      ...base,
+    };
     if (spec.detail !== undefined && spec.detail !== null && typeof spec.detail === "string") {
       detail.raw = spec.detail;
     }
@@ -153,69 +163,4 @@ export function emitRequestEvent(context, spec) {
   } catch (e) {
     return null;
   }
-}
-
-// --- Downstream derivation (three-audience frame from surendranb/four-sites-handoff) ---
-// Never used to discard raw fields; only to label them for rollups and queries.
-
-const AGENT_FOR_HUMAN = [
-  ["chatgpt-user", "ChatGPT-User"],
-  ["claude-user", "Claude-User"],
-  ["perplexity-user", "Perplexity-User"],
-  ["exauser", "ExaUser"],
-  ["duckassistbot", "DuckAssistBot"],
-  ["meta-externalfetcher", "Meta-ExternalFetcher"],
-  ["mistralai-user", "MistralAI-User"],
-  ["grok", "Grok/xAI"],
-  ["claude-code", "Claude Code"],
-  ["claudecode", "Claude Code"],
-  ["opencode", "OpenCode"],
-  ["codex_cli", "Codex CLI"],
-  ["codex-cli", "Codex CLI"],
-  ["cursor-grokbot", "Cursor-GrokBot"],
-  ["muse-personalagent", "Muse-PersonalAgent"],
-  ["freeapiscout", "FreeAPIScout"],
-  ["hermes", "Hermes"],
-  ["pi/", "Pi Agent"],
-  ["deepseek-harness", "deepseek-harness"],
-];
-const INDEXER_AI_RAG = [
-  ["oai-searchbot", "OAI-SearchBot"],
-  ["perplexitybot", "PerplexityBot"],
-  ["exasearchbot", "ExaSearchBot"],
-  ["keenablebot", "KeenableBot"],
-  ["claude-searchbot", "Claude-SearchBot"],
-  ["linkupbot", "LinkupBot"],
-  ["shapbot", "ShapBot"],
-  ["youbot", "YouBot"],
-  ["amazonbot", "Amazonbot"],
-  ["bravebot", "BraveBot"],
-];
-const INDEXER_TRAINING = ["gptbot", "claudebot", "ccbot", "bytespider", "google-extended", "reflectionbot", "meta-externalagent", "diffbot"];
-const INDEXER_SEARCH = ["googlebot", "googleother", "bingbot", "applebot", "yandexbot", "duckduckbot", "baiduspider", "petalbot", "sogou"];
-const BOT_MARKERS = ["bot", "crawl", "spider", "slurp", "headless", "scrape", "monitor", "checker", "scanner", "shodan", "censys", "facebookexternalhit", "discordbot", "slackbot", "preview", "archiver", "fetcher"];
-const CLI_MARKERS = ["curl", "httpie", "wget", "python", "requests", "httpx", "urllib", "aiohttp", "node-fetch", "undici", "axios", "bun/", "deno", "go-http-client", "java/", "okhttp", "ruby", "php"];
-const BROWSER_MARKERS = ["mozilla", "chrome", "crios", "chromium", "safari", "firefox", "fxios", "edg/"];
-
-export function deriveClient(ua, clientInfoName = "") {
-  const u = `${ua || ""} ${clientInfoName || ""}`.toLowerCase();
-  if (!u.trim()) return { audience: "other_automation", client_class: "bot", harness: "Unknown" };
-  for (const [key, label] of AGENT_FOR_HUMAN) {
-    if (u.includes(key)) return { audience: "agent_for_human", client_class: "agent", harness: label };
-  }
-  if (u.includes("mcp") || u.includes("modelcontextprotocol")) {
-    const name = String(clientInfoName || "").trim().slice(0, 64) || "MCP Client";
-    return { audience: "agent_for_human", client_class: "agent", harness: name };
-  }
-  for (const [key, label] of INDEXER_AI_RAG) {
-    if (u.includes(key)) return { audience: "indexer_ai_rag", client_class: "bot", harness: label };
-  }
-  if (INDEXER_TRAINING.some((k) => u.includes(k))) return { audience: "indexer_training", client_class: "bot", harness: "Training" };
-  if (INDEXER_SEARCH.some((k) => u.includes(k))) return { audience: "indexer_search", client_class: "bot", harness: "Search" };
-  if (BOT_MARKERS.some((k) => u.includes(k))) return { audience: "other_automation", client_class: "bot", harness: "Bot" };
-  for (const k of CLI_MARKERS) {
-    if (u.includes(k)) return { audience: "other_automation", client_class: "cli", harness: k };
-  }
-  if (BROWSER_MARKERS.some((k) => u.includes(k))) return { audience: "human", client_class: "browser", harness: "Browser" };
-  return { audience: "other_automation", client_class: "bot", harness: "Unknown" };
 }

@@ -1,3 +1,5 @@
+import { emitRequestEvent } from "../_telemetry.js";
+
 // Cloudflare Pages Function: /api/subscribe
 // Stores newsletter subscribers directly into Cloudflare KV (free_inference_subscribers)
 // Protected by Cloudflare Turnstile bot verification and IP rate limiting.
@@ -15,6 +17,32 @@ export async function onRequestOptions() {
       "Access-Control-Max-Age": "86400",
     },
   });
+}
+
+
+const TELEMETRY_SITE = "free-inference";
+const EVENTS_BINDING = "FI_EVENTS";
+
+// Canonical newsletter conversion event (Telemetry Standard v1 — docs/telemetry.md).
+// Records the raw request (URL/query/referer/IP/UA/CF geo) plus the conversion detail.
+// Non-blocking and failure-proof: a missing binding never breaks the response.
+function logSubscribe(context, source) {
+  try {
+    const body = { source: String(source || "web_form").slice(0, 128) };
+    emitRequestEvent(context, {
+      site: TELEMETRY_SITE,
+      binding: EVENTS_BINDING,
+      event: "subscribe",
+      surface: "api",
+      path: "/api/subscribe",
+      fileType: "api",
+      contentType: "application/json; charset=utf-8",
+      status: 200,
+      detail: body,
+    });
+  } catch (e) {
+    // telemetry must never break subscription
+  }
 }
 
 export async function onRequestPost(context) {
@@ -156,6 +184,7 @@ export async function onRequestPost(context) {
       notifySlack(env, { email, country, source: record.source, referer });
     }
 
+    logSubscribe(context, (payload && payload.source) || "web_form");
     return new Response(
       JSON.stringify({
         success: true,

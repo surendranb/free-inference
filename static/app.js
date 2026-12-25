@@ -6,15 +6,10 @@ function modelRow(m) {
     <td>${esc(m.tpd)}</td><td>${esc(m.verified)}</td></tr>`;
 }
 
-function trackMcpCall(toolName, params) {
-  if (typeof window.gtag === "function") {
-    window.gtag("event", "webmcp_tool_call", {
-      tool_name: toolName,
-      search_query: params.query || "",
-      provider_param: params.provider_name || params.provider || "",
-      model_count: Array.isArray(params.model_names) ? params.model_names.length : undefined
-    });
-  }
+function trackMcpCall(toolName) {
+  const props = { tool_name: toolName, surface: "web" };
+  if (typeof window.siteTrack === "function") window.siteTrack("tool_call", props);
+  else if (typeof window.gtag === "function") window.gtag("event", "tool_call", props);
 }
 
 const tools = {

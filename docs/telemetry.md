@@ -13,7 +13,7 @@ Canonical telemetry foundation for the five directory sites (`free-inference`, `
 ## 1. Principles
 
 1. **One foundation, versioned.** One event envelope (`schema_version: 1`), one vocabulary, one classifier, one pipeline. Schemas live in `schema/envelope.schema.json`.
-2. **Capture everything at the edge, drop nothing.** Every Pages Function writes raw request records (full URL + query string, full referer, raw UA, client IP, Cloudflare geo/ASN, headers, status, bytes, latency, MCP client info) through the vendored capture shim (`functions/_telemetry.js`, byte-identical in all five repos, sha256 `3bdba271…`).
+2. **Capture everything at the edge, drop nothing.** Every Pages Function writes raw request records (full URL + query string, full referer, raw UA, client IP, Cloudflare geo/ASN, headers, status, bytes, latency, MCP client info) through the vendored capture shim (`functions/_telemetry.js`, byte-identical in all five repos, sha256 `ba35f657…`).
 3. **Derive, never discard.** The classifier is a pure function of raw fields and runs at derive time, so the entire history can be reclassified when rules improve.
 4. **Bronze → Silver → Gold.** Bronze = raw captured records, kept in R2 with no expiry. Silver = normalized canonical envelopes with the classifier applied. Gold = rollups in D1. Every silver and gold artifact is recomputable from bronze.
 5. **One pipeline, one place.** `pipeline/nightly.py` + `.github/workflows/telemetry-nightly.yml` in this repo is the only nightly job; it loops over all five sites. Site repos ship only the capture shim (+ vendored classifier copy for GA labels).
@@ -70,9 +70,17 @@ Humans are counted authoritatively from Cloudflare RUM (`rumPageloadEventsAdapti
 
 Vendored byte-identically in all five site repos; all Pages Functions (`[[path]].js`, `mcp.js`, `api/subscribe.js`) call `emitRequestEvent(context, { site, binding, event, surface, fileType, detail, res, latencyMs })`. It writes one Analytics Engine point per non-static request: 20 blobs + 8 doubles + 1 index (`index1 = event`).
 
-Blobs: `0 event, 1 surface, 2 path, 3 query, 4 url, 5 method, 6 file_type, 7 content_type, 8 accept, 9 accept_language, 10 sec_fetch, 11 referer, 12 user_agent, 13 ip, 14 country, 15 region, 16 city, 17 timezone, 18 asn_org, 19 detail` (detail JSON always carries `schema_version`, `event_id`, `ts`, `site`, plus MCP/apply-specific fields).
+Blobs: `0 event, 1 surface, 2 path, 3 query, 4 url, 5 method, 6 file_type, 7 content_type, 8 accept, 9 accept_language, 10 sec_fetch, 11 referer, 12 user_agent, 13 ip, 14 country, 15 region, 16 city, 17 timezone, 18 asn_org, 19 detail` (detail JSON always carries `schema_version`, `event_id`, `ts`, `site`, `cf_ray`, plus MCP/apply-specific fields).
 
 Doubles: `1 status, 2 content_length, 3 latency_ms, 4 asn, 5 latitude, 6 longitude, 7 client_tcp_rtt, 8 conditional`.
+
+**Raw JSON blob (`detail.raw`)** — in addition to the indexed columns, every record carries one raw JSON object with everything the runtime can see, bounded to AE's 16 KB point budget:
+
+- `cf` — the entire `request.cf` object as JSON (`colo`, `httpProtocol`, `tlsVersion`, `tlsCipher`, `tlsClientAuth`, `clientAcceptEncoding`, `clientTcpRtt`, `clientQuicRtt`, `regionCode`, `postalCode`, `metroCode`, `continent`, `isEUCountry`, `verifiedBotCategory`, `botManagement` incl. `score`, `verifiedBot`, `signedAgent`, `staticResource`, `ja3Hash`, `ja4`, `detectionIds`, plus any future field Cloudflare adds) — captured wholesale, not hand-picked.
+- `headers` — every request header verbatim (`sec-ch-ua*`, `sec-gpc`, `dnt`, `priority`, `cache-control`, `pragma`, `if-none-match`, `if-modified-since`, `range`, `x-requested-with`, `cf-ray`, `cf-visitor`, `x-forwarded-for`, `cf-connecting-ip`, `mcp-protocol-version`, `mcp-session-id`, …). `cookie` is recorded as `[present]` with cookie names in `x-cookie-names` (values never logged); `authorization`/`proxy-authorization` are recorded as `[present]` only.
+- `response` — status, all response headers (cache-control, location, vary, cf-cache-status, content-type, …), `bytes`, `latency_ms`.
+- `cf_ray` — CF-RAY is also written at the top of `detail` as the join key across layers.
+- If the raw JSON would exceed the budget, only the largest header values are progressively truncated (structure retained; falls back to `{truncated, preview}` only in the extreme).
 
 The shim never throws: missing or failing bindings are a no-op; responses are never altered. 404s are captured. Browser `web` events use GA4 via `window.siteTrack` (`tool_call`, `outbound_click`, `subscribe`, `apply_click`); server-side GA4 payload keeps its original fields (`uip`, full `dl`, full `dr`) with canonical `en` names. No third-party analytics accounts.
 

@@ -22,7 +22,7 @@ CANONICAL_EVENTS = [
     "subscribe", "mcp_initialize", "mcp_tool_call", "mcp_request", "pipeline_run",
 ]
 LEGACY_NAMES = ["agent_asset_hit", "webmcp_tool_call", "$mcp_tool_call", "apply_redirect", "posthog", "POSTHOG"]
-SHIM_SHA256 = "3bdba27143a43fba5e6cf74e3e586d627a5b3bcbc77545cfb0083ee0244ebab7"
+SHIM_SHA256 = "ba35f65786f2b52367e778b671392621ec31b2819abba49fb001fc95fbce058e"
 CLASSIFIER_SHA256 = "8d31302fd1a5cf50327d1629f62a0cc480d154e97f7d12db8a78fd2c912dde62"
 
 NODE_HARNESS = r'''
@@ -47,6 +47,15 @@ function makeCtx({ path = "/", ua = BROWSER_UA, accept = "text/html", env = {}, 
         referer: "https://ref.example/from/page?token=secret",
         "sec-fetch-mode": "navigate",
         "sec-fetch-dest": "document",
+        "sec-ch-ua": '"Chromium";v="131", "Not_A Brand";v="24"',
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": '"macOS"',
+        "sec-gpc": "1",
+        "cf-ray": "8d1234567890abcd-SIN",
+        "cf-visitor": '{"scheme":"https"}',
+        cookie: "session=secret-cookie-value; theme=dark",
+        authorization: "Bearer super-secret-token",
+        priority: "u=0, i",
         ...headers,
       },
     }),
@@ -55,9 +64,16 @@ function makeCtx({ path = "/", ua = BROWSER_UA, accept = "text/html", env = {}, 
       ...env,
     },
     waitUntil(p) { waits.push(p); },
-    async next() { return new Response("<html><body>ok</body></html>", { status, headers: { "content-type": "text/html" } }); },
+    async next() { return new Response("<html><body>ok</body></html>", { status, headers: { "content-type": "text/html", "cache-control": "public, max-age=60", "x-custom": "resp-header" } }); },
   };
-  c.request.cf = { country: "IN", region: "Karnataka", city: "Bengaluru", timezone: "Asia/Kolkata", asn: 24560, asOrganization: "Airtel", latitude: 12.97, longitude: 77.59, clientTcpRtt: 42, ...cf };
+  c.request.cf = {
+    country: "IN", region: "Karnataka", regionCode: "KA", city: "Bengaluru", timezone: "Asia/Kolkata",
+    asn: 24560, asOrganization: "Airtel", latitude: 12.97, longitude: 77.59, clientTcpRtt: 42,
+    colo: "SIN", httpProtocol: "HTTP/2", tlsVersion: "TLSv1.3", tlsCipher: "AEAD-AES128-GCM-SHA256",
+    clientAcceptEncoding: "gzip, br", postalCode: "560001", metroCode: "001", continent: "AS",
+    isEUCountry: "0", verifiedBotCategory: "", botManagement: { score: 1, verifiedBot: false, ja3Hash: "abc123", ja4: "t13d1516h2_8daaf6152771_b186095e22b6" },
+    ...cf,
+  };
   if (!("FI_EVENTS" in env)) {
     c.env.FI_EVENTS = { writeDataPoint(p) { events.push(p); } };
   }
@@ -221,6 +237,29 @@ class TelemetryStandardContract(unittest.TestCase):
         self.assertEqual(detail["schema_version"], 1)
         self.assertTrue(detail["event_id"])
         self.assertTrue(detail["ts"])
+        self.assertEqual(detail["cf_ray"], "8d1234567890abcd-SIN")
+        raw = detail["raw"]
+        self.assertEqual(raw["cf"]["colo"], "SIN")
+        self.assertEqual(raw["cf"]["httpProtocol"], "HTTP/2")
+        self.assertEqual(raw["cf"]["botManagement"]["ja3Hash"], "abc123")
+        self.assertEqual(raw["cf"]["botManagement"]["ja4"], "t13d1516h2_8daaf6152771_b186095e22b6")
+        self.assertEqual(raw["cf"]["regionCode"], "KA")
+        self.assertEqual(raw["cf"]["isEUCountry"], "0")
+        self.assertEqual(raw["headers"]["sec-ch-ua"], '"Chromium";v="131", "Not_A Brand";v="24"')
+        self.assertEqual(raw["headers"]["sec-gpc"], "1")
+        self.assertEqual(raw["headers"]["priority"], "u=0, i")
+        self.assertEqual(raw["headers"]["cf-ray"], "8d1234567890abcd-SIN")
+        self.assertEqual(raw["headers"]["cf-visitor"], '{"scheme":"https"}')
+        self.assertEqual(raw["headers"]["cookie"], "[present]")
+        self.assertEqual(raw["headers"]["x-cookie-names"], "session,theme")
+        self.assertNotIn("secret-cookie-value", json.dumps(detail))
+        self.assertEqual(raw["headers"]["authorization"], "[present]")
+        self.assertNotIn("super-secret-token", json.dumps(detail))
+        self.assertEqual(raw["response"]["status"], 200)
+        self.assertEqual(raw["response"]["headers"]["cache-control"], "public, max-age=60")
+        self.assertEqual(raw["response"]["headers"]["x-custom"], "resp-header")
+        self.assertIn("bytes", raw["response"])
+        self.assertIn("latency_ms", raw["response"])
         self.assertEqual(doubles[0], 200)
         self.assertEqual(doubles[3], 24560, "ASN double captured")
         self.assertEqual(doubles[4], 12.97)

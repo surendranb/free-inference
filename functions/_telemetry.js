@@ -1,15 +1,16 @@
-// Telemetry Standard v1 — shared edge logger (docs/telemetry.md).
+// Telemetry Standard v1 — shared edge capture shim (docs/telemetry.md).
 // IDENTICAL, vendored file in all five repos: functions/_telemetry.js
 //
-// Raw per-request capture at the Cloudflare Pages Function: every cheap field the runtime can
-// already see is stored in one Analytics Engine point (20 blobs + 8 doubles + 1 index).
-// Nothing is dropped at capture; audience / client class / harness derivation happens
-// downstream in the shared pipeline (see surendranb/telemetry-standard), never here.
+// Captures everything the Cloudflare Pages Function can see for every non-static request:
+//   - indexed columns (20 blobs + 8 doubles + 1 index) for SQL
+//   - one raw JSON blob per request (detail.raw) with the ENTIRE request.cf object,
+//     ALL request headers, and ALL response headers + metadata, bounded to the AE 16 KB budget.
+// Nothing is classified or dropped at capture; derivation happens downstream in
+// surendranb/telemetry-standard. CF-RAY is recorded as the cross-layer join key.
 
 export const TELEMETRY_STANDARD = "v1";
 export const TELEMETRY_SCHEMA_NUMBER = 1;
 
-// Canonical blob layout — keep identical in every repo and in docs/telemetry.md.
 export const BLOB_FIELDS = [
   "event",           // 0  canonical event name
   "surface",         // 1  edge | api | mcp
@@ -17,7 +18,7 @@ export const BLOB_FIELDS = [
   "query",           // 3  raw query string (without leading '?')
   "url",             // 4  full URL including query string
   "method",          // 5  HTTP method
-  "file_type",       // 6  negotiated response type (html | markdown | json | llms | skill | feed | api | mcp_card | guidance | other)
+  "file_type",       // 6  negotiated response type
   "content_type",    // 7  response content-type header
   "accept",          // 8  request Accept header
   "accept_language", // 9  request Accept-Language header
@@ -30,10 +31,9 @@ export const BLOB_FIELDS = [
   "city",            // 16 cf.city
   "timezone",        // 17 cf.timezone
   "asn_org",         // 18 cf.asOrganization
-  "detail",          // 19 JSON string: site + event-specific extras (MCP rpc/tool/client/version/session, apply job/company/ats_host)
+  "detail",          // 19 JSON: schema_version/event_id/ts/site/cf_ray + raw {cf, headers, response} + extras
 ];
 
-// Canonical double layout (remaining AE double slots are unused and written as 0).
 export const DOUBLE_FIELDS = [
   "status",          // 0  HTTP status code
   "content_length",  // 1  response body bytes
@@ -45,8 +45,88 @@ export const DOUBLE_FIELDS = [
   "conditional",     // 7  1 when If-None-Match was sent
 ];
 
+// Budget for the raw JSON blob (chars), leaving room for the other blobs inside AE's 16 KB point limit.
+const RAW_JSON_BUDGET = 9000;
+
 function str(v, max = 2048) {
   return String(v === undefined || v === null ? "" : v).slice(0, max);
+}
+
+// All request headers verbatim; cookie and authorization values are never logged
+// (presence + cookie names only).
+function collectRequestHeaders(h) {
+  const out = {};
+  try {
+    for (const [k, v] of h.entries()) {
+      const key = k.toLowerCase();
+      const val = String(v);
+      if (key === "cookie") {
+        out[key] = "[present]";
+        out["x-cookie-names"] = val
+          .split(";")
+          .map((s) => s.split("=")[0].trim())
+          .filter(Boolean)
+          .slice(0, 50)
+          .join(",");
+      } else if (key === "authorization" || key === "proxy-authorization") {
+        out[key] = "[present]";
+      } else {
+        out[key] = val.slice(0, 2048);
+      }
+    }
+  } catch (e) {
+    // ignore header iteration failures
+  }
+  return out;
+}
+
+function collectResponseHeaders(res) {
+  const out = {};
+  if (!res || !res.headers) return out;
+  try {
+    for (const [k, v] of res.headers.entries()) {
+      const key = k.toLowerCase();
+      if (key === "set-cookie") {
+        out[key] = "[present]";
+      } else {
+        out[key] = String(v).slice(0, 1024);
+      }
+    }
+  } catch (e) {
+    // ignore
+  }
+  return out;
+}
+
+function fitRaw(raw) {
+  let s = "";
+  try {
+    s = JSON.stringify(raw);
+  } catch (e) {
+    return { error: "unserializable" };
+  }
+  if (s.length <= RAW_JSON_BUDGET) return raw;
+  // Trim the biggest header values first, then the cf payload, keeping structure intact.
+  const trimHeaders = (headers, maxLen) => {
+    const out = {};
+    for (const k of Object.keys(headers || {})) {
+      out[k] = str(headers[k], maxLen);
+    }
+    return out;
+  };
+  for (const maxLen of [1024, 512, 256, 128, 64]) {
+    const copy = {
+      ...raw,
+      headers: trimHeaders(raw.headers, maxLen),
+      response: { ...(raw.response || {}), headers: trimHeaders((raw.response || {}).headers, maxLen) },
+    };
+    try {
+      copy.cf_json = raw.cf_json ? str(raw.cf_json, Math.max(1024, RAW_JSON_BUDGET - 4000)) : "";
+    } catch (e) {}
+    s = JSON.stringify(copy);
+    if (s.length <= RAW_JSON_BUDGET) return copy;
+  }
+  return { truncated: true, preview: s.slice(0, RAW_JSON_BUDGET) };
 }
 
 export function buildRawPoint(spec) {
@@ -59,23 +139,23 @@ export function buildRawPoint(spec) {
       str(spec.event, 32),
       str(spec.surface, 16),
       str(spec.path, 1024),
-      str(spec.query, 2048),
-      str(spec.url, 2048),
+      str(spec.query, 1024),
+      str(spec.url, 1024),
       str(spec.method, 16),
       str(spec.fileType, 32),
       str(spec.contentType, 256),
-      str(spec.accept, 512),
-      str(spec.acceptLanguage, 256),
-      str(spec.secFetch, 256),
-      str(spec.referer, 2048),
-      str(spec.userAgent, 1024),
+      str(spec.accept, 256),
+      str(spec.acceptLanguage, 128),
+      str(spec.secFetch, 128),
+      str(spec.referer, 1024),
+      str(spec.userAgent, 512),
       str(spec.ip, 64),
       str(spec.country, 16),
       str(spec.region, 128),
       str(spec.city, 128),
       str(spec.timezone, 64),
-      str(spec.asnOrg, 256),
-      str(detail, 2048),
+      str(spec.asnOrg, 128),
+      str(detail, 16000),
     ],
     doubles: [
       Number(spec.status) || 0,
@@ -108,6 +188,28 @@ export function emitRequestEvent(context, spec) {
     const status = spec.status !== undefined && spec.status !== null
       ? spec.status
       : (res ? res.status : 0);
+    const latencyMs = Number(spec.latencyMs) || 0;
+    const bytes = res && res.headers.get("content-length") ? (Number(res.headers.get("content-length")) || 0) : 0;
+    const cfRay = h.get("cf-ray") || "";
+
+    let cfJson = "";
+    try {
+      cfJson = JSON.stringify(cf);
+    } catch (e) {
+      cfJson = "";
+    }
+    const raw = fitRaw({
+      cf,
+      cf_json: cfJson,
+      headers: collectRequestHeaders(h),
+      response: {
+        status,
+        headers: collectResponseHeaders(res),
+        bytes,
+        latency_ms: latencyMs,
+      },
+    });
+
     const base = spec.detail && typeof spec.detail === "object" ? spec.detail : {};
     const eventId = (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function")
       ? globalThis.crypto.randomUUID().replace(/-/g, "")
@@ -117,10 +219,12 @@ export function emitRequestEvent(context, spec) {
       event_id: eventId,
       ts: new Date().toISOString(),
       site: spec.site || "",
+      cf_ray: cfRay,
       ...base,
+      raw,
     };
     if (spec.detail !== undefined && spec.detail !== null && typeof spec.detail === "string") {
-      detail.raw = spec.detail;
+      detail.text = spec.detail;
     }
     const point = buildRawPoint({
       event: spec.event,
@@ -148,8 +252,8 @@ export function emitRequestEvent(context, spec) {
       asnOrg: cf.asOrganization || "",
       detail,
       status,
-      contentLength: res && res.headers.get("content-length") ? (Number(res.headers.get("content-length")) || 0) : 0,
-      latencyMs: spec.latencyMs || 0,
+      contentLength: bytes,
+      latencyMs,
       asn: cf.asn || 0,
       latitude: cf.latitude || 0,
       longitude: cf.longitude || 0,

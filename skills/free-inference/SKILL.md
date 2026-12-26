@@ -2,7 +2,7 @@
 name: free-inference
 description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 52 providers and 392 models.
 version: 1.0.0
-updated: 2026-12-25
+updated: 2026-12-26
 homepage: https://freeinference.dev
 update_url: https://freeinference.dev/skills/free-inference/SKILL.md
 short_url: https://freeinference.dev/skill.md
@@ -55,8 +55,8 @@ To use any free provider in code expecting OpenAI's client, swap `base_url` and 
 - Cohere: `https://api.cohere.com/v1`
 
 ### D. Credit Card Policy
-- **No credit card required:** AIHubMix, AMD Developer Cloud, AssemblyAI, Braintrust, Cloudflare Workers AI, Cohere, Deepgram, DeepInfra, Dots Studio, Google AI Studio, Groq, Kilo Gateway, Liquid AI, ModelScope, Nous Portal, NVIDIA NIM, OpenCSG, OpenRouter, Requesty, SambaNova Cloud, SCNet, SiliconFlow, Synap by Linkrra, Z.AI
-- **Card verification required:** Alibaba DashScope, Cerebras, OpenCode Zen, OVHcloud AI Endpoints
+- **No credit card required:** AIHubMix, AMD Developer Cloud, AssemblyAI, Braintrust, Cloudflare Workers AI, Cohere, Deepgram, DeepInfra, Dots Studio, Google AI Studio, Groq, Kilo Gateway, Liquid AI, ModelScope, Nous Portal, NVIDIA NIM, OpenCSG, OpenRouter, OVHcloud AI Endpoints, Requesty, SambaNova Cloud, SCNet, SiliconFlow, Synap by Linkrra, Z.AI
+- **Card verification required:** Alibaba DashScope, Cerebras, OpenCode Zen
 
 ---
 

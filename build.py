@@ -2945,6 +2945,10 @@ def main():
         f"  X-Data-Version: {DATA_VERSION}\n"
         f"  X-Last-Verified: {VERIFIED_MAX}\n"
         f"  Cache-Control: public, max-age=0, must-revalidate\n"
+        f"/health\n"
+        f"  Access-Control-Allow-Origin: *\n"
+        f"  Content-Type: application/json; charset=utf-8\n"
+        f"  Cache-Control: no-store\n"
         f"/v1/*\n"
         f"  Access-Control-Allow-Origin: *\n"
         f"  Access-Control-Allow-Methods: GET, POST, OPTIONS\n"
@@ -3034,7 +3038,14 @@ def main():
         "/skills/free-inference /skills/free-inference/SKILL.md 301\n"
         "/providers / 301\n"
         "/providers/ / 301\n"
+        "/providers.json /data/providers.json 301\n"
+        "/data.json /data/providers.json 301\n"
+        "/openapi.json /data/schema.json 301\n"
+        "/rss.xml /feed.xml 301\n"
+        "/feed /feed.xml 301\n"
+        "/changelog /feed.xml 301\n"
     )
+    (dist / "health").write_text(json.dumps({"status": "ok", "site": WEBSITE}) + "\n")
     # ponytail: per-provider JSON split; whole file is ~40KB so single-file fetch stays the default path
     for p in ROWS:
         (dist / "data" / f"{slug(p['name'])}.json").write_text(json.dumps(p, indent=2) + "\n")
@@ -3061,6 +3072,7 @@ def main():
     assert (dist / "skill.md").stat().st_size > 0, "missing dist/skill.md"
     assert (dist / "skills" / "free-inference" / "SKILL.md").stat().st_size > 0, "missing SKILL.md"
     assert (dist / "feed.xml").stat().st_size > 0, "missing dist/feed.xml"
+    assert (dist / "health").stat().st_size > 0, "missing dist/health"
     assert (dist / "newsletter" / "index.html").stat().st_size > 0, "missing newsletter page"
     assert (dist / "newsletter" / "index.md").stat().st_size > 0, "missing newsletter markdown"
     index_html = (dist / "index.html").read_text()

@@ -24,6 +24,7 @@ MODEL_MODALITIES = (
     "video",
     "embedding",
     "moderation",
+    "decision",
 )
 
 CHAT_CAPABLE_MODALITIES = ("chat", "code", "reasoning", "vision")
@@ -146,6 +147,7 @@ _RE_VIDEO = re.compile(r"(?:\b(?:wan2|wan3|video|happyhorse|kling|sora|veo)\b|wa
 _RE_IMAGE = re.compile(r"\b(?:flux|image-edit|image-preview|image|nano banana|seedream|sdxl|imagen|gpt 2\.6 flare|figma make|canva|framer)\b", re.I)
 _RE_EMBED = re.compile(r"\b(?:embed|rerank|embedding|nemoretriever)\b|bge-|arctic-embed", re.I)
 _RE_MOD = re.compile(r"\b(?:guard|shield|safeguard|gliner2?|pii|detector|moderation|safety)\b|qwen3guard|prompt-guard", re.I)
+_RE_DECISION = re.compile(r"\b(?:decision|decider|decide|jev|clef|mobius-1|lingdt|raven-1)\b|\bd1\.\d+(?:-\w+)?\b|vllm-sr/d[123]", re.I)
 _RE_VISION = re.compile(r"\b(?:vl|vision|omni|4\.6v|ocr|pixtral|lyria)\b|-vl\b|\bvl-", re.I)
 _RE_REASONING = re.compile(r"(?<!no-)(?<!non-)\b(?:reasoning|qwq|inkling|thinking)\b|-r1\b|\br1-", re.I)
 _RE_CODE = re.compile(r"\b(?:code|coder|qwencoder|codestral|devstral|starcoder2?|mimo|copilot|cursor|windsurf|kiro|trae|qoder|devin|laguna)\b|qwen3-coder|code-preview|k2\.6-code", re.I)
@@ -179,6 +181,8 @@ def infer_model_modality(provider: Dict[str, Any], model: Dict[str, Any]) -> str
         return "image"
     if _RE_EMBED.search(name):
         return "embedding"
+    if _RE_DECISION.search(name):
+        return "decision"
     if _RE_VISION.search(name):
         return "vision"
     if _RE_REASONING.search(name):

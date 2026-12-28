@@ -230,6 +230,7 @@ def build_readme():
 - 📬 **Weekly Dispatch (Newsletter)**: [{WEBSITE}/newsletter/]({WEBSITE}/newsletter/)
 - 💳 **No Credit Card or Subscription**: [{WEBSITE}/free-llm-api-no-credit-card/]({WEBSITE}/free-llm-api-no-credit-card/)
 - ⚡ **OpenAI-Compatible Drop-in Endpoints**: [{WEBSITE}/free-openai-compatible-api/]({WEBSITE}/free-openai-compatible-api/)
+- 🎯 **Decision Models (System One / Decisions API)**: [{WEBSITE}/free-decision-models/]({WEBSITE}/free-decision-models/)
 - 🛠 **Free Coding & Cursor / Cline Keys**: [{WEBSITE}/free-coding-api/]({WEBSITE}/free-coding-api/) · [{WEBSITE}/free-cursor-api/]({WEBSITE}/free-cursor-api/)
 - 🧠 **Top Model Guides**: [DeepSeek V3.2]({WEBSITE}/free-deepseek-api/) · [Llama 3.3 70B]({WEBSITE}/free-llama-api/) · [Qwen 3.8]({WEBSITE}/free-qwen-api/) · [Gemini 3.5 Flash-Lite]({WEBSITE}/free-gemini-api/) · [GLM-5 / 4.7]({WEBSITE}/free-glm-api/)
 
@@ -476,7 +477,7 @@ FOOTER_PROVIDER_GROUPS = [
     ("AI Labs & Clouds", [
         "google-ai-studio--gemini-api", "mistral-la-plateforme", "nvidia-nim--build-nvidia-com",
         "cohere", "sambanova-cloud", "cloudflare-workers-ai", "deepseek-platform",
-        "z-ai--zhipu", "liquid-ai", "dots-studio", "braintrust",
+        "z-ai--zhipu", "liquid-ai", "dots-studio", "braintrust", "system-duo",
         "alibaba-dashscope--bailian", "modelscope", "amd-developer-cloud", "scnet",
     ]),
     ("Inference Gateways", [
@@ -504,6 +505,7 @@ FOOTER_CAPABILITY_GROUPS = [
         ("free-whisper-api", "Hosted Whisper Models"),
         ("free-vision-api", "Vision & Multimodal"),
         ("free-reasoning-api", "Reasoning & Chain-of-Thought"),
+        ("free-decision-models", "Decision Models (System One)"),
         ("free-long-context-api", "Long Context (128K–1M)"),
     ]),
     ("Access & Setup", [
@@ -679,7 +681,7 @@ def answer_block():
       </tbody>
     </table>
   </div>
-  <p class="answer-more">Explore our dedicated slices for <a href="/free-inference-api/">Free Inference API endpoints</a> and <a href="/free-inference-providers/">Free Inference Providers comparison</a>, or browse all {count_noun(len(ROWS), "provider")} and {count_noun(total_models, "model")} below.</p>
+  <p class="answer-more">Explore our dedicated slices for <a href="/free-inference-api/">Free Inference API endpoints</a>, <a href="/free-inference-providers/">Free Inference Providers comparison</a>, and <a href="/free-decision-models/">Free Decision Model APIs</a>, or browse all {count_noun(len(ROWS), "provider")} and {count_noun(total_models, "model")} below.</p>
 </section>"""
 
 
@@ -1196,6 +1198,7 @@ def build_provider_page(p):
     </tbody>
   </table></div>
 
+  {'' if not any(m.get('modality') == 'decision' for m in p['models']) else '<p>Decision models on this provider: <a href="/free-decision-models/">free decision model APIs &amp; System One endpoints</a></p>'}
   <p>Machine-readable: <a href="/data/{s}.json">/data/{s}.json</a> · <a href="/providers/{s}/index.md">Markdown</a></p>
   <p><a href="/">← back to the directory</a></p>
 
@@ -1241,6 +1244,8 @@ def build_provider_md(p):
         cells = " | ".join(str(m[k]).replace("|", "\\|") for k in
                            ("name", "cost", "context", "rpm", "tpm", "rpd", "tpd", "verified"))
         lines.append(f"| {cells} |")
+    if any(m.get("modality") == "decision" for m in p["models"]):
+        lines += ["", "Decision models on this provider: /free-decision-models/"]
     lines += [
         "",
         f"Machine-readable: /data/{s}.json",
@@ -1258,6 +1263,81 @@ def build_index_md():
     if REPO:
         md = md.replace("](CONTRIBUTING.md)", f"]({REPO.rstrip('/')}/blob/main/CONTRIBUTING.md)")
     return md
+
+
+DECISION_EXPLAINER_HTML = """<section class="explainer">
+  <h2>What is a decision model?</h2>
+  <p>A decision model (System One / Decisions API) does not generate text. You send one shared <code>state</code> — text, JSON, or multimodal input — plus a map of typed <code>questions</code>: <code>noul</code> (yes/no probability), <code>choice</code> (pick one option), and <code>score</code> (rubric rating). It returns a calibrated probability and confidence per question with zero output tokens. One request can evaluate up to a thousand independent questions in a single prefill pass, which makes decision models cheaper and faster than prompting a chat model for routing, classification, policy checks, or rubrics.</p>
+  <p>Every free route below uses a dedicated decision endpoint rather than <code>/chat/completions</code>: the Gemini Decisions API for Gemini Decision 1 &amp; 2, <code>/api/v1/decisions</code> (alias <code>/systemone</code>) on OpenRouter and NVIDIA NIM, Workers AI <code>/ai/run</code> for Cloudflare Clef, and <code>/v1/systemone</code> on System Duo.</p>
+  <pre class="code-box"><code class="language-bash"># Gemini Decisions API (Google AI Studio free tier)
+curl -X POST https://generativelanguage.googleapis.com/v1beta/decisions \\
+  -H "x-goog-api-key: $GEMINI_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"gemini-decision-2","input":"Customer message: I was charged twice for my subscription. Can you refund the duplicate charge?","questions":{"needs_refund":{"type":"noul","instructions":"Is the customer asking for a billing refund?"}}}'
+
+# Decisions API (OpenRouter free :free rows)
+curl -X POST https://openrouter.ai/api/v1/decisions \\
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"perplexity/pplx-decider-v1.3:free","state":"Ticket: checkout fails with error 500 for every customer.","questions":{"priority":{"type":"choice","instructions":"What priority should this ticket get?","criteria":{"low":"Cosmetic issue","high":"Production outage"}}}}'</code></pre>
+</section>"""
+
+DECISION_EXPLAINER_MD = """## What is a decision model?
+
+A decision model (System One / Decisions API) does not generate text. You send one shared `state` — text, JSON, or multimodal input — plus a map of typed `questions`: `noul` (yes/no probability), `choice` (pick one option), and `score` (rubric rating). It returns a calibrated probability and confidence per question with zero output tokens. One request can evaluate up to a thousand independent questions in a single prefill pass.
+
+Every free route below uses a dedicated decision endpoint rather than `/chat/completions`: the Gemini Decisions API for Gemini Decision 1 & 2, `/api/v1/decisions` (alias `/systemone`) on OpenRouter and NVIDIA NIM, Workers AI `/ai/run` for Cloudflare Clef, and `/v1/systemone` on System Duo.
+
+```bash
+# Gemini Decisions API (Google AI Studio free tier)
+curl -X POST https://generativelanguage.googleapis.com/v1beta/decisions \\
+  -H "x-goog-api-key: $GEMINI_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"gemini-decision-2","input":"Customer message: I was charged twice for my subscription. Can you refund the duplicate charge?","questions":{"needs_refund":{"type":"noul","instructions":"Is the customer asking for a billing refund?"}}}'
+
+# Decisions API (OpenRouter free :free rows)
+curl -X POST https://openrouter.ai/api/v1/decisions \\
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"perplexity/pplx-decider-v1.3:free","state":"Ticket: checkout fails with error 500 for every customer.","questions":{"priority":{"type":"choice","instructions":"What priority should this ticket get?","criteria":{"low":"Cosmetic issue","high":"Production outage"}}}}'
+```"""
+
+DECISION_FOOTNOTE_HTML = """<aside class="decision-footnote" style="background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #64748b;padding:12px 16px;margin:20px 0;border-radius:4px;font-size:14px;line-height:1.55;">
+  <p style="margin:0 0 6px;"><strong>Trial-credit only — not free tiers, so not listed above:</strong></p>
+  <ul style="margin:0;padding-left:18px;">
+    <li>Microsoft Decision 1.1 via Azure: needs a $200 / 30-day free-account credit; first-party Foundry models only, and trial subscriptions sit in quota tier 0.</li>
+    <li>AWS Bedrock: reachable only through the $200 Free Tier credits — AWS deducts Bedrock activity charges from Free Tier credits.</li>
+    <li>Google Vertex AI: the $300 Vertex credit cannot be spent on the Gemini platform since 16 Nov 2026.</li>
+    <li>Inception Mercury Decide: its API ends 28 Dec 2026.</li>
+  </ul>
+</aside>"""
+
+DECISION_FOOTNOTE_MD = """## Trial-credit only (not free tiers)
+
+These decision models are reachable only with expiring trial credits, so they are not listed above:
+
+- **Microsoft Decision 1.1 via Azure** — needs a $200 / 30-day free-account credit; first-party Foundry models only, and trial subscriptions sit in quota tier 0.
+- **AWS Bedrock** — reachable only through the $200 Free Tier credits; AWS deducts Bedrock activity charges from Free Tier credits.
+- **Google Vertex AI** — the $300 Vertex credit cannot be spent on the Gemini platform since 16 Nov 2026.
+- **Inception Mercury Decide** — its API ends 28 Dec 2026."""
+
+_DECISION_ENDPOINTS = {
+    "Google AI Studio (Gemini API)": "POST /v1beta/decisions",
+    "OpenRouter": "POST /api/v1/decisions",
+    "NVIDIA NIM (build.nvidia.com)": "POST /v1/systemone",
+    "System Duo": "POST /v1/systemone",
+    "OpenCode Zen": "POST /inference/systemone/v1/systemone",
+    "Braintrust": "built-in jev (not via gateway)",
+    "OVHcloud AI Endpoints": "base /v1 (see docs)",
+    "Liquid AI": "console.liquid.ai (see docs)",
+    "AMD Developer Cloud": "cloud.amd.com/api/v1 (see docs)",
+}
+
+
+def decision_endpoint(p, m):
+    if p["name"] == "Cloudflare Workers AI":
+        return f"/ai/run/{m['name']}"
+    return _DECISION_ENDPOINTS.get(p["name"], p.get("base_url") or "—")
 
 
 FREE_PAGES_CONFIG = {
@@ -1749,17 +1829,34 @@ FREE_PAGES_CONFIG = {
             "provider": "Groq",
             "notes": "Unified audio speech recognition (plus Orpheus TTS on the same OpenAI-compatible API)."
         }
+    },
+    "free-decision-models": {
+        "title": "Free Decision Model API — $0 System One Endpoints (2026)",
+        "h1": "Free Decision Model APIs & System One Endpoints",
+        "bluf": "Decision models take a state plus typed questions (noul, choice, score) and return calibrated probabilities with zero output tokens. Free routes include Google AI Studio (Gemini Decision 1 & 2), OpenRouter :free rows, Cloudflare Workers AI Clef, NVIDIA NIM Nemotron Decision, System Duo Mobius, OpenCode Zen Jev, Braintrust Jev, Liquid AI d1, and OVHcloud clef-flash.",
+        "desc": "Free decision model (System One / Decisions API) endpoints. Rate limits, context windows, and base URLs for Gemini Decision, Clef, Nemotron Decision, Jev, Mobius, and Perplexity Decider.",
+        "filter": lambda p, m: not p.get("dead") and p.get("status") != "deprecated" and m.get("modality") == "decision",
+        "show_endpoints": True,
+        "skip_quick_connect": True,
+        "explainer_html": DECISION_EXPLAINER_HTML,
+        "explainer_md": DECISION_EXPLAINER_MD,
+        "footnote_html": DECISION_FOOTNOTE_HTML,
+        "footnote_md": DECISION_FOOTNOTE_MD,
     }
 }
 
 
-def free_model_row_html(p, m):
+def free_model_row_html(p, m, endpoint=None):
     e = html.escape
     pslug = slug(p["name"])
     p_link = f'<a href="/providers/{pslug}/" class="prov-link"><img src="/logos/{logo_file(pslug)}" class="prow-logo" width="16" height="16" alt="" onerror="this.style.display=\'none\'"> {e(p["name"])}</a>'
     cells = [
         f"<td><strong>{e(str(m['name']))}</strong></td>",
         f"<td>{p_link}</td>",
+    ]
+    if endpoint is not None:
+        cells.append(f"<td><code>{e(str(endpoint))}</code></td>")
+    cells += [
         f"<td>{e(str(m['cost']))}</td>",
         f"<td>{e(str(m['context']))}</td>",
         f"<td>{e(str(m['rpm']))}</td>",
@@ -1771,9 +1868,12 @@ def free_model_row_html(p, m):
     return f"<tr>{''.join(cells)}</tr>"
 
 
-def free_model_row_md(p, m):
+def free_model_row_md(p, m, endpoint=None):
     p_link = f"[{p['name']}](/providers/{slug(p['name'])}/)"
-    vals = [m["name"], p_link, m["cost"], m["context"], m["rpm"], m["tpm"], m["rpd"], m["tpd"], m["verified"]]
+    vals = [m["name"], p_link]
+    if endpoint is not None:
+        vals.append(endpoint)
+    vals += [m["cost"], m["context"], m["rpm"], m["tpm"], m["rpd"], m["tpd"], m["verified"]]
     return "| " + " | ".join(str(v).replace("|", "\\|") for v in vals) + " |"
 
 
@@ -1821,6 +1921,7 @@ _SLICE_TOPICS = {
     "free-long-context-api": "long-context (128K–1M) LLM",
     "free-openai-compatible-api": "OpenAI-compatible LLM",
     "free-stt-api": "speech-to-text (STT)",
+    "free-decision-models": "decision",
     "free-trial-credits": "trial-credit LLM",
     "free-tts-api": "text-to-speech (TTS)",
 }
@@ -1984,8 +2085,12 @@ def build_free_page(slug_key, cfg):
         notice_html = f"""<aside class="upstream-notice" style="background:#fff3cd;border:1px solid #ffeeba;border-left:4px solid #ffc107;padding:12px 16px;margin:16px 0;border-radius:4px;">
   <p style="margin:0;color:#856404;font-size:14px;line-height:1.5;"><strong>⚠️ Upstream Status Notice:</strong> {html.escape(custom_notice)}</p>
 </aside>"""
+    explainer_html = cfg.get("explainer_html", "")
+    footnote_html = cfg.get("footnote_html", "")
+    show_endpoints = bool(cfg.get("show_endpoints"))
+    endpoint_th = '<th scope="col">Endpoint</th>' if show_endpoints else ""
     quick_connect_html = ""
-    ts = resolve_slice_snippet(cfg, matched)
+    ts = None if cfg.get("skip_quick_connect") else resolve_slice_snippet(cfg, matched)
     if ts:
         b_url = html.escape(ts["base_url"])
         m_name = html.escape(ts["model"])
@@ -2004,7 +2109,10 @@ def build_free_page(slug_key, cfg):
   <p><strong>cURL (Terminal / Shell):</strong></p>
   <pre class="code-box"><code class="language-bash">{html.escape(sh_code)}</code></pre>
 </section>"""
-    rows_html = "\n".join(free_model_row_html(p, m) for p, m in matched)
+    rows_html = "\n".join(
+        free_model_row_html(p, m, endpoint=decision_endpoint(p, m) if show_endpoints else None)
+        for p, m in matched
+    )
     ga = gtag()
     ld = json.dumps({
         "@context": "https://schema.org",
@@ -2085,17 +2193,21 @@ def build_free_page(slug_key, cfg):
 
   {notice_html}
 
+  {explainer_html}
+
   {quick_connect_html}
 
   <section class="models">
     <h2>{'Rate Limits &amp; Recommended Free Alternatives' if is_fallback else 'Rate Limits &amp; Model Inventory'}</h2>
     <div class="table-wrap"><table aria-label="{html.escape(h1)} rate limits and models">
-      <thead><tr><th scope="col">Model</th><th scope="col">Provider</th><th scope="col">Cost</th><th scope="col">Context</th><th scope="col">RPM</th><th scope="col">TPM</th><th scope="col">RPD</th><th scope="col">Day tokens</th><th scope="col">Verified</th></tr></thead>
+      <thead><tr><th scope="col">Model</th><th scope="col">Provider</th>{endpoint_th}<th scope="col">Cost</th><th scope="col">Context</th><th scope="col">RPM</th><th scope="col">TPM</th><th scope="col">RPD</th><th scope="col">Day tokens</th><th scope="col">Verified</th></tr></thead>
       <tbody>
 {rows_html}
       </tbody>
     </table></div>
   </section>
+
+  {footnote_html}
 
   <p>Machine-readable: <a href="{page_url}index.md">Markdown Twin</a> · <a href="/data/providers.json">providers.json</a> · <a href="/sitemap.xml">sitemap.xml</a></p>
   <p><a href="/">← back to the full directory</a></p>
@@ -2149,7 +2261,9 @@ def build_free_md(slug_key, cfg):
         bluf,
         "",
     ]
-    ts = resolve_slice_snippet(cfg, matched)
+    if cfg.get("explainer_md"):
+        lines += [cfg["explainer_md"], ""]
+    ts = None if cfg.get("skip_quick_connect") else resolve_slice_snippet(cfg, matched)
     if ts:
         py_code, sh_code = _snippet_code_blocks(ts, cfg.get("snippet_kind", "chat"))
         lines += [
@@ -2174,14 +2288,19 @@ def build_free_md(slug_key, cfg):
             "```",
             "",
         ]
+    show_endpoints = bool(cfg.get("show_endpoints"))
     lines += [
         "## Rate Limits & Recommended Free Alternatives" if is_fallback else "## Rate Limits & Model Inventory",
         "",
-        "| Model | Provider | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Model | Provider | Endpoint | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |" if show_endpoints
+        else "| Model | Provider | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |" if show_endpoints
+        else "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for p, m in matched:
-        lines.append(free_model_row_md(p, m))
+        lines.append(free_model_row_md(p, m, endpoint=decision_endpoint(p, m) if show_endpoints else None))
+    if cfg.get("footnote_md"):
+        lines += ["", cfg["footnote_md"]]
     lines += [
         "",
         f"Web page: {page_url}",

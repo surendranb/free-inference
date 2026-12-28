@@ -1,8 +1,8 @@
 ---
 name: free-inference
-description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 52 providers and 392 models.
+description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 53 providers and 405 models.
 version: 1.0.0
-updated: 2026-12-27
+updated: 2026-12-28
 homepage: https://freeinference.dev
 update_url: https://freeinference.dev/skills/free-inference/SKILL.md
 short_url: https://freeinference.dev/skill.md
@@ -41,7 +41,7 @@ When the user specifies a task, prioritize these verified $0 providers:
 
 ### B. Massive Context Windows (>= 128K - 1M Tokens)
 - **Google AI Studio (Gemini API)**: up to 1M context (`gemini-3.5-flash-lite`) at `https://generativelanguage.googleapis.com/v1beta/openai/`.
-- **OpenRouter**: up to 1M context (`prime-intellect/intellect-4:free`) at `https://openrouter.ai/api/v1`.
+- **OpenRouter**: up to 5M context (`langchain/raven-1:free`) at `https://openrouter.ai/api/v1`.
 
 ### C. Drop-in OpenAI Compatibility (`base_url` swap)
 To use any free provider in code expecting OpenAI's client, swap `base_url` and `api_key`:
@@ -55,7 +55,7 @@ To use any free provider in code expecting OpenAI's client, swap `base_url` and 
 - Cohere: `https://api.cohere.com/v1`
 
 ### D. Credit Card Policy
-- **No credit card required:** AIHubMix, AMD Developer Cloud, AssemblyAI, Braintrust, Cloudflare Workers AI, Cohere, Deepgram, DeepInfra, Dots Studio, Google AI Studio, Groq, Kilo Gateway, Liquid AI, ModelScope, Nous Portal, NVIDIA NIM, OpenCSG, OpenRouter, OVHcloud AI Endpoints, Requesty, SambaNova Cloud, SCNet, SiliconFlow, Synap by Linkrra, Z.AI
+- **No credit card required:** AIHubMix, AMD Developer Cloud, AssemblyAI, Braintrust, Cloudflare Workers AI, Cohere, Deepgram, DeepInfra, Dots Studio, Google AI Studio, Groq, Kilo Gateway, Liquid AI, ModelScope, Nous Portal, NVIDIA NIM, OpenCSG, OpenRouter, OVHcloud AI Endpoints, Requesty, SambaNova Cloud, SCNet, SiliconFlow, Synap by Linkrra, Z.AI, System Duo
 - **Card verification required:** Alibaba DashScope, Cerebras, OpenCode Zen
 
 ---

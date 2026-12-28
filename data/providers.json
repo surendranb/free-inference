@@ -5616,20 +5616,20 @@
       "name": "Synap by Linkrra",
       "url": "https://synap402.com/ai/account.html",
       "free_type": "Rate-limited free",
-      "notes": "Synap provides a no-card free tier for qwen3-coder-30b through an OpenAI-compatible API, granting 100,000 tokens and 50 requests per day upon Google, GitHub or email sign-in.",
+      "notes": "Synap provides a no-card free tier for qwen3-coder-30b through an OpenAI-compatible API, granting 100,000 tokens and 50 requests on the first day, then 30,000 tokens and 25 requests per day, upon Google, GitHub or email sign-in.",
       "timeout": "Not published",
       "verified": "2026-12-28",
       "models": [
         {
           "name": "qwen3-coder-30b",
-          "cost": "$0 (100,000 tokens/day account allowance)",
-          "context": "98.3K",
-          "context_tokens": 98300,
+          "cost": "$0 (30,000 tokens/day account allowance; 100,000 on the first day)",
+          "context": "131,072",
+          "context_tokens": 131072,
           "modality": "code",
           "rpm": "10",
           "tpm": "Not published",
-          "rpd": "50",
-          "tpd": "100000",
+          "rpd": "25 (50 on the first day)",
+          "tpd": "30,000 (100,000 on the first day)",
           "verified": "2026-12-28"
         }
       ],

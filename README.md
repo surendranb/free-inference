@@ -2,7 +2,7 @@
 
 Free AI & LLM inference you can build with: an API key, a CLI login, or inference bundled inside a coding tool or builder. Speech-to-text, voice synthesis, code, vision, and reasoning. The test is whether you can ship an artifact you keep — code, an app, an audio file, a site, a design, an agent, a skill. Chat-only free tiers are excluded on purpose.
 
-> **2026-12-27** · 52 providers · 392 models
+> **2026-12-28** · 53 providers · 405 models
 > Interactive site: https://freeinference.dev · Agent summary: https://freeinference.dev/llms.txt · Machine data: https://freeinference.dev/data/providers.json (validate against https://freeinference.dev/data/schema.json)
 
 ### Quick Navigation & Machine Access
@@ -13,6 +13,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 - 📬 **Weekly Dispatch (Newsletter)**: [https://freeinference.dev/newsletter/](https://freeinference.dev/newsletter/)
 - 💳 **No Credit Card or Subscription**: [https://freeinference.dev/free-llm-api-no-credit-card/](https://freeinference.dev/free-llm-api-no-credit-card/)
 - ⚡ **OpenAI-Compatible Drop-in Endpoints**: [https://freeinference.dev/free-openai-compatible-api/](https://freeinference.dev/free-openai-compatible-api/)
+- 🎯 **Decision Models (System One / Decisions API)**: [https://freeinference.dev/free-decision-models/](https://freeinference.dev/free-decision-models/)
 - 🛠 **Free Coding & Cursor / Cline Keys**: [https://freeinference.dev/free-coding-api/](https://freeinference.dev/free-coding-api/) · [https://freeinference.dev/free-cursor-api/](https://freeinference.dev/free-cursor-api/)
 - 🧠 **Top Model Guides**: [DeepSeek V3.2](https://freeinference.dev/free-deepseek-api/) · [Llama 3.3 70B](https://freeinference.dev/free-llama-api/) · [Qwen 3.8](https://freeinference.dev/free-qwen-api/) · [Gemini 3.5 Flash-Lite](https://freeinference.dev/free-gemini-api/) · [GLM-5 / 4.7](https://freeinference.dev/free-glm-api/)
 
@@ -29,7 +30,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [Braintrust](https://www.braintrust.dev/pricing) | api_key | Trial credits | deepseek-v4.1-flash, deepseek-v4-flash-0731, glm-5.3-flash, glm-5.2, kimi-k3, jev, +7 more | The Starter plan provides 10 Braintrust credits per month for built-in inference features. One Braintrust credit represents $1 of usage. On Starter, credit-consuming usage stops when credits run out unless on-demand usage is enabled. |
 | [Canva (Free)](https://www.canva.com/en/pricing/) | bundled | Rate-limited free | craft_v1_2k, lucid_origin, z_image_turbo | Canva Free users receive a recurring monthly shared AI allowance across standard and premium tools via user-authenticated OAuth flows. |
 | [Cerebras](https://inference-docs.cerebras.ai/support/rate-limits) | api_key | Rate-limited free (Free Trial) | inkling-2-small, gpt-oss-120b, qwen-3.8-27b | Trial credits expire 30 days after issuance. Access is inactive until a payment method is verified. |
-| [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/limits) | api_key | Rate-limited free | @cf/meta/llama-3.3-70b-instruct-fp8-fast, whisper | Workers AI free inference tier remains fully active with default limits per task type and no credit card required. |
+| [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/limits) | api_key | Rate-limited free | @cf/meta/llama-3.3-70b-instruct-fp8-fast, whisper, @cf/cloudflare/clef, @cf/cloudflare/clef-2, @cf/cloudflare/clef-flash, @cf/cloudflare/clef-omni | Workers AI free inference tier remains fully active with default limits per task type and no credit card required. Decision models (Clef, Clef 2, Clef Flash, Clef Omni) run inside the 10,000 neurons/day free allowance. |
 | [Cohere](https://docs.cohere.com/docs/rate-limits) | api_key | Rate-limited free | Command A+, Command A Reasoning, Command A Translate, Command A Vision, Command A, Command R+, +4 more | Trial keys are limited to 1,000 API calls per month. |
 | [Cursor (Hobby)](https://cursor.com/pricing) | bundled | Rate-limited free | Grok 4.7, Grok 4.6, Grok 4.5, Composer 2.5 | The free tier provides limited usage of Grok Build's own models. Third-party models are not available on the free tier. |
 | [Deepgram](https://deepgram.com/pricing) | api_key | Trial credits | nova-3, flux | Deepgram provides $200 in free non-expiring credit upon registration with no credit card required. |
@@ -40,7 +41,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [Figma (Starter)](https://www.figma.com/pricing/) | bundled | Rate-limited free | Figma Make, The Figma agent, Code layers, Nano Banana 3, GPT 2.6 Flare, GPT 2.6 Image Sunburst | Starter tier provides 150 AI credits/day and up to 500/month. No credit card required. |
 | [Framer (Free)](https://www.framer.com/pricing) | bundled | Rate-limited free | Framer Agents | 500 AI credits are provided monthly for workspaces without active subscriptions. No credit card is required to sign up. |
 | [GitHub Copilot (Free)](https://github.com/features/copilot) | login | Rate-limited free | Auto model selection | Copilot Free is restricted to individual developers without organizational or enterprise access, limited to 2000 completions per month, and excludes Copilot Chat skills in IDEs. |
-| [Google AI Studio (Gemini API)](https://ai.google.dev/gemini-api/docs/rate-limits) | api_key | Rate-limited free | gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemma-4-26b-a4b-it, gemma-4-31b-it, gemini-4-hydrogen, gemini-3.5-flash, +14 more | Google AI Studio offers free model access with generous rate limits. Premium models like Gemini Carbon and Neon are excluded from the free tier. No credit card required. |
+| [Google AI Studio (Gemini API)](https://ai.google.dev/gemini-api/docs/rate-limits) | api_key | Rate-limited free | gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemma-4-26b-a4b-it, gemma-4-31b-it, gemini-4-hydrogen, gemini-3.5-flash, +16 more | Google AI Studio offers free model access with generous rate limits, including the Gemini Decision 1 & 2 decision models (262K context, multimodal input, 200 RPM / 50K TPM / 10K RPD). Premium models like Gemini Carbon and Neon are excluded from the free tier. No credit card required. |
 | [Google Colab](https://research.google.com/colaboratory/faq.html) | login | Rate-limited free | google/gemini-3.8-flash, google/gemini-3.5-flash-lite | Colab offers free hosted Jupyter notebook runtimes with shared resources and integrated Gemini AI features. |
 | [Groq](https://console.groq.com/docs/rate-limits) | api_key | Rate-limited free | canopylabs/orpheus-arabic-saudi, canopylabs/orpheus-v1-english, meta-llama/llama-prompt-guard-2-22m, meta-llama/llama-prompt-guard-2-86m, openai/gpt-oss-120b, openai/gpt-oss-20b, +4 more | Groq maintains a card-free free tier with specific base limits, while offering paid Developer plan upgrades for higher capacity. |
 | [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces-overview) | login | Rate-limited free | Any Hugging Face model you load (ZeroGPU) | Hugging Face Spaces provides free hosting for up to 2 Gradio Spaces with ZeroGPU compute access for personal accounts in good standing. |
@@ -58,7 +59,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [Omni Hub AI](https://omni-hub-api.vercel.app/) | bundled | Rate-limited free | @cf/black-forest-labs/flux-1-schnell, @cf/black-forest-labs/flux-2-dev, @cf/black-forest-labs/flux-2-klein-4b, @cf/black-forest-labs/flux-2-klein-9b, @cf/deepgram/flux, airforce/flux-1.1-pro, +8 more | Free zero-key OpenAI-compatible API. No signup or API key required. |
 | [OpenCode Zen](https://opencode.ai/v2/docs/console/models/) | api_key | Promo free (limited time) | Big Pickle, Muse Ember 1.1 Free, Tidepool Alpha Free, Iceman Free, DeepSeek V4.1 Flash 1214 Free, Flint 1.1 Free, +5 more | OpenCode Zen maintains a zero-cost promotional tier covering experimental open models across multiple modalities. |
 | [OpenCSG](https://opencsg.com/academy/hackathon/b71a9b25-cd68-4632-bc0b-22833e18517a) | api_key | Trial credits | deepseek-v4.1-flash-1017 | One-time signup/trial credits, not a permanent free tier. Registration plus real-name verification grants a CNY 30 token voucher. Vouchers valid 3 months, no card required. |
-| [OpenRouter](https://openrouter.ai/models?max_price=0) | api_key | Rate-limited free | prime-intellect/intellect-4:free, google/lyria-4, scaledown/toolcall:free, ~recursive/flint-latest:free, recursive/flint-v1.1:free, liquid/lfm-3-1.7b:free, +11 more | OpenRouter offers permanently free models with flexible context windows, translating to 50 requests/day (1,000 requests/day with + purchased credits). No credit card required. |
+| [OpenRouter](https://openrouter.ai/models?max_price=0) | api_key | Rate-limited free | prime-intellect/intellect-4:free, google/lyria-4, scaledown/toolcall:free, ~recursive/flint-latest:free, recursive/flint-v1.1:free, liquid/lfm-3-1.7b:free, +16 more | OpenRouter offers permanently free models with flexible context windows, translating to 50 requests/day (1,000 requests/day with + purchased credits). No credit card required. |
 | [OVHcloud AI Endpoints](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/) | api_key | Rate-limited free | solaria-3, qwen-3-5-397b, nemotron3-nano-30b, qwen3-vl-30b-a3b, nvr-tts-es-es, olala-v1-0-summarise, +22 more | OVHcloud offers free playground testing for models via their AI Endpoints service, rate-limited to 2 requests per minute per IP. |
 | [Qoder](https://docs.qoder.com/account/pricing) | bundled | Rate-limited free (Free Trial) | Basic models | Account login required, no credit card required. Includes a 14-day Pro trial with 300 credits for new users, followed by ongoing access to basic models with daily and monthly limits. |
 | [Replit (Starter)](https://docs.replit.com/help/pricing-and-plans) | bundled | Rate-limited free | Intelligent model routing (auto-selected) | Starter plan is deprecated for new signups as of November 2026. Existing Starter builders keep a limited Free Mode allowance. |
@@ -72,6 +73,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [v0 (Vercel)](https://v0.app/docs/pricing) | bundled | Rate-limited free (Free Trial) | GPT-6 Luna, GPT-6.1 Sol, GPT-6 Astra | New users who sign up under the one-time Free credit offer receive $5 once per user, and the Free plan includes a daily message limit of 7 messages. |
 | [Windsurf](https://docs.windsurf.com/windsurf/accounts/usage) | bundled | Rate-limited free | SWE-2 Flash Medium, SWE-2, SWE-2.1 | Transitioned to a quota-based daily/weekly usage allowance system in March 2026. |
 | [Z.AI (Zhipu)](https://z.ai) | api_key | Rate-limited free | GLM-4.7-Flash, GLM-4.5-Flash, GLM-4.6V-Flash | Z.AI offers free API access to flash-tier models without requiring a credit card. |
+| [System Duo](https://app.vllm-sr.ai/) | api_key | Rate-limited free | mobius-1, mobius-1-flash | System Duo is vLLM-SR's free decision-model API: a one-click API key with no account and no credit card, 20 RPM / 60K TPM / 756K RPD for research use. Mobius models speak the System One protocol at POST /v1/systemone or /v1/decisions. |
 
 ## Models (per provider)
 
@@ -188,6 +190,10 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | @cf/meta/llama-3.3-70b-instruct-fp8-fast | $0 | 128K | 300 | Not published | Not published | Not published | 2026-12-27 |
 | whisper | $0 | 25MB audio | 720 | Not published | Not published | Not published | 2026-12-27 |
+| @cf/cloudflare/clef | $0 | 64K | 300 | Not published | Not published | 10K neurons/day | 2026-12-28 |
+| @cf/cloudflare/clef-2 | $0 | 64K | 300 | Not published | Not published | 10K neurons/day | 2026-12-28 |
+| @cf/cloudflare/clef-flash | $0 | 24K | 300 | Not published | Not published | 10K neurons/day | 2026-12-28 |
+| @cf/cloudflare/clef-omni | $0 | 64K | 300 | Not published | Not published | 10K neurons/day | 2026-12-28 |
 
 ### Cohere
 
@@ -295,6 +301,8 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | gemini-transcribe-1 | $0 | 1024K | 30 | 100,000 | 300 | Not published | 2026-12-27 |
 | gemini-transcribe-live-1 | $0 | 32K | Not set | 50,000 | Not set | Not published | 2026-12-27 |
 | gemini-live-1 | $0 | 128K | 5 | 65,000 | 20 | Not published | 2026-12-27 |
+| gemini-decision-1 | $0 | 262K | 200 | 50K | 10K | Not published | 2026-12-28 |
+| gemini-decision-2 | $0 | 262K | 200 | 50K | 10K | Not published | 2026-12-28 |
 
 ### Google Colab
 
@@ -569,6 +577,11 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | google/lyria-3-pro-preview | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-27 |
 | google/lyria-3-clip-preview | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-27 |
 | particle-ai/particle-1:free | $0 | 1M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-27 |
+| perplexity/pplx-decider-v1.3:free | $0 | 262K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-28 |
+| perplexity/pplx-decider-flash-v1.3:free | $0 | 262K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-28 |
+| langchain/raven-1:free | $0 | 5M | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-28 |
+| antdigital/lingdt-decision-fast-1.0:free | $0 | 32K | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-28 |
+| respan/span-01-lite:free | $0 | Not published | 20 | Provider-dependent | 50 (below $10 credits) / 1,000 ($10+ credits) | Not published | 2026-12-28 |
 
 ### OVHcloud AI Endpoints
 
@@ -726,6 +739,13 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | GLM-4.7-Flash | $0 | 203K | Not published | Not published | Not published | Not published | 2026-12-27 |
 | GLM-4.5-Flash | $0 | 203K | Not published | Not published | Not published | Not published | 2026-12-27 |
 | GLM-4.6V-Flash | $0 | 125K | Not published | Not published | Not published | Not published | 2026-12-27 |
+
+### System Duo
+
+| Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| mobius-1 | $0 | Not published | 20 | 60K | 756K | Not published | 2026-12-28 |
+| mobius-1-flash | $0 | Not published | 20 | 60K | 756K | Not published | 2026-12-28 |
 ## Definitions
 
 | Term | Meaning |

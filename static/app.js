@@ -208,7 +208,7 @@ function render(app) {
 
   function drawSidebar() {
     rows = list.filter(p => !filter ||
-      (p.name + " " + p.models.map(m => m.name).join(" ")).toLowerCase().includes(filter.toLowerCase()));
+      (p.name + " " + p.models.map(m => m.name + " " + (m.modality || "")).join(" ")).toLowerCase().includes(filter.toLowerCase()));
     providersEl.innerHTML = rows.map((p, i) => {
       const active = list.indexOf(p) === activeIdx ? " active" : "";
       const cardTag = p.card_required ? " · Card req." : "";

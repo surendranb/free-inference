@@ -8,9 +8,10 @@ page showed the engine running past them:
     Antigravity (agents)     3 / 60 RPM     361K / 100K TPM     31 / 100 RPD
 
 The same key also has quota on Gemini 3.1 Flash Lite (15 / 250K / 500), Gemini
-3.6 Flash and 2.5 Flash (5 / 250K / 20 each, their own per-model budgets) and
-Gemini Decision 2 and 1 (200 / 50K / 10K each). Gemma 4 26B and 31B have zero
-quota on this key and are dropped from the cascade.
+3.6 Flash and 2.5 Flash (5 / 250K / 20 each), Gemini 2.5 Flash-Lite (10 / 250K
+/ 20), Gemma 4 26B and 31B (30 / 16K / 14.4K each) and Gemini Decision 2 and 1
+(200 / 50K / 10K each). Models with zero free-tier quota (2 Flash, 2.5 Pro,
+3.1 Pro, 4 Carbon/Neon, Nano Banana, Lyria, Genie, TTS) are refused.
 
 The engine paced requests only. The limit it broke was tokens: one browser
 agent run uses 90K-230K tokens, and two ran at once against a 100K-per-minute
@@ -38,19 +39,40 @@ DEFAULT_LIMITS: Dict[str, Dict[str, int]] = {
     "text": {"rpm": 15, "tpm": 250_000, "rpd": 500},        # per Flash-Lite model in the cascade
     "gemma": {"rpm": 30, "tpm": 16_000, "rpd": 14_400},     # per Gemma model: small prompts only
     "decision": {"rpm": 200, "tpm": 50_000, "rpd": 10_000},   # per decision model
+    "embedding": {"rpm": 100, "tpm": 30_000, "rpd": 1_000},
     "agent": {"rpm": 60, "tpm": 100_000, "rpd": 100},
 }
-# Quotas that differ from the family default. The 3.6 Flash and 2.5 Flash
-# models are 5 RPM / 20 RPD on the free tier; the Gemma 4 models have zero
-# quota on this key, so order_by_room drops them from the cascade.
+# Per-model quotas from the shared fleet key's AI Studio free-tier table.
+# The Flash-Lite models are 15 RPM / 500 RPD; the Flash models are 5 RPM /
+# 20 RPD and the 2.5 Flash-Lite 10 RPM / 20 RPD, so they must not share one
+# "text" bucket. Gemma takes small prompts only (16K TPM).
 MODEL_LIMITS: Dict[str, Dict[str, int]] = {
+    "gemini-3.5-flash-lite": {"rpm": 15, "tpm": 250_000, "rpd": 500},
+    "gemini-3.1-flash-lite": {"rpm": 15, "tpm": 250_000, "rpd": 500},
     "gemini-3.6-flash": {"rpm": 5, "tpm": 250_000, "rpd": 20},
     "gemini-2.5-flash": {"rpm": 5, "tpm": 250_000, "rpd": 20},
-    "gemma-4-26b-a4b-it": {"rpm": 0, "tpm": 0, "rpd": 0},
-    "gemma-4-31b-it": {"rpm": 0, "tpm": 0, "rpd": 0},
+    "gemini-2.5-flash-lite": {"rpm": 10, "tpm": 250_000, "rpd": 20},
+    "gemma-4-26b-a4b-it": {"rpm": 30, "tpm": 16_000, "rpd": 14_400},
+    "gemma-4-31b-it": {"rpm": 30, "tpm": 16_000, "rpd": 14_400},
+    "gemini-decision-2": {"rpm": 200, "tpm": 50_000, "rpd": 10_000},
+    "gemini-decision-1": {"rpm": 200, "tpm": 50_000, "rpd": 10_000},
+    "gemini-embedding-1": {"rpm": 100, "tpm": 30_000, "rpd": 1_000},
+    "gemini-2.5-pro": {"rpm": 0, "tpm": 0, "rpd": 0},
 }
+# Models with zero free-tier quota on this key: never called. Media models
+# (Nano Banana, Lyria, Genie, TTS) are matched by marker.
+ZERO_QUOTA_MODELS = frozenset({
+    "gemini-2-flash", "gemini-2-flash-lite", "gemini-2.5-pro", "gemini-3.1-pro",
+    "gemini-3.1-pro-preview", "gemini-4-carbon", "gemini-4-neon",
+})
+ZERO_QUOTA_MARKERS = ("nano-banana", "lyria", "genie", "tts")
 # The engine aims below the published limit: other jobs share the key.
 HEADROOM = 0.9
+
+
+def is_zero_quota(model: Optional[str]) -> bool:
+    name = str(model or "").strip().lower()
+    return name in ZERO_QUOTA_MODELS or any(marker in name for marker in ZERO_QUOTA_MARKERS)
 
 
 class BudgetExhausted(RuntimeError):
@@ -167,13 +189,12 @@ _REGISTRY_LOCK = threading.Lock()
 
 
 def _limits_for(kind: str, model: Optional[str] = None) -> Dict[str, int]:
-    if kind == "text" and model:
-        if model in MODEL_LIMITS:
-            limits = dict(MODEL_LIMITS[model])
-        elif str(model).startswith("gemma"):
-            limits = dict(DEFAULT_LIMITS["gemma"])
-        else:
-            limits = dict(DEFAULT_LIMITS[kind])
+    if model and is_zero_quota(model):
+        limits = {"rpm": 0, "tpm": 0, "rpd": 0}
+    elif model and model in MODEL_LIMITS:
+        limits = dict(MODEL_LIMITS[model])
+    elif kind == "text" and str(model or "").startswith("gemma"):
+        limits = dict(DEFAULT_LIMITS["gemma"])
     else:
         limits = dict(DEFAULT_LIMITS[kind])
     raw = os.environ.get("ENGINE_LIMITS")

@@ -579,10 +579,10 @@ class ApiBudgets(unittest.TestCase):
         from core import limits
         with mock.patch.dict(os.environ):
             os.environ.pop("ENGINE_LIMITS", None)
-            ordered = limits.order_by_room("text", ["gemini-3.5-flash-lite", "gemma-4-26b-a4b-it"], 100)
-            self.assertNotIn("gemma-4-26b-a4b-it", ordered)
+            ordered = limits.order_by_room("text", ["gemini-3.5-flash-lite", "gemini-2.5-pro"], 100)
+            self.assertEqual(ordered, ["gemini-3.5-flash-lite"])
             with self.assertRaises(limits.BudgetExhausted):
-                limits.get_budget("text", "gemma-4-26b-a4b-it").acquire(100)
+                limits.get_budget("text", "gemini-2.5-pro").acquire(100)
 
     def test_limits_are_data(self):
         import os

@@ -604,7 +604,7 @@ class TestThreeRouteUpdateSystem(unittest.TestCase):
 
         self.assertEqual(text, '{"ok": true}')
         # With both lite models throttled, the next model with quota on the key takes the call.
-        self.assertEqual(used_model, "gemini-3.6-flash")
+        self.assertEqual(used_model, "gemma-4-26b-a4b-it")
         self.assertTrue(any("gemini-3.5-flash-lite" in u for u in calls))
 
     def test_priced_feed_prunes_retired_models_and_scout_skips_populated(self):

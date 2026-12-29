@@ -2,7 +2,7 @@
 
 Free AI & LLM inference you can build with: an API key, a CLI login, or inference bundled inside a coding tool or builder. Speech-to-text, voice synthesis, code, vision, and reasoning. The test is whether you can ship an artifact you keep — code, an app, an audio file, a site, a design, an agent, a skill. Chat-only free tiers are excluded on purpose.
 
-> **2026-12-28** · 53 providers · 401 models
+> **2026-12-29** · 53 providers · 401 models
 > Interactive site: https://freeinference.dev · Agent summary: https://freeinference.dev/llms.txt · Machine data: https://freeinference.dev/data/providers.json (validate against https://freeinference.dev/data/schema.json)
 
 ### Quick Navigation & Machine Access
@@ -64,11 +64,11 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [Qoder](https://docs.qoder.com/account/pricing) | bundled | Rate-limited free (Free Trial) | Basic models | Account login required, no credit card required. Includes a 14-day Pro trial with 300 credits for new users, followed by ongoing access to basic models with daily and monthly limits. |
 | [Replit (Starter)](https://docs.replit.com/help/pricing-and-plans) | bundled | Rate-limited free | Intelligent model routing (auto-selected) | Starter plan is deprecated for new signups as of November 2026. Existing Starter builders keep a limited Free Mode allowance. |
 | [Requesty](https://www.requesty.ai/pricing) | api_key | Rate-limited free | nvidia/nemotron-3.5-lightning-30b-a3b, nvidia/nemotron-3-ultra-550b-a55b, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning, google/gemma-4-31b-it | Requesty offers free models with 200 requests/day per account. Email registration required, no credit card required. |
-| [SambaNova Cloud](https://cloud.sambanova.ai/apis) | api_key | Rate-limited free | gpt-oss-120b, gemma-4-31B-it | SambaNova Cloud provides a free developer tier when no payment method is linked. |
+| [SambaNova Cloud](https://cloud.sambanova.ai/apis) | api_key | Rate-limited free | gpt-oss-120b, gemma-4-31B-it | SambaNova Cloud's rate-limit documentation (fetched 2026-12-29) states SambaCloud applies the Developer Tier rate limits to every account, but calling the API requires a linked payment method and purchased credits. Requests from an account with no linked payment method or no credits left return HTTP 402 with the error code PAYMENT_METHOD_REQUIRED. There is no card-free free tier. |
 | [SCNet](https://www.scnet.cn) | api_key | Promo free (limited time) | Kimi K2.7 Code, Qwen3.8 Flash, MiniMax-M2.5, DeepSeek V4 Flash, DeepSeek V4 Pro 0813, GLM-5.3, +6 more | SCNet offers time-limited promotional free token grants (100M tokens for new users, daily login bonuses, and off-peak free usage) instead of a permanent rate-limited free tier. Real-name verification is required. |
 | [SiliconFlow](https://siliconflow.cn) | api_key | Trial credits | deepseek-ai/DeepSeek-R1, deepseek-ai/DeepSeek-V3, deepseek-ai/deepseek-vl2, Qwen/Qwen2.5-Coder-32B-Instruct, Qwen/QVQ-72B-Preview, stabilityai/stable-diffusion-xl-base-1.0 | SiliconFlow provides trial credits upon developer account registration applicable across various models. No credit card is required for signup. |
 | [Speka](https://speka.me) | api_key | Trial credits | deepseek-ai/deepseek-v4-flash, deepseek-ai/deepseek-v4-pro, nvidia/nemotron-3-super-120b-a12b, nvidia/nemotron-3-nano-30b-a3b, nvidia/llama-3.3-nemotron-super-49b-v1.5, nvidia/nvidia-nemotron-nano-9b-v2, +21 more | Speka provides a $1 lifetime usage credit upon signup with a rate limit of 2 RPM without requiring a credit card. |
-| [Synap by Linkrra](https://synap402.com/ai/account.html) | api_key | Rate-limited free | qwen3-coder-30b | Synap provides a no-card free tier for qwen3-coder-30b through an OpenAI-compatible API, granting 100,000 tokens and 50 requests per day upon Google, GitHub or email sign-in. |
+| [Synap by Linkrra](https://synap402.com/ai/account.html) | api_key | Rate-limited free | qwen3-coder-30b | Synap provides a no-card free tier for qwen3-coder-30b through an OpenAI-compatible API, granting 100,000 tokens and 50 requests on the first day, then 30,000 tokens and 25 requests per day, upon Google, GitHub or email sign-in. |
 | [Trae (ByteDance)](https://www.trae.ai/pricing) | bundled | Rate-limited free | Frontier models (bundled, auto-selected) | Free tier provides auto-mode usage with a limited allowance and 5,000 monthly autocompletions. No payment method required. Documentation contains conflicting information on whether the allowance is one-time or monthly. |
 | [v0 (Vercel)](https://v0.app/docs/pricing) | bundled | Rate-limited free (Free Trial) | GPT-6 Luna, GPT-6.1 Sol, GPT-6 Astra | New users who sign up under the one-time Free credit offer receive $5 once per user, and the Free plan includes a daily message limit of 7 messages. |
 | [Windsurf](https://docs.windsurf.com/windsurf/accounts/usage) | bundled | Rate-limited free | SWE-2 Flash Medium, SWE-2, SWE-2.1 | Transitioned to a quota-based daily/weekly usage allowance system in March 2026. |
@@ -638,8 +638,8 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| gpt-oss-120b | $0 (free tier) | 131072 | 20 | Not published | 20 | 200000 | 2026-12-28 |
-| gemma-4-31B-it | $0 (free tier) | 131072 | 20 | Not published | 20 | 200000 | 2026-12-28 |
+| gpt-oss-120b | Purchased credits required | 131072 | 60 | Not published | 12000 | 20000000 | 2026-12-29 |
+| gemma-4-31B-it | Purchased credits required | 131072 | 60 | Not published | 12000 | 20000000 | 2026-12-29 |
 
 ### SCNet
 
@@ -705,7 +705,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen3-coder-30b | $0 (100,000 tokens/day account allowance) | 98.3K | 10 | Not published | 50 | 100000 | 2026-12-28 |
+| qwen3-coder-30b | $0 (30,000 tokens/day account allowance; 100,000 on the first day) | 131,072 | 10 | Not published | 25 (50 on the first day) | 30,000 (100,000 on the first day) | 2026-12-28 |
 
 ### Trae (ByteDance)
 

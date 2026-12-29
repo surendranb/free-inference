@@ -1450,14 +1450,14 @@ FREE_PAGES_CONFIG = {
     "free-gemma-api": {
         "title": "Free Gemma API — Google Gemma Endpoints & Rate Limits (2026)",
         "h1": "Free Gemma API Endpoints & Rate Limits",
-        "bluf": "Google Gemma open-weight models (including Gemma 4 26B and 31B with 256K context) are accessible for free on Google AI Studio, SambaNova Cloud, and NVIDIA NIM with zero credit card required.",
+        "bluf": "Google Gemma open-weight models (including Gemma 4 26B and 31B with 256K context) are accessible for free on Google AI Studio and NVIDIA NIM with zero credit card required.",
         "desc": "Free Google Gemma API directory. Rate limits, context windows, and base URLs for Gemma 4 31B, 26B, and Gemma 3 models.",
-        "filter": lambda p, m: "gemma" in m["name"].lower(),
+        "filter": lambda p, m: "gemma" in m["name"].lower() and not p.get("dead") and p.get("status") != "deprecated",
         "tool_snippet": {
-            "base_url": "https://api.sambanova.ai/v1",
-            "model": "gemma-4-31B-it",
-            "provider": "SambaNova Cloud",
-            "notes": "Google Gemma 4 31B instruction-tuned model via SambaNova Cloud."
+            "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+            "model": "gemma-4-31b-it",
+            "provider": "Google AI Studio (Gemini API)",
+            "notes": "Google Gemma 4 31B instruction-tuned model on Google AI Studio."
         }
     },
     "free-cohere-api": {

@@ -18,6 +18,7 @@ MODEL_CASCADE = [
     # Gemma has a 16K tokens-per-minute limit: it takes the small prompts only.
     "gemma-4-26b-a4b-it",
     "gemma-4-31b-it",
+    # 3.6 Flash and 2.5 Flash are 5 RPM / 20 RPD; their own budgets live in core/limits.py.
     "gemini-3.6-flash",
     "gemini-2.5-flash",
 ]

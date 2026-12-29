@@ -8,7 +8,9 @@ page showed the engine running past them:
     Antigravity (agents)     3 / 60 RPM     361K / 100K TPM     31 / 100 RPD
 
 The same key also has quota on Gemini 3.1 Flash Lite (15 / 250K / 500), Gemini
-Decision 2 (200 / 50K / 10K) and Gemma 4 26B and 31B (30 / 16K / 14.4K each).
+3.6 Flash and 2.5 Flash (5 / 250K / 20 each, their own per-model budgets) and
+Gemini Decision 2 and 1 (200 / 50K / 10K each). Gemma 4 26B and 31B have zero
+quota on this key and are dropped from the cascade.
 
 The engine paced requests only. The limit it broke was tokens: one browser
 agent run uses 90K-230K tokens, and two ran at once against a 100K-per-minute
@@ -33,10 +35,19 @@ from typing import Any, Deque, Dict, Optional, Tuple
 WINDOW_S = 60.0
 
 DEFAULT_LIMITS: Dict[str, Dict[str, int]] = {
-    "text": {"rpm": 15, "tpm": 250_000, "rpd": 500},        # per text model in the cascade
+    "text": {"rpm": 15, "tpm": 250_000, "rpd": 500},        # per Flash-Lite model in the cascade
     "gemma": {"rpm": 30, "tpm": 16_000, "rpd": 14_400},     # per Gemma model: small prompts only
     "decision": {"rpm": 200, "tpm": 50_000, "rpd": 10_000},   # per decision model
     "agent": {"rpm": 60, "tpm": 100_000, "rpd": 100},
+}
+# Quotas that differ from the family default. The 3.6 Flash and 2.5 Flash
+# models are 5 RPM / 20 RPD on the free tier; the Gemma 4 models have zero
+# quota on this key, so order_by_room drops them from the cascade.
+MODEL_LIMITS: Dict[str, Dict[str, int]] = {
+    "gemini-3.6-flash": {"rpm": 5, "tpm": 250_000, "rpd": 20},
+    "gemini-2.5-flash": {"rpm": 5, "tpm": 250_000, "rpd": 20},
+    "gemma-4-26b-a4b-it": {"rpm": 0, "tpm": 0, "rpd": 0},
+    "gemma-4-31b-it": {"rpm": 0, "tpm": 0, "rpd": 0},
 }
 # The engine aims below the published limit: other jobs share the key.
 HEADROOM = 0.9
@@ -54,8 +65,9 @@ def estimate_tokens(text: Any) -> int:
 class Budget:
     def __init__(self, name: str, rpm: int, tpm: int, rpd: int) -> None:
         self.name = name
-        self.rpm = max(1, int(rpm * HEADROOM))
-        self.tpm = max(1, int(tpm * HEADROOM))
+        self.enabled = rpm > 0 and tpm > 0 and rpd > 0
+        self.rpm = max(1, int(rpm * HEADROOM)) if self.enabled else 0
+        self.tpm = max(1, int(tpm * HEADROOM)) if self.enabled else 0
         self.rpd = int(rpd)
         self._lock = threading.Lock()
         self._events: Deque[Tuple[float, int, int]] = deque()   # (time, requests, tokens)
@@ -80,6 +92,8 @@ class Budget:
         while True:
             with self._lock:
                 now = clock()
+                if not self.enabled:
+                    raise BudgetExhausted(f"{self.name}: zero quota on this key")
                 self._trim(now)
                 if self.requests >= self.rpd:
                     raise BudgetExhausted(f"{self.name}: daily budget of {self.rpd} requests is used up")
@@ -108,7 +122,8 @@ class Budget:
             self._trim(now)
             reqs, toks = self._window()
             return (
-                now >= self._cooldown_until
+                self.enabled
+                and now >= self._cooldown_until
                 and self.requests < self.rpd
                 and reqs < self.rpm
                 and toks + max(0, int(tokens)) <= self.tpm
@@ -116,7 +131,7 @@ class Budget:
 
     def can_ever_fit(self, tokens: int) -> bool:
         """False when one request is larger than this model's whole minute."""
-        return max(0, int(tokens)) <= self.tpm
+        return self.enabled and max(0, int(tokens)) <= self.tpm
 
     def add_tokens(self, tokens: int, clock=time.monotonic) -> None:
         """Charge tokens found out after the call (actual use above the estimate)."""
@@ -151,8 +166,16 @@ _BUDGETS: Dict[str, Budget] = {}
 _REGISTRY_LOCK = threading.Lock()
 
 
-def _limits_for(kind: str) -> Dict[str, int]:
-    limits = dict(DEFAULT_LIMITS[kind])
+def _limits_for(kind: str, model: Optional[str] = None) -> Dict[str, int]:
+    if kind == "text" and model:
+        if model in MODEL_LIMITS:
+            limits = dict(MODEL_LIMITS[model])
+        elif str(model).startswith("gemma"):
+            limits = dict(DEFAULT_LIMITS["gemma"])
+        else:
+            limits = dict(DEFAULT_LIMITS[kind])
+    else:
+        limits = dict(DEFAULT_LIMITS[kind])
     raw = os.environ.get("ENGINE_LIMITS")
     if raw:
         try:
@@ -163,23 +186,22 @@ def _limits_for(kind: str) -> Dict[str, int]:
 
 
 def get_budget(kind: str, model: Optional[str] = None) -> Budget:
-    """Budget for a quota family. Each text model in the cascade has its own quota."""
-    if kind == "text" and str(model or "").startswith("gemma"):
-        kind = "gemma"
+    """Budget for a quota family. Each model in the cascade has its own quota."""
     name = f"{kind}:{model}" if model else kind
     with _REGISTRY_LOCK:
         if name not in _BUDGETS:
-            _BUDGETS[name] = Budget(name, **_limits_for(kind))
+            _BUDGETS[name] = Budget(name, **_limits_for(kind, model))
         return _BUDGETS[name]
 
 
 def order_by_room(kind: str, models: list, tokens: int) -> list:
-    """Models that can take this request now come first; models it can never fit are dropped.
+    """Models that can take this request now come first; zero-quota models are dropped.
 
     This spreads the night over every model the key has quota for, in place of
     waiting on the first one. The original order is kept inside each group.
     """
-    usable = [m for m in models if get_budget(kind, m).can_ever_fit(tokens)] or list(models)
+    enabled = [m for m in models if get_budget(kind, m).enabled]
+    usable = [m for m in enabled if get_budget(kind, m).can_ever_fit(tokens)] or enabled
     ready = [m for m in usable if get_budget(kind, m).has_room(tokens)]
     return ready + [m for m in usable if m not in ready]
 

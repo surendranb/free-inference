@@ -566,6 +566,24 @@ class ApiBudgets(unittest.TestCase):
     def test_one_browser_agent_at_a_time(self):
         self.assertEqual(intake._CHROME_SEMAPHORE._value, 1)
 
+    def test_flash_models_use_their_own_five_rpm_twenty_rpd_budget(self):
+        from core import limits
+        with mock.patch.dict(os.environ):
+            os.environ.pop("ENGINE_LIMITS", None)
+            b = limits.get_budget("text", "gemini-3.6-flash")
+            self.assertEqual(b.rpd, 20)
+            self.assertEqual(b.rpm, int(5 * limits.HEADROOM))
+            self.assertEqual(limits.get_budget("text", "gemini-2.5-flash").rpd, 20)
+
+    def test_zero_quota_models_are_dropped_from_the_cascade(self):
+        from core import limits
+        with mock.patch.dict(os.environ):
+            os.environ.pop("ENGINE_LIMITS", None)
+            ordered = limits.order_by_room("text", ["gemini-3.5-flash-lite", "gemma-4-26b-a4b-it"], 100)
+            self.assertNotIn("gemma-4-26b-a4b-it", ordered)
+            with self.assertRaises(limits.BudgetExhausted):
+                limits.get_budget("text", "gemma-4-26b-a4b-it").acquire(100)
+
     def test_limits_are_data(self):
         import os
         from core import limits

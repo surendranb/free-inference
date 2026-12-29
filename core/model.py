@@ -15,9 +15,7 @@ from core.limits import BudgetExhausted, estimate_tokens, get_budget, order_by_r
 MODEL_CASCADE = [
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
-    # Gemma has a 16K tokens-per-minute limit: it takes the small prompts only.
-    "gemma-4-26b-a4b-it",
-    "gemma-4-31b-it",
+    # 3.6 Flash and 2.5 Flash are 5 RPM / 20 RPD; their own budgets live in core/limits.py.
     "gemini-3.6-flash",
     "gemini-2.5-flash",
 ]

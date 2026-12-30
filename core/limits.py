@@ -107,13 +107,19 @@ class Budget:
     def _window(self) -> Tuple[int, int]:
         return sum(e[1] for e in self._events), sum(e[2] for e in self._events)
 
-    def acquire(self, tokens: int = 0, sleep=time.sleep, clock=time.monotonic) -> float:
-        """Wait until one request of `tokens` fits in the current minute. Returns seconds waited."""
+    def acquire(self, tokens: int = 0, sleep=time.sleep, clock=time.monotonic, deadline_at: Optional[float] = None) -> float:
+        """Wait until one request of `tokens` fits in the current minute. Returns seconds waited.
+
+        With `deadline_at` (a clock() instant), the wait is abandoned once the
+        deadline passes so a wall-clock budget can never be outlasted by quota pacing.
+        """
         tokens = max(0, int(tokens))
         waited = 0.0
         while True:
             with self._lock:
                 now = clock()
+                if deadline_at is not None and now >= deadline_at:
+                    raise BudgetExhausted(f"{self.name}: wall-clock deadline reached")
                 if not self.enabled:
                     raise BudgetExhausted(f"{self.name}: zero quota on this key")
                 self._trim(now)
@@ -134,6 +140,8 @@ class Budget:
                 if not fits and self._events:
                     wait = max(wait, self._events[0][0] + WINDOW_S - now)
                 wait = max(wait, 0.25)
+                if deadline_at is not None:
+                    wait = min(wait, max(0.25, deadline_at - now))
             sleep(wait)
             waited += wait
 

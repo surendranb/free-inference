@@ -12,6 +12,10 @@ import urllib.request
 
 from core.limits import BudgetExhausted, estimate_tokens, get_budget, order_by_room
 
+class DeadlineReached(RuntimeError):
+    """The caller's wall-clock budget is spent: stop starting new model work."""
+
+
 MODEL_CASCADE = [
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
@@ -84,6 +88,7 @@ def _generate_content(
     model: Optional[str] = None,
     timeout: int = 60,
     attempts_per_model: int = 2,
+    deadline_at: Optional[float] = None,
 ) -> tuple[str, str]:
     """Call Gemini generateContent across MODEL_CASCADE with jittered retries."""
     api_key = key or get_api_key()
@@ -94,6 +99,8 @@ def _generate_content(
     last_err: Optional[Exception] = None
 
     for m in models_to_try:
+        if deadline_at is not None and time.monotonic() >= deadline_at:
+            raise DeadlineReached(f"wall-clock budget reached before trying {m}")
         url = f"{API_BASE}/{m}:generateContent?key={api_key}"
         payload = json.dumps({
             "contents": [{"parts": [{"text": prompt}]}],
@@ -103,11 +110,15 @@ def _generate_content(
         budget = get_budget("text", m)
         est_tokens = estimate_tokens(prompt)
         for attempt in range(attempts_per_model):
+            if deadline_at is not None and time.monotonic() >= deadline_at:
+                raise DeadlineReached(f"wall-clock budget reached before trying {m}")
             try:
-                budget.acquire(est_tokens)
+                budget.acquire(est_tokens, deadline_at=deadline_at)
             except BudgetExhausted as e:
                 last_err = e
                 break
+            if deadline_at is not None and time.monotonic() >= deadline_at:
+                raise DeadlineReached(f"wall-clock budget reached before calling {m}")
             req = urllib.request.Request(
                 url,
                 data=payload,
@@ -153,6 +164,7 @@ def call_gemini_text(
     timeout: int = 45,
     temperature: float = 0.2,
     max_output_tokens: int = 2048,
+    deadline_at: Optional[float] = None,
 ) -> str:
     """Invoke Gemini for freeform/markdown text output with failover cascade."""
     text, _ = _generate_content(
@@ -161,6 +173,7 @@ def call_gemini_text(
         key=key,
         model=model,
         timeout=timeout,
+        deadline_at=deadline_at,
     )
     return text
 
@@ -171,6 +184,7 @@ def call_gemini_json(
     key: Optional[str] = None,
     model: Optional[str] = None,
     timeout: int = 60,
+    deadline_at: Optional[float] = None,
 ) -> dict:
     """Invoke Gemini with schema-enforced JSON output and cascade failover."""
     text, _ = _generate_content(
@@ -183,6 +197,7 @@ def call_gemini_json(
         key=key,
         model=model,
         timeout=timeout,
+        deadline_at=deadline_at,
     )
     return json.loads(text)
 
@@ -194,17 +209,22 @@ def call_with_self_correction(
     key: Optional[str] = None,
     max_tries: int = 3,
     timeout: int = 60,
+    deadline_at: Optional[float] = None,
 ) -> dict:
     """Execute model call with iterative self-correction if output fails semantic validation."""
     current_prompt = base_prompt
     last_err = ""
     for attempt in range(max_tries):
+        if deadline_at is not None and time.monotonic() >= deadline_at:
+            raise DeadlineReached("wall-clock budget reached before extraction")
         try:
-            output = call_gemini_json(current_prompt, schema, key=key, timeout=timeout)
+            output = call_gemini_json(current_prompt, schema, key=key, timeout=timeout, deadline_at=deadline_at)
             err = validator_fn(output)
             if not err:
                 return output
             last_err = err
+        except DeadlineReached:
+            raise
         except json.JSONDecodeError as e:
             last_err = f"JSON decoding error: {e}"
         except Exception as e:

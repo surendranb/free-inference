@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections import deque
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import date
 import json
+import os
 import threading
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from core.catalog_schema import (
     CANONICAL_FREE_TYPES,
@@ -35,16 +37,22 @@ from core.contracts import (
     wrap_untrusted,
 )
 from core.intake import (
+    CHROME_TIMEOUT_S,
     acquire_observation,
     fetch_web_route_antigravity,
     is_router_model,
     normalize_model_key,
     resolve_route,
 )
-from core.model import call_with_self_correction, get_api_key
+from core.model import DeadlineReached, call_with_self_correction, get_api_key
 from core.telemetry import classify_http_status, tracer
 
 ALLOWED_FREE_TYPES = set(CANONICAL_FREE_TYPES)
+# Wall-clock cap for one provider's whole verification (acquire -> Chrome ->
+# extract): a provider that cannot finish in this window is skipped for tonight
+# and, because the queue is ordered oldest-verified-first, starts again at the
+# head of the next run.
+PROVIDER_TIMEOUT_S = max(10.0, float(os.environ.get("EVALUATE_PROVIDER_TIMEOUT_S", "900")))
 
 VERIFIER_SCHEMA = {
     "type": "OBJECT",
@@ -509,21 +517,63 @@ def apply_write_gate(
     return outcome
 
 
+def _skipped_result(provider: Dict[str, Any], route: str, acq_mode: str, started: float, stage: str) -> Dict[str, Any]:
+    """A provider the wall-clock budget reached before it could be verified."""
+    return {
+        "provider": provider.get("name", "Unknown"),
+        "route": route,
+        "channel": route,
+        "acquisition_mode": acq_mode,
+        "status": "skipped",
+        "is_free_active": None,
+        "payment_method_required": None,
+        "summary": f"Verification wall-clock budget reached before {stage}; left for the next run.",
+        "error_code": None,
+        "write_applied": False,
+        "review_required": False,
+        "models_before": len(provider.get("models") or []),
+        "models_after": len(provider.get("models") or []),
+        "card_change_blocked": False,
+        "agent_meta": {},
+        "audited_date": date.today().isoformat(),
+        "duration_s": round(time.time() - started, 2),
+    }
+
+
 def verify_provider(
     provider: Dict[str, Any],
     key: Optional[str] = None,
     apply_updates: bool = False,
     today: Optional[str] = None,
     trace_id: Optional[str] = None,
+    deadline_at: Optional[float] = None,
 ) -> Dict[str, Any]:
-    """Acquire full route observation, reason with gemini-3.5-flash-lite, apply Write Gate, emit span."""
+    """Acquire full route observation, reason with gemini-3.5-flash-lite, apply Write Gate, emit span.
+
+    `deadline_at` (a time.monotonic() instant) bounds the work this provider may
+    start: once it is spent the provider returns a "skipped" result without
+    mutating the catalog, so the stage can stop and the night still publishes.
+    """
     today = today or date.today().isoformat()
     pname = provider.get("name", "Unknown")
     route = resolve_route(provider)
     t0 = time.time()
+    provider_deadline = time.monotonic() + PROVIDER_TIMEOUT_S
+    deadline_at = provider_deadline if deadline_at is None else min(deadline_at, provider_deadline)
 
-    obs = acquire_observation(provider, gemini_key=key)
+    def _budget_spent() -> bool:
+        return deadline_at is not None and time.monotonic() >= deadline_at
+
+    def _chrome_timeout() -> int:
+        if deadline_at is None:
+            return CHROME_TIMEOUT_S
+        return max(30, min(CHROME_TIMEOUT_S, int(deadline_at - time.monotonic()) + 30))
+
+    obs = acquire_observation(provider, gemini_key=key, deadline_at=deadline_at)
     acq_mode = (obs.get("agent_meta") or {}).get("acquisition_mode") or obs.get("route", route)
+
+    if _budget_spent():
+        return _skipped_result(provider, route, acq_mode, t0, "the extraction step")
 
     def _reason(cur_obs: Dict[str, Any]) -> Dict[str, Any]:
         prompt = _build_reason_prompt(provider, cur_obs)
@@ -532,65 +582,75 @@ def verify_provider(
             VERIFIER_SCHEMA,
             lambda d: validate_verification_output(d, obs=cur_obs, provider=provider),
             key=key,
+            deadline_at=deadline_at,
         )
 
-    if not obs.get("ok"):
-        verdict = {
-            "status": "inconclusive",
-            "is_free_active": None,
-            "models": [],
-            "summary": f"{route} acquisition failed ({obs.get('error_code')}): {obs.get('docs_text', '')[:160]}",
-        }
-    else:
-        expected_feed = _expected_priced_feed_keys(obs)
-        old_feed = {
-            normalize_model_key(m.get("name", ""))
-            for m in provider.get("models", [])
-            if isinstance(m, dict) and m.get("name")
-        }
-        if expected_feed and expected_feed == old_feed:
+    try:
+        if not obs.get("ok"):
             verdict = {
-                "status": "active",
-                "is_free_active": True,
-                "payment_method_required": bool(provider.get("card_required", False)),
-                "free_type": provider.get("free_type"),
-                "models": [
-                    {
-                        "name": m.get("name", ""),
-                        "cost": m.get("cost", "$0"),
-                        "context": m.get("context", "Not published"),
-                        "modality": m.get("modality"),
-                        "rpm": m.get("rpm"),
-                        "tpm": m.get("tpm"),
-                        "rpd": m.get("rpd"),
-                        "tpd": m.get("tpd"),
-                    }
-                    for m in provider.get("models", [])
-                    if isinstance(m, dict) and m.get("name")
-                ],
-                "summary": f"Live priced feed matches all {len(expected_feed)} cataloged free models.",
+                "status": "inconclusive",
+                "is_free_active": None,
+                "models": [],
+                "summary": f"{route} acquisition failed ({obs.get('error_code')}): {obs.get('docs_text', '')[:160]}",
             }
         else:
-            verdict = _reason(obs)
-        # Escalate llms.txt/.md -> Chrome only when docs were genuinely inconclusive, never on Gemini API outages
-        if (
-            acq_mode == "llms_md"
-            and verdict.get("status") == "inconclusive"
-            and not verdict.get("_model_failed")
-            and key
-        ):
-            chrome_obs = fetch_web_route_antigravity(provider, gemini_key=key)
-            acq_mode = "llms_then_chrome"
-            obs = chrome_obs
-            if chrome_obs.get("ok"):
-                verdict = _reason(chrome_obs)
-            else:
+            expected_feed = _expected_priced_feed_keys(obs)
+            old_feed = {
+                normalize_model_key(m.get("name", ""))
+                for m in provider.get("models", [])
+                if isinstance(m, dict) and m.get("name")
+            }
+            if expected_feed and expected_feed == old_feed:
                 verdict = {
-                    "status": "inconclusive",
-                    "is_free_active": None,
-                    "models": [],
-                    "summary": f"llms.txt inconclusive; Chrome failed ({chrome_obs.get('error_code')}): {chrome_obs.get('docs_text', '')[:120]}",
+                    "status": "active",
+                    "is_free_active": True,
+                    "payment_method_required": bool(provider.get("card_required", False)),
+                    "free_type": provider.get("free_type"),
+                    "models": [
+                        {
+                            "name": m.get("name", ""),
+                            "cost": m.get("cost", "$0"),
+                            "context": m.get("context", "Not published"),
+                            "modality": m.get("modality"),
+                            "rpm": m.get("rpm"),
+                            "tpm": m.get("tpm"),
+                            "rpd": m.get("rpd"),
+                            "tpd": m.get("tpd"),
+                        }
+                        for m in provider.get("models", [])
+                        if isinstance(m, dict) and m.get("name")
+                    ],
+                    "summary": f"Live priced feed matches all {len(expected_feed)} cataloged free models.",
                 }
+            else:
+                if _budget_spent():
+                    return _skipped_result(provider, route, acq_mode, t0, "the extraction step")
+                verdict = _reason(obs)
+            # Escalate llms.txt/.md -> Chrome only when docs were genuinely inconclusive, never on Gemini API outages
+            if (
+                acq_mode == "llms_md"
+                and verdict.get("status") == "inconclusive"
+                and not verdict.get("_model_failed")
+                and key
+            ):
+                if _budget_spent():
+                    return _skipped_result(provider, route, acq_mode, t0, "the Chrome fallback")
+                chrome_obs = fetch_web_route_antigravity(provider, gemini_key=key, timeout=_chrome_timeout(), deadline_at=deadline_at)
+                if _budget_spent():
+                    return _skipped_result(provider, route, acq_mode, t0, "the Chrome fallback")
+                acq_mode = "llms_then_chrome"
+                obs = chrome_obs
+                if chrome_obs.get("ok"):
+                    verdict = _reason(chrome_obs)
+                else:
+                    verdict = {
+                        "status": "inconclusive",
+                        "is_free_active": None,
+                        "models": [],
+                        "summary": f"llms.txt inconclusive; Chrome failed ({chrome_obs.get('error_code')}): {chrome_obs.get('docs_text', '')[:120]}",
+                    }
+    except DeadlineReached:
+        return _skipped_result(provider, route, acq_mode, t0, "the extraction step")
 
     gate = apply_write_gate(provider, obs, verdict, today, apply_updates=apply_updates)
     t1 = time.time()
@@ -690,8 +750,15 @@ def verify_catalog(
     provider_filter: Optional[str] = None,
     max_workers: int = 6,
     trace_id: Optional[str] = None,
+    budget_s: Optional[float] = None,
+    on_progress: Optional[Callable[[], None]] = None,
 ) -> List[dict]:
-    """Verify catalog providers dispatched across Route 1 (feed), Route 2 (api), Route 3 (web)."""
+    """Verify catalog providers dispatched across Route 1 (feed), Route 2 (api), Route 3 (web).
+
+    `budget_s` is an optional wall-clock budget for the whole stage: no new
+    provider starts once it is spent, providers already in flight finish, and
+    the call returns the partial results so the rest of the night still ships.
+    """
     today = date.today().isoformat()
     api_key = key or get_api_key()
     tid = trace_id or tracer.start_trace("freeinference.verify_catalog")
@@ -719,41 +786,53 @@ def verify_catalog(
         if limit is not None and len(targets) >= limit:
             break
 
-    fast_targets = [p for p in targets if resolve_route(p) in ("feed", "api")]
-    web_targets = [p for p in targets if resolve_route(p) == "web"]
+    # Least recently verified first, so a budgeted run that cannot finish the
+    # whole catalog tonight rotates through it instead of re-auditing the same head.
+    targets.sort(key=lambda p: str(p.get("verified") or ""))
 
     results_by_name: Dict[str, dict] = {}
     total = len(targets)
     completed = 0
     print_lock = threading.Lock()
+    deadline = (time.monotonic() + budget_s) if budget_s and budget_s > 0 else None
+    eval_t0 = time.monotonic()
 
-    def _run_one(prov: Dict[str, Any], stagger_s: float = 0.0) -> dict:
-        if stagger_s > 0:
-            time.sleep(stagger_s)
-        res = verify_provider(prov, key=api_key, apply_updates=apply_updates, today=today, trace_id=tid)
+    def _run_one(prov: Dict[str, Any]) -> dict:
+        with print_lock:
+            print(f"  [{time.monotonic() - eval_t0:6.1f}s] START {prov.get('name', '?')}", flush=True)
+        res = verify_provider(prov, key=api_key, apply_updates=apply_updates, today=today, trace_id=tid, deadline_at=deadline)
         nonlocal completed
         with print_lock:
             completed += 1
             m_info = f"{res['models_before']}->{res['models_after']}"
             mode = res.get("acquisition_mode", res["route"])
-            print(f"[{completed}/{total}] {res['provider']} ({res['route']}/{mode}) -> {res['status']} ({m_info}, {res['duration_s']}s): {res['summary'][:85]}")
+            print(f"[{completed}/{total}] {res['provider']} ({res['route']}/{mode}) -> {res['status']} ({m_info}, {res['duration_s']}s): {res['summary'][:85]}", flush=True)
         return res
 
-    # Route 1 & 2 run fast first
-    for p in fast_targets:
-        r = _run_one(p)
-        results_by_name[p["name"]] = r
-
-    # Route 3 (llms.txt/.md parallel fast-path, Chrome gated cleanly by _CHROME_SEMAPHORE(2))
-    if web_targets:
-        workers = min(max_workers, len(web_targets))
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            futs = {
-                pool.submit(_run_one, p, 0.0): p
-                for p in web_targets
-            }
-            for fut in as_completed(futs):
-                p = futs[fut]
+    tasks: deque = deque(targets)
+    in_flight: Dict[Any, Dict[str, Any]] = {}
+    budget_noted = False
+    with ThreadPoolExecutor(max_workers=max(1, min(max_workers, total or 1))) as pool:
+        while tasks or in_flight:
+            while tasks and len(in_flight) < max(1, min(max_workers, total or 1)):
+                if deadline is not None and time.monotonic() >= deadline and not budget_noted:
+                    print(
+                        f"[budget] Verification wall-clock budget of {budget_s:.0f}s reached; "
+                        f"{len(tasks)} provider(s) not started tonight and left for the next run "
+                        f"(waiting for {len(in_flight)} in-flight to finish).",
+                        flush=True,
+                    )
+                    tasks.clear()
+                    budget_noted = True
+                    break
+                prov = tasks.popleft()
+                fut = pool.submit(_run_one, prov)
+                in_flight[fut] = prov
+            if not in_flight:
+                break
+            done, _ = wait(list(in_flight), return_when=FIRST_COMPLETED)
+            for fut in done:
+                p = in_flight.pop(fut)
                 try:
                     results_by_name[p["name"]] = fut.result()
                 except Exception as e:
@@ -771,6 +850,11 @@ def verify_catalog(
                         "models_before": len(p.get("models", [])),
                         "models_after": len(p.get("models", [])),
                     }
+                if on_progress is not None:
+                    try:
+                        on_progress()
+                    except Exception as exc:  # a snapshot never stops the stage
+                        print(f"  [persist] progress snapshot skipped: {exc}", flush=True)
 
     if trace_id is None:
         flush_res = tracer.flush()

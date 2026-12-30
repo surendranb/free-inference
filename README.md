@@ -198,15 +198,15 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Command A+ | $0 | 128k | 20 req / min | Not published | Not published | Not published | 2026-12-30 |
-| Command A Reasoning | $0 | 256k | 20 req / min | Not published | Not published | Not published | 2026-12-30 |
-| Command A Translate | $0 | 8K | 20 req / min | Not published | Not published | Not published | 2026-12-30 |
-| Command A Vision | $0 | 128K | 20 req / min | Not published | Not published | Not published | 2026-12-30 |
-| Command A | $0 | 256k | 20 req / min | Not published | Not published | Not published | 2026-12-30 |
-| Command R+ | $0 | 128k | 20 req / min | Not published | Not published | Not published | 2026-12-30 |
-| Command R | $0 | 128k | 20 req / min | Not published | Not published | Not published | 2026-12-30 |
-| Command R7B | $0 | 128k | 20 req / min | Not published | Not published | Not published | 2026-12-30 |
-| North Mini Code | $0 | 256k | 20 req / min | Not published | Not published | Not published | 2026-12-30 |
+| Command A+ | $0 | 128k | 20 | Not published | 1,000 | Not published | 2026-12-30 |
+| Command A Reasoning | $0 | 256k | 20 | Not published | 1,000 | Not published | 2026-12-30 |
+| Command A Translate | $0 | 8k | 20 | Not published | 1,000 | Not published | 2026-12-30 |
+| Command A Vision | $0 | 128k | 20 | Not published | 1,000 | Not published | 2026-12-30 |
+| Command A | $0 | 256k | 20 | Not published | 1,000 | Not published | 2026-12-30 |
+| Command R+ | $0 | 128k | 20 | Not published | 1,000 | Not published | 2026-12-30 |
+| Command R | $0 | 128k | 20 | Not published | 1,000 | Not published | 2026-12-30 |
+| Command R7B | $0 | 128k | 20 | Not published | 1,000 | Not published | 2026-12-30 |
+| North Mini Code | $0 | 256k | 20 | Not published | 1,000 | Not published | 2026-12-30 |
 
 ### Cursor (Hobby)
 
@@ -222,7 +222,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | nova-3 | $0 (trial credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-30 |
-| flux | $0 (trial credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-30 |
+| flux | $0 (tiral credits) | Not published | Not published | Not published | Not published | Not published | 2026-12-30 |
 
 ### DeepInfra
 

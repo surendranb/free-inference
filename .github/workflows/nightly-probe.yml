@@ -8,6 +8,7 @@ on:
 jobs:
   probe-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     permissions:
       contents: write
       issues: write
@@ -84,7 +85,7 @@ jobs:
             echo "no deploy hook configured; git push above is the deploy trigger"
           fi
       - name: "Alert on Failure (Slack and GitHub Issue)"
-        if: failure()
+        if: failure() || cancelled()
         env:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

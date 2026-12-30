@@ -23,9 +23,14 @@ class _FakeResponse:
     def __init__(self, payload, status=200):
         self._raw = payload.encode("utf-8") if isinstance(payload, str) else json.dumps(payload).encode("utf-8")
         self.status = status
+        self._pos = 0
 
-    def read(self):
-        return self._raw
+    def read(self, size=-1):
+        if size is None or size < 0:
+            size = len(self._raw) - self._pos
+        chunk = self._raw[self._pos:self._pos + size]
+        self._pos += len(chunk)
+        return chunk
 
     def getcode(self):
         return self.status
@@ -255,12 +260,12 @@ class TestThreeRouteUpdateSystem(unittest.TestCase):
 
         cat = {"providers": [prov_web, prov_drop, prov_feed]}
 
-        def fake_fetch(prov, gemini_key=None):
+        def fake_fetch(prov, gemini_key=None, deadline_at=None):
             if prov["name"] == "Cerebras":
                 return {"route": "web", "provider": "Cerebras", "ok": False, "http_status": 200, "error_code": "AGENT_INCOMPLETE", "payload": {}, "docs_text": "", "agent_meta": {"steps": 4}}
             return {"route": prov["channel"], "provider": prov["name"], "ok": True, "http_status": 200, "error_code": None, "payload": {"free_models": [{"id": "m1"}, {"id": "m5"}]}, "docs_text": "ok", "agent_meta": {}}
 
-        def fake_reason(prompt, schema, validator_fn, key=None, max_tries=3):
+        def fake_reason(prompt, schema, validator_fn, key=None, max_tries=3, deadline_at=None):
             if "Groq" in prompt:
                 return {"status": "deprecated", "is_free_active": False, "models": [], "summary": "Suspicious single-run drop"}
             return {

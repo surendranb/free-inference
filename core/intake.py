@@ -6,6 +6,7 @@ from core.limits import BudgetExhausted, get_budget
 
 import html as _html
 import json
+import os
 import re
 import threading
 import time
@@ -38,7 +39,8 @@ _CHROME_SEMAPHORE = threading.Semaphore(1)
 # Tokens a run is expected to use in its first minute. The real total is
 # charged to the budget when the run ends.
 AGENT_TOKENS_PER_MINUTE = 75_000
-CHROME_ATTEMPTS = 2
+CHROME_ATTEMPTS = max(1, int(os.environ.get("ENGINE_CHROME_ATTEMPTS", "2")))
+CHROME_TIMEOUT_S = max(5, int(os.environ.get("ENGINE_CHROME_TIMEOUT_S", "360")))
 CHROME_RETRYABLE = {"AGENT_TIMEOUT", "AGENT_INCOMPLETE", "AGENT_FAILED", "TIMEOUT", "AGENT_INIT_ERROR"}
 # An incomplete browser run that still wrote this much text is passed to the
 # reasoning step, which decides whether the text is enough.
@@ -226,13 +228,36 @@ def is_feed_model_free(m: Dict[str, Any]) -> bool:
     return False
 
 
+MAX_RESPONSE_BYTES = 400_000
+
+
+def _budget_spent(deadline_at: Optional[float]) -> bool:
+    return deadline_at is not None and time.monotonic() >= deadline_at
+
+
 def _http_get_text(url: str, headers: Optional[Dict[str, str]] = None, timeout: int = 20) -> tuple[int, str, str]:
+    """Fetch a text document with both a socket timeout and a whole-read deadline.
+
+    A socket timeout alone does not bound a response that keeps trickling bytes;
+    reads are capped in size and the loop stops once the deadline is spent.
+    """
     req = urllib.request.Request(url, headers=headers or UA)
+    deadline = time.monotonic() + max(timeout * 2, 20)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             status = getattr(r, "status", None) or r.getcode() or 200
             ct = r.headers.get("Content-Type", "") if hasattr(r, "headers") else ""
-            return int(status), ct, r.read().decode("utf-8", errors="ignore")
+            chunks: List[bytes] = []
+            total = 0
+            while total < MAX_RESPONSE_BYTES:
+                chunk = r.read(min(65_536, MAX_RESPONSE_BYTES - total))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                total += len(chunk)
+                if time.monotonic() >= deadline:
+                    break
+            return int(status), ct, b"".join(chunks).decode("utf-8", errors="ignore")
     except urllib.error.HTTPError as e:
         body = ""
         try:
@@ -324,6 +349,7 @@ def _select_llms_links(
     llms_text: str,
     base_origin: str,
     gemini_key: Optional[str] = None,
+    deadline_at: Optional[float] = None,
 ) -> List[str]:
     """Select top 1-3 pricing/free-tier/rate-limit/model links from an llms.txt index."""
     candidates: List[tuple[str, str]] = []
@@ -341,7 +367,7 @@ def _select_llms_links(
     shortlisted = [c for c in candidates if hint_re.search(c[0]) or hint_re.search(c[1])]
     pool = (shortlisted if shortlisted else candidates)[:60]
 
-    if gemini_key and len(pool) > 3:
+    if gemini_key and len(pool) > 3 and not _budget_spent(deadline_at):
         listing = "\n".join(f"- [{lbl}] {u}" for lbl, u in pool)
         prompt = (
             f"Provider: {provider_name}\n"
@@ -350,7 +376,7 @@ def _select_llms_links(
             f"{listing}"
         )
         try:
-            picked = call_gemini_json(prompt, LLMS_NAV_SCHEMA, key=gemini_key, timeout=20).get("urls", [])
+            picked = call_gemini_json(prompt, LLMS_NAV_SCHEMA, key=gemini_key, timeout=20, deadline_at=deadline_at).get("urls", [])
             valid_set = {u for _, u in candidates}
             chosen = [u for u in picked if u in valid_set][:3]
             if chosen:
@@ -361,7 +387,11 @@ def _select_llms_links(
     return [u for _, u in pool[:3]]
 
 
-def fetch_machine_docs(provider: Dict[str, Any], gemini_key: Optional[str] = None) -> Dict[str, Any]:
+def fetch_machine_docs(
+    provider: Dict[str, Any],
+    gemini_key: Optional[str] = None,
+    deadline_at: Optional[float] = None,
+) -> Dict[str, Any]:
     """Agent-native Markdown intake (url.md, Accept: text/markdown, llms.txt + linked .md docs)."""
     pname = provider.get("name", "Unknown")
     target_url = provider.get("docs_url") or provider.get("url", "")
@@ -416,7 +446,7 @@ def fetch_machine_docs(provider: Dict[str, Any], gemini_key: Optional[str] = Non
 
         # Parse & follow top 1-3 pricing/rate-limit/model links inside llms.txt
         idx_origin = f"{urllib.parse.urlparse(idx_url).scheme}://{urllib.parse.urlparse(idx_url).netloc}"
-        chosen_links = _select_llms_links(pname, idx_txt, idx_origin, gemini_key=gemini_key)
+        chosen_links = _select_llms_links(pname, idx_txt, idx_origin, gemini_key=gemini_key, deadline_at=deadline_at)
         followed_any = False
         for link in chosen_links:
             if not link.endswith((".md", ".txt", ".json")):
@@ -611,7 +641,11 @@ def fetch_feed_route(provider: Dict[str, Any]) -> Dict[str, Any]:
     )
 
 
-def fetch_api_route(provider: Dict[str, Any], gemini_key: Optional[str] = None) -> Dict[str, Any]:
+def fetch_api_route(
+    provider: Dict[str, Any],
+    gemini_key: Optional[str] = None,
+    deadline_at: Optional[float] = None,
+) -> Dict[str, Any]:
     """Route 2 (API): Query provider API without foreign key leaks + corroborate with live docs."""
     pname = provider.get("name", "Unknown")
     base_url = provider.get("base_url", "")
@@ -704,7 +738,7 @@ def fetch_api_route(provider: Dict[str, Any], gemini_key: Optional[str] = None) 
 
     docs_text = "\n\n".join(doc_chunks)[:MAX_DOCS_CHARS]
     if (not docs_text or (len(docs_text) < 250 and not LIMIT_HINT_RE.search(docs_text))) and pname in LLMS_INDEX_HINTS:
-        md_obs = fetch_machine_docs(provider, gemini_key=gemini_key)
+        md_obs = fetch_machine_docs(provider, gemini_key=gemini_key, deadline_at=deadline_at)
         if md_obs["ok"] and md_obs["docs_text"]:
             docs_text = md_obs["docs_text"]
 
@@ -713,8 +747,11 @@ def fetch_api_route(provider: Dict[str, Any], gemini_key: Optional[str] = None) 
         not docs_text
         or (len(docs_text) < 250 and not LIMIT_HINT_RE.search(docs_text))
     )
-    if docs_url and needs_browser_docs and gemini_key:
-        web_obs = fetch_web_route_antigravity(provider, gemini_key=gemini_key, timeout=120)
+    if docs_url and needs_browser_docs and gemini_key and not _budget_spent(deadline_at):
+        chrome_timeout = 120
+        if deadline_at is not None:
+            chrome_timeout = max(30, min(120, int(deadline_at - time.monotonic()) + 30))
+        web_obs = fetch_web_route_antigravity(provider, gemini_key=gemini_key, timeout=chrome_timeout, deadline_at=deadline_at)
         if web_obs["ok"] and web_obs["docs_text"]:
             docs_text = web_obs["docs_text"]
             agent_meta = {**web_obs["agent_meta"], "acquisition_mode": "api_then_chrome"}
@@ -734,17 +771,36 @@ def fetch_api_route(provider: Dict[str, Any], gemini_key: Optional[str] = None) 
 def fetch_web_route_antigravity(
     provider: Dict[str, Any],
     gemini_key: Optional[str],
-    timeout: int = 260,
+    timeout: int = CHROME_TIMEOUT_S,
+    deadline_at: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Route 3 (Website): Run Cloud Antigravity Agent (real Chrome) with bounded concurrency.
 
     The browser agent fails often (timeouts, incomplete runs). One retry is
     allowed for those failures; configuration errors are not retried.
+    `deadline_at` bounds both the wait for the single browser slot and the run,
+    so a queued provider gives its turn up instead of blocking the night.
     """
+    pname = provider.get("name", "Unknown")
     obs: Dict[str, Any] = {}
     for attempt in range(CHROME_ATTEMPTS):
-        with _CHROME_SEMAPHORE:
-            obs = _run_antigravity_chrome(provider, gemini_key=gemini_key, timeout=timeout)
+        if deadline_at is not None:
+            remaining = deadline_at - time.monotonic()
+            if remaining <= 1 or not _CHROME_SEMAPHORE.acquire(timeout=remaining):
+                return obs or make_observation(
+                    "web", pname, False, error_code="DEADLINE",
+                    docs_text="Evaluate wall-clock budget reached before Chrome could run",
+                    agent_meta={"acquisition_mode": "antigravity_chrome"},
+                    source_urls=[provider.get("url", "")],
+                )
+            try:
+                attempt_timeout = max(15, min(timeout, int(deadline_at - time.monotonic())))
+                obs = _run_antigravity_chrome(provider, gemini_key=gemini_key, timeout=attempt_timeout, deadline_at=deadline_at)
+            finally:
+                _CHROME_SEMAPHORE.release()
+        else:
+            with _CHROME_SEMAPHORE:
+                obs = _run_antigravity_chrome(provider, gemini_key=gemini_key, timeout=timeout, deadline_at=deadline_at)
         obs.setdefault("agent_meta", {})["attempts"] = attempt + 1
         if obs.get("ok") or obs.get("error_code") not in CHROME_RETRYABLE:
             break
@@ -755,6 +811,7 @@ def _run_antigravity_chrome(
     provider: Dict[str, Any],
     gemini_key: Optional[str],
     timeout: int = 260,
+    deadline_at: Optional[float] = None,
 ) -> Dict[str, Any]:
     pname = provider.get("name", "Unknown")
     target_url = provider.get("docs_url") or provider.get("url", "")
@@ -789,13 +846,16 @@ def _run_antigravity_chrome(
     encoded = json.dumps(body).encode("utf-8")
     agent_budget = get_budget("agent")
     try:
-        agent_budget.acquire(AGENT_TOKENS_PER_MINUTE)
+        agent_budget.acquire(AGENT_TOKENS_PER_MINUTE, deadline_at=deadline_at)
     except BudgetExhausted as e:
-        return make_observation("web", pname, False, error_code="DAILY_BUDGET_USED", docs_text=str(e), agent_meta={"acquisition_mode": "antigravity_chrome"}, source_urls=[target_url])
+        code = "DEADLINE" if deadline_at is not None and time.monotonic() >= deadline_at else "DAILY_BUDGET_USED"
+        return make_observation("web", pname, False, error_code=code, docs_text=str(e), agent_meta={"acquisition_mode": "antigravity_chrome"}, source_urls=[target_url])
     t0 = time.time()
     init_res = None
     last_http_err: Optional[urllib.error.HTTPError] = None
     for attempt in range(4):
+        if deadline_at is not None and time.monotonic() >= deadline_at:
+            return make_observation("web", pname, False, error_code="DEADLINE", docs_text="Evaluate wall-clock budget reached before Chrome could start", agent_meta={"acquisition_mode": "antigravity_chrome"}, source_urls=[target_url])
         req = urllib.request.Request(api_url, data=encoded, headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
@@ -809,8 +869,13 @@ def _run_antigravity_chrome(
                     delay = max(delay, int(float(e.headers.get("Retry-After") or 0)))
                 except (TypeError, ValueError):
                     pass
+                delay = min(delay, 60)
                 agent_budget.cooldown(delay)
-                agent_budget.acquire(0)
+                try:
+                    agent_budget.acquire(0, deadline_at=deadline_at)
+                except BudgetExhausted as exc:
+                    code = "DEADLINE" if deadline_at is not None and time.monotonic() >= deadline_at else "DAILY_BUDGET_USED"
+                    return make_observation("web", pname, False, error_code=code, docs_text=str(exc), agent_meta={"acquisition_mode": "antigravity_chrome"}, source_urls=[target_url])
                 continue
             return make_observation("web", pname, False, http_status=e.code, error_code=f"HTTP_{e.code}", docs_text=str(e), agent_meta={"acquisition_mode": "antigravity_chrome"}, source_urls=[target_url])
         except Exception as e:
@@ -909,17 +974,24 @@ def _run_antigravity_chrome(
     )
 
 
-def acquire_observation(provider: Dict[str, Any], gemini_key: Optional[str] = None) -> Dict[str, Any]:
+def acquire_observation(
+    provider: Dict[str, Any],
+    gemini_key: Optional[str] = None,
+    deadline_at: Optional[float] = None,
+) -> Dict[str, Any]:
     """Dispatch provider cleanly: Feed -> API -> Machine Markdown (llms.txt/.md) -> Antigravity Chrome."""
     route = resolve_route(provider)
     if route == "feed":
         return fetch_feed_route(provider)
     if route == "api":
-        return fetch_api_route(provider, gemini_key=gemini_key)
-    md_obs = fetch_machine_docs(provider, gemini_key=gemini_key)
+        return fetch_api_route(provider, gemini_key=gemini_key, deadline_at=deadline_at)
+    md_obs = fetch_machine_docs(provider, gemini_key=gemini_key, deadline_at=deadline_at)
     if md_obs.get("ok"):
         return md_obs
-    return fetch_web_route_antigravity(provider, gemini_key=gemini_key)
+    chrome_timeout = CHROME_TIMEOUT_S
+    if deadline_at is not None:
+        chrome_timeout = max(30, min(CHROME_TIMEOUT_S, int(deadline_at - time.monotonic()) + 30))
+    return fetch_web_route_antigravity(provider, gemini_key=gemini_key, timeout=chrome_timeout, deadline_at=deadline_at)
 
 
 def fetch_web(url: str, key: Optional[str] = None, fallback_to_browser: bool = True) -> str:

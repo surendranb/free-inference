@@ -7,7 +7,11 @@ on:
 
 jobs:
   probe-and-deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      PYTHONUNBUFFERED: "1"
     permissions:
       contents: write
       issues: write
@@ -50,7 +54,20 @@ jobs:
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL_ID: "C0BLW648J3T"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m core.runner --verify --all --apply --skip-rebuild
+          EVALUATE_BUDGET_S: "2100"
+          EVALUATE_PROVIDER_TIMEOUT_S: "900"
+        run: |
+          # Hard cap one step above the in-process budget: if a provider's HTTP
+          # read ever stalls, the verified catalog saved so far is still published.
+          set +e
+          timeout 2400s python3 -m core.runner --verify --all --apply --skip-rebuild
+          status=$?
+          set -e
+          if [ "$status" -eq 124 ]; then
+            echo "::warning::Verification hit its 2400s hard cap; continuing with the providers verified so far."
+            exit 0
+          fi
+          exit "$status"
       - name: Generate Weekly Dispatch (Mondays)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

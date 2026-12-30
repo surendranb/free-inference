@@ -26,7 +26,7 @@ import urllib.request
 
 API_BASE = "https://api.cloudflare.com/client/v4"
 DEFAULT_DOMAIN = "freeinference.dev"
-DEFAULT_ZONE_ID = ""
+DEFAULT_ZONE_ID = "36300227b87c863fe6fb6757dce21452"
 
 
 def warn(message: str) -> None:

@@ -100,6 +100,15 @@ jobs:
           else
             echo "no deploy hook configured; git push above is the deploy trigger"
           fi
+      - name: Purge Cloudflare cache
+        continue-on-error: true
+        env:
+          CLOUDFLARE_CACHE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          # The Pages git build runs asynchronously after the hook, so give it a minute first.
+          sleep 60
+          python3 scripts/purge_cache.py --domain freeinference.dev
       - name: "Alert on Failure (Slack and GitHub Issue)"
         if: failure()
         env:

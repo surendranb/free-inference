@@ -2,7 +2,7 @@
 
 Free AI & LLM inference you can build with: an API key, a CLI login, or inference bundled inside a coding tool or builder. Speech-to-text, voice synthesis, code, vision, and reasoning. The test is whether you can ship an artifact you keep — code, an app, an audio file, a site, a design, an agent, a skill. Chat-only free tiers are excluded on purpose.
 
-> **2026-12-31** · 53 providers · 392 models
+> **2026-12-31** · 54 providers · 393 models
 > Interactive site: https://freeinference.dev · Agent summary: https://freeinference.dev/llms.txt · Machine data: https://freeinference.dev/data/providers.json (validate against https://freeinference.dev/data/schema.json)
 
 ### Quick Navigation & Machine Access
@@ -25,6 +25,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [Alibaba DashScope (Bailian)](https://www.alibabacloud.com/help/en/model-studio/developer-reference/get-api-key) | api_key | Trial credits | qwen3.8-max, qwen3.8-flash, qwen3.7-plus, qwen4-max, wan2.7-image | Free quota is automatically granted upon account activation with identity verification, but post-quota pay-as-you-go billing is enabled by default unless worry-free mode is toggled. |
 | [AMD Developer Cloud](https://cloud.amd.com/) | api_key | Trial credits | MiniCPM5-2B, DeepSeek-V4-Flash-0731, DeepSeek-V4.1-Flash-1214, MiniCPM-V-4.7-1B, MiniCPM-V-4.7-35B-A3B, Qwen3.8-27B, +4 more | AMD Token Lab provides a 5-point complimentary budget per API key valid for 30 days with a rate limit of 30 RPM. No credit card required. |
 | [Antigravity CLI (Google)](https://antigravity.google/pricing) | login | Rate-limited free | Gemini Helium, Gemini Hydrogen | Free tier is available via Google account authentication without a payment instrument, supporting Gemini Helium and Gemini Hydrogen. |
+| [Arka API (BuildItOmi)](https://arka.builditomi.com/limits) | api_key | Trial credits | arka-1.3-max | 10,000,000 tokens per account (input plus output), given once; they do not reset and do not expire. No card needed. Proprietary model with text, image and speech input. After the grant: $0.10 per million input tokens and $0.40 per million output tokens from a prepaid balance. |
 | [AssemblyAI](https://www.assemblyai.com/pricing) | api_key | Trial credits | AssemblyAI-TTS-1, AssemblyAI-TTS-1.1, AssemblyAI-STT-3.7, Universal-2, AssemblyAI-STT-3.7-Realtime-Agent, AssemblyAI-STT-3.7-Realtime, +2 more | New accounts receive $50 in free credits covering Pre-recorded STT, Real-time STT, Speech Understanding, and Streaming TTS. No credit card is required to start. |
 | [Bolt.new](https://support.bolt.new/account-and-subscription/tokens) | bundled | Rate-limited free | Bolt Agent (Standard/Max) | Free tier includes up to 1,000,000 tokens per month with a 300,000 daily token cap, plus free hosting up to 10 GB bandwidth and 333,333 requests. No credit card required. |
 | [Braintrust](https://www.braintrust.dev/pricing) | api_key | Trial credits | deepseek-v4.1-flash, deepseek-v4-flash-0731, glm-5.3-flash, glm-5.2, kimi-k3, jev, +7 more | The Starter plan provides 10 Braintrust credits per month for built-in inference features. One Braintrust credit represents $1 of usage. |
@@ -129,6 +130,12 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Gemini Helium | $0 | 512K tokens | Not published | Not published | Not published | Not published | 2026-12-31 |
 | Gemini Hydrogen | $0 | Standard | Not published | Not published | Not published | Not published | 2026-12-31 |
+
+### Arka API (BuildItOmi)
+
+| Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| arka-1.3-max | $0 (one-time 10M tokens) | 262K | Not set | Not set | Not set | Not set | 2026-12-31 |
 
 ### AssemblyAI
 

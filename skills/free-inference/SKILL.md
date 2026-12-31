@@ -1,6 +1,6 @@
 ---
 name: free-inference
-description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 53 providers and 392 models.
+description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 54 providers and 393 models.
 version: 1.0.0
 updated: 2026-12-31
 homepage: https://freeinference.dev
@@ -48,14 +48,14 @@ To use any free provider in code expecting OpenAI's client, swap `base_url` and 
 - AIHubMix: `https://api.aihubmix.com/v1`
 - Alibaba DashScope (Bailian): `https://dashscope.aliyuncs.com/compatible-mode/v1`
 - AMD Developer Cloud: `https://cloud.amd.com/api/v1`
+- Arka API (BuildItOmi): `https://api.builditomi.com/v1`
 - AssemblyAI: `https://api.assemblyai.com/v2`
 - Braintrust: `https://api.braintrust.dev/v1/proxy`
 - Cerebras: `https://api.cerebras.ai/v1`
 - Cloudflare Workers AI: `https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1`
-- Cohere: `https://api.cohere.com/v1`
 
 ### D. Credit Card Policy
-- **No credit card required:** AIHubMix, AMD Developer Cloud, AssemblyAI, Braintrust, Cloudflare Workers AI, Cohere, Deepgram, DeepInfra, Dots Studio, Google AI Studio, Groq, Kilo Gateway, Liquid AI, ModelScope, Nous Portal, NVIDIA NIM, OpenCSG, OpenRouter, OVHcloud AI Endpoints, Requesty, SCNet, SiliconFlow, Synap by Linkrra, Z.AI, System Duo
+- **No credit card required:** AIHubMix, AMD Developer Cloud, Arka API, AssemblyAI, Braintrust, Cloudflare Workers AI, Cohere, Deepgram, DeepInfra, Dots Studio, Google AI Studio, Groq, Kilo Gateway, Liquid AI, ModelScope, Nous Portal, NVIDIA NIM, OpenCSG, OpenRouter, OVHcloud AI Endpoints, Requesty, SCNet, SiliconFlow, Synap by Linkrra, Z.AI, System Duo
 - **Card verification required:** Alibaba DashScope, Cerebras, OpenCode Zen
 
 ---

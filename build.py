@@ -478,7 +478,7 @@ FOOTER_PROVIDER_GROUPS = [
         "google-ai-studio--gemini-api", "mistral-la-plateforme", "nvidia-nim--build-nvidia-com",
         "cohere", "sambanova-cloud", "cloudflare-workers-ai", "deepseek-platform",
         "z-ai--zhipu", "liquid-ai", "dots-studio", "braintrust", "system-duo",
-        "alibaba-dashscope--bailian", "modelscope", "amd-developer-cloud", "scnet",
+        "alibaba-dashscope--bailian", "modelscope", "amd-developer-cloud", "scnet", "arka-api--builditomi",
     ]),
     ("Inference Gateways", [
         "openrouter", "groq", "cerebras", "deepinfra", "opencode-zen",

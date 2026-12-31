@@ -1,8 +1,8 @@
 ---
 name: free-inference
-description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 53 providers and 396 models.
+description: Query, filter, and configure verified $0 free LLM inference providers, OpenAI-compatible base URLs, and active rate limits (RPM/TPM/RPD) across 53 providers and 392 models.
 version: 1.0.0
-updated: 2026-12-30
+updated: 2026-12-31
 homepage: https://freeinference.dev
 update_url: https://freeinference.dev/skills/free-inference/SKILL.md
 short_url: https://freeinference.dev/skill.md
@@ -31,7 +31,7 @@ When the user specifies a task, prioritize these verified $0 providers:
   - Top Models: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`
 - **OpenCode Zen**: Promo free (limited time) (card required).
   - Base URL: `https://opencode.ai/inference/openai/v1`
-  - Top Models: `Big Pickle`, `Muse Ember 1.1 Free`, `Tidepool Alpha Free`
+  - Top Models: `Big Pickle`, `Crux-Alpha Free`, `Muse Ember 1.1 Free`
 - **Google AI Studio (Gemini API)**: Rate-limited free (no credit card required).
   - Base URL: `https://generativelanguage.googleapis.com/v1beta/openai/`
   - Top Models: `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it`

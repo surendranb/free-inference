@@ -45,6 +45,7 @@ def max_verified(rows=None):
 
 VERIFIED_MAX = max_verified()
 VERIFIED_HUMAN = date.fromisoformat(VERIFIED_MAX).strftime("%d %b %Y")
+YEAR = datetime.now(timezone.utc).year  # titles roll over at New Year; never freeze a literal year
 DATA["verified"] = VERIFIED_MAX
 DATA_VERSION = hashlib.sha256(
     json.dumps(ROWS, sort_keys=True, ensure_ascii=False).encode()
@@ -663,7 +664,7 @@ def answer_block():
         )
 
     return f"""<section class="answer">
-  <h2>Top Free AI Inference Providers & APIs (2026)</h2>
+  <h2>Top Free AI Inference Providers & APIs ({YEAR})</h2>
   <p><strong>Free AI inference</strong> enables developers to query production LLMs at $0 cost via OpenAI-compatible REST APIs or developer consoles (most without credit cards; card-verified tiers such as Cerebras are explicitly badged). Top verified providers deliver direct API access or multi-model routing for agentic workflows:</p>
   <div class="table-wrap">
     <table class="answer-table">
@@ -1342,7 +1343,7 @@ def decision_endpoint(p, m):
 
 FREE_PAGES_CONFIG = {
     "free-deepseek-api": {
-        "title": "Free DeepSeek API — $0 Endpoints, Rate Limits & Keys (2026)",
+        "title": f"Free DeepSeek API — $0 Endpoints, Rate Limits & Keys ({YEAR})",
         "h1": "Free DeepSeek API Endpoints & Rate Limits",
         "bluf": "Free DeepSeek API access is available via OpenCode Zen (DeepSeek V4.1 Flash Free), SiliconFlow (DeepSeek-V3 & R1), DeepInfra, and Cloudflare Workers AI without credit cards.",
         "desc": "Directory of free DeepSeek API endpoints. Rate limits, context windows, and base URLs for DeepSeek V3/V4/R1 without credit card.",
@@ -1355,7 +1356,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-glm-api": {
-        "title": "Free GLM API — $0 Zhipu Endpoints, Rate Limits & Keys (2026)",
+        "title": f"Free GLM API — $0 Zhipu Endpoints, Rate Limits & Keys ({YEAR})",
         "h1": "Free GLM API Endpoints & Rate Limits",
         "bluf": "Free GLM API inference is provided directly by Z.AI (Zhipu BigModel) with GLM-4.7-Flash, GLM-4.5-Flash, and GLM-4.6V-Flash, as well as OpenCode Zen, DeepInfra, and Kilo Gateway with OpenAI-compatible endpoints.",
         "desc": "Free GLM API directory. Rate limits, context windows, and base URLs for GLM-4.7-Flash, GLM-5.x, and GLM-4.6V without paying subscription fees.",
@@ -1368,7 +1369,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-qwen-api": {
-        "title": "Free Qwen API — $0 Alibaba Qwen Endpoints & Rate Limits (2026)",
+        "title": f"Free Qwen API — $0 Alibaba Qwen Endpoints & Rate Limits ({YEAR})",
         "h1": "Free Qwen API Endpoints & Rate Limits",
         "bluf": "Free Qwen API inference is available through Groq (Qwen 3.8 27B at ultra-high speed), Cerebras ($5 card-verified trial), DeepInfra, and SiliconFlow with standard OpenAI compatibility.",
         "desc": "Compare free Qwen API providers. Rate limits, context windows, and token quotas for Qwen 3.8, Qwen 2.5 Coder, and 72B open models.",
@@ -1381,7 +1382,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-llama-api": {
-        "title": "Free Llama API — $0 Meta Llama 3.3 Endpoints & Limits (2026)",
+        "title": f"Free Llama API — $0 Meta Llama 3.3 Endpoints & Limits ({YEAR})",
         "h1": "Free Llama API Endpoints & Rate Limits",
         "bluf": "Free Llama API access is hosted by Groq (Llama 3.3 70B & 3.1 8B), Cloudflare Workers AI, and NVIDIA NIM with zero credit card required.",
         "desc": "Directory of free Meta Llama API endpoints. Rate limits and context windows for Llama 3.3 70B, Llama 3.1 8B, and Guard models.",
@@ -1394,7 +1395,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-gemini-api": {
-        "title": "Free Gemini API — Google AI Studio Endpoints & Limits (2026)",
+        "title": f"Free Gemini API — Google AI Studio Endpoints & Limits ({YEAR})",
         "h1": "Free Gemini API Endpoints & Rate Limits",
         "bluf": "Google AI Studio provides free models (including Gemini 3.5 Flash-Lite and 3.1 Flash-Lite at 500 RPD, plus Gemma 4 open-weight models at 14.4K RPD) with up to 1M context windows and an official OpenAI-compatible endpoint.",
         "desc": "Complete reference for Google AI Studio free Gemini API tier. Verified RPM, TPM, RPD, and 1M context limits across all Gemini models.",
@@ -1407,7 +1408,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-mistral-api": {
-        "title": "Free Mistral API — $0 Codestral & Small Endpoints (2026)",
+        "title": f"Free Mistral API — $0 Codestral & Small Endpoints ({YEAR})",
         "h1": "Free Mistral API Endpoints & Rate Limits",
         "bluf": "Mistral La Plateforme offers rate-limited Experiment API access for Codestral, Mistral Small, and Open Mistral Nemo alongside NVIDIA NIM and ModelScope.",
         "desc": "Directory of free Mistral API keys. Rate limits and token allowances for codestral-latest, mistral-small-latest, and open-mistral-nemo.",
@@ -1420,7 +1421,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-muse-spark-api": {
-        "title": "Free Muse Spark API — $0 Alternatives & Status (2026)",
+        "title": f"Free Muse Spark API — $0 Alternatives & Status ({YEAR})",
         "h1": "Free Muse Spark API Endpoints & Rate Limits",
         "bluf": "Meta Muse Spark free contributor weights are currently unlisted on verified $0 gateways. Active 500K–1M+ context free alternatives on OpenRouter and Google AI Studio are listed below.",
         "desc": "Free Muse Spark API status and verified 1M-context $0 alternative endpoints.",
@@ -1435,7 +1436,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-nemotron-api": {
-        "title": "Free Nemotron API — NVIDIA Nemotron Endpoints & Limits (2026)",
+        "title": f"Free Nemotron API — NVIDIA Nemotron Endpoints & Limits ({YEAR})",
         "h1": "Free Nemotron API Endpoints & Rate Limits",
         "bluf": "Free Nemotron API models—including Nemotron 3 Ultra, 3.5 Lightning, and Super-VL—are available on OpenRouter (1M context), Kilo Gateway, and NVIDIA NIM.",
         "desc": "Compare free NVIDIA Nemotron API providers. Verified rate limits and context windows for Nemotron 3 Ultra, Lightning, and Super-VL.",
@@ -1448,7 +1449,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-gemma-api": {
-        "title": "Free Gemma API — Google Gemma Endpoints & Rate Limits (2026)",
+        "title": f"Free Gemma API — Google Gemma Endpoints & Rate Limits ({YEAR})",
         "h1": "Free Gemma API Endpoints & Rate Limits",
         "bluf": "Google Gemma open-weight models (including Gemma 4 26B and 31B with 256K context) are accessible for free on Google AI Studio and NVIDIA NIM with zero credit card required.",
         "desc": "Free Google Gemma API directory. Rate limits, context windows, and base URLs for Gemma 4 31B, 26B, and Gemma 3 models.",
@@ -1461,7 +1462,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-cohere-api": {
-        "title": "Free Cohere API — Command A, Command R+ & North Mini (2026)",
+        "title": f"Free Cohere API — Command A, Command R+ & North Mini ({YEAR})",
         "h1": "Free Cohere API Endpoints & Rate Limits",
         "bluf": "Cohere provides free trial API access across Command A, Command A Reasoning, Command R+, and North Mini Code with zero credit card required.",
         "desc": "Free Cohere API key options. Rate limits and endpoints for Command R+, Command A, and North Mini Code models.",
@@ -1474,7 +1475,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-liquid-api": {
-        "title": "Free Liquid API — LFM Models & Rate Limits (2026)",
+        "title": f"Free Liquid API — LFM Models & Rate Limits ({YEAR})",
         "h1": "Free Liquid API Endpoints & Rate Limits",
         "bluf": "Liquid AI Liquid Foundation Models (including LFM 3 1.7B with 256K context) are available free on OpenRouter (20 RPM), Kilo Gateway, and Liquid AI.",
         "desc": "Free Liquid AI LFM API directory. Rate limits, context windows, and base URLs for Liquid Foundation Models.",
@@ -1487,7 +1488,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-poolside-api": {
-        "title": "Free Poolside API — Laguna Models & Limits (2026)",
+        "title": f"Free Poolside API — Laguna Models & Limits ({YEAR})",
         "h1": "Free Poolside API Endpoints & Rate Limits",
         "bluf": "Poolside Laguna XS 2.1 code models are available on NVIDIA NIM and Speka free tiers without requiring a credit card.",
         "desc": "Free Poolside API endpoints. Rate limits, context windows, and base URLs for Laguna XS 2.1 code models.",
@@ -1500,7 +1501,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-inkling-api": {
-        "title": "Free Inkling API — Thinking Machines Reasoning Models (2026)",
+        "title": f"Free Inkling API — Thinking Machines Reasoning Models ({YEAR})",
         "h1": "Free Inkling API Endpoints & Rate Limits",
         "bluf": "Thinking Machines Inkling 2 Small Free is available on OpenCode Zen alongside alternative $0 reasoning models on OpenRouter and SiliconFlow.",
         "desc": "Free Inkling reasoning API directory. Verified endpoints, rate limits, and reasoning alternatives.",
@@ -1515,7 +1516,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-deepseek-v3-api": {
-        "title": "Free DeepSeek-V3 API — $0 Endpoints & Rate Limits (2026)",
+        "title": f"Free DeepSeek-V3 API — $0 Endpoints & Rate Limits ({YEAR})",
         "h1": "Free DeepSeek-V3 API Endpoints & Rate Limits",
         "bluf": "Free DeepSeek-V3 and V3.1 API access is live on DeepInfra, SiliconFlow, and Kiro without requiring a paid subscription.",
         "desc": "Free DeepSeek-V3 API directory. Rate limits, context windows, and base URLs for DeepSeek-V3 and V3.1 without credit card.",
@@ -1528,7 +1529,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-qwen-coder-api": {
-        "title": "Free Qwen Coder API — Coding Models & Rate Limits (2026)",
+        "title": f"Free Qwen Coder API — Coding Models & Rate Limits ({YEAR})",
         "h1": "Free Qwen Coder API Endpoints & Rate Limits",
         "bluf": "Qwen Coder models (Qwen3 Coder Next, Qwen2.5-Coder-32B-Instruct, Qwen3-Coder-30B) are available via Synap by Linkrra, SiliconFlow, ModelScope, InferX, and Kiro.",
         "desc": "Free Qwen Coder API directory. Compare rate limits, context windows, and providers offering free Qwen code generation models.",
@@ -1541,7 +1542,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-llama-3-3-70b-api": {
-        "title": "Free Llama 3.3 70B API — $0 Endpoints & Limits (2026)",
+        "title": f"Free Llama 3.3 70B API — $0 Endpoints & Limits ({YEAR})",
         "h1": "Free Llama 3.3 70B API Endpoints & Rate Limits",
         "bluf": "Meta Llama 3.3 70B Instruct is available free on Groq (131K context, 1,000 RPD), Cloudflare Workers AI, and Speka with OpenAI-compatible endpoints.",
         "desc": "Free Meta Llama 3.3 70B API endpoints. Verified rate limits, context windows, and setup guides without credit card.",
@@ -1554,7 +1555,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-gemini-flash-api": {
-        "title": "Free Gemini Flash API — 1M Context & Rate Limits (2026)",
+        "title": f"Free Gemini Flash API — 1M Context & Rate Limits ({YEAR})",
         "h1": "Free Gemini Flash API Endpoints & Rate Limits",
         "bluf": "Gemini 3.5 Flash-Lite, 3.1 Flash-Lite, and 3.5 Flash provide up to 1,024K token context windows completely free via Google AI Studio API and OpenAI base URL.",
         "desc": "Free Gemini Flash API directory. Compare rate limits, 1M context windows, and base URLs across all Gemini Flash versions.",
@@ -1567,7 +1568,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-codestral-api": {
-        "title": "Free Codestral API — Mistral Code Model & Limits (2026)",
+        "title": f"Free Codestral API — Mistral Code Model & Limits ({YEAR})",
         "h1": "Free Codestral API Endpoints & Rate Limits",
         "bluf": "Mistral Codestral (codestral-latest) is available on Mistral La Plateforme with 256K context, 30 RPM, and 300K TPM.",
         "desc": "Free Mistral Codestral API key setup. Rate limits, token quotas, and base URLs for coding tasks.",
@@ -1580,7 +1581,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-glm-4-flash-api": {
-        "title": "Free GLM-4 Flash API — Fast $0 Endpoints & Limits (2026)",
+        "title": f"Free GLM-4 Flash API — Fast $0 Endpoints & Limits ({YEAR})",
         "h1": "Free GLM-4 Flash API Endpoints & Rate Limits",
         "bluf": "Z.AI provides GLM-4.7-Flash and GLM-4.5-Flash completely free with up to 203K context, fast inference speeds, and an OpenAI-compatible base URL.",
         "desc": "Free GLM-4 Flash API endpoints. Rate limits, context windows, and OpenAI-compatible base URL configuration for Z.AI.",
@@ -1593,7 +1594,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-inference-providers": {
-        "title": "Free AI Inference Providers — $0 Host Comparison (2026)",
+        "title": f"Free AI Inference Providers — $0 Host Comparison ({YEAR})",
         "h1": "Free AI & LLM Inference Providers",
         "bluf": "Directory comparing verified zero-cost AI inference providers, hardware accelerators, and API gateways. Filtered to active callable API tiers by rate limits and context windows.",
         "desc": "Compare free AI and LLM inference providers. Verified rate limits, context windows, and base URLs for Google AI Studio, Groq, OpenRouter, NVIDIA NIM, and DeepInfra.",
@@ -1606,7 +1607,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-inference-api": {
-        "title": "Free Inference API — $0 OpenAI-Compatible Endpoints (2026)",
+        "title": f"Free Inference API — $0 OpenAI-Compatible Endpoints ({YEAR})",
         "h1": "Free Inference APIs & Endpoints",
         "bluf": "Verified free inference APIs supporting OpenAI-compatible chat completions. Direct developer keys with transparent credit-card badges, sub-second latency, and drop-in SDK base URLs.",
         "desc": "Directory of verified free inference APIs. Drop-in OpenAI-compatible endpoints, rate limits, and cURL examples for Groq, Google AI Studio, OpenRouter, and NVIDIA NIM.",
@@ -1619,7 +1620,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-llm-api": {
-        "title": "Free LLM API Directory — All $0 Developer Endpoints (2026)",
+        "title": f"Free LLM API Directory — All $0 Developer Endpoints ({YEAR})",
         "h1": "Free LLM API Directory: Complete $0 Endpoints",
         "bluf": "Directory of verified LLM providers offering direct, free chat and reasoning API keys for developers with zero subscription.",
         "desc": "Complete directory of free LLM APIs for developers. Compare rate limits, tokens per minute, daily caps, and context windows across all active API providers.",
@@ -1632,7 +1633,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-llm-api-no-credit-card": {
-        "title": "Free LLM API Without Credit Card — No Subscription Required (2026)",
+        "title": f"Free LLM API Without Credit Card — No Subscription Required ({YEAR})",
         "h1": "Free LLM APIs Requiring No Credit Card or Subscription",
         "bluf": "Verified LLM providers offering permanently free API keys with zero credit card and no paid subscription required at signup, including Google AI Studio, Groq, OpenRouter, and Z.AI.",
         "desc": "Verified free LLM APIs requiring no credit card or subscription at signup. Rate limits, context windows, and base URLs for card-free inference providers.",
@@ -1645,7 +1646,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-openai-compatible-api": {
-        "title": "Free OpenAI-Compatible API — Base URLs & Drop-in Keys (2026)",
+        "title": f"Free OpenAI-Compatible API — Base URLs & Drop-in Keys ({YEAR})",
         "h1": "Free OpenAI-Compatible API Endpoints & Base URLs",
         "bluf": "Verified free providers supporting the OpenAI /v1/chat/completions specification. Swap base_url and api_key directly in the OpenAI SDK, LangChain, LiteLLM, or Cursor.",
         "desc": "Free OpenAI-compatible API base URLs. Drop-in endpoints for Groq, Google AI Studio, OpenRouter, DeepInfra, and Z.AI with code examples.",
@@ -1658,7 +1659,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-keyless-api": {
-        "title": "Free Keyless LLM API — Anonymous & Zero-Auth Endpoints (2026)",
+        "title": f"Free Keyless LLM API — Anonymous & Zero-Auth Endpoints ({YEAR})",
         "h1": "Free Keyless LLM APIs: Zero Authentication Required",
         "bluf": "Keyless inference endpoints require no API key or account signup, rate-limited by IP on OVHcloud AI Endpoints.",
         "desc": "Zero-auth and keyless LLM API endpoints. Test LLMs without accounts or signup using anonymous IP-limited endpoints on OVHcloud AI Endpoints.",
@@ -1671,7 +1672,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-trial-credits": {
-        "title": "Free LLM Trial Credits — $1 to $200 Developer Credits (2026)",
+        "title": f"Free LLM Trial Credits — $1 to $200 Developer Credits ({YEAR})",
         "h1": "Free LLM API Trial Credits & Grants",
         "bluf": "High-throughput cloud and audio providers offering free trial credits ($1–$200) for testing, including NVIDIA NIM, DeepInfra, Deepgram, AssemblyAI, and Cerebras (card required).",
         "desc": "Free LLM trial credits and developer grants. Compare trial credit amounts, card requirements, and throughput on DeepInfra, NVIDIA NIM, and Cerebras.",
@@ -1684,7 +1685,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-coding-api": {
-        "title": "Free Coding LLM API — Code Generation Models & Limits (2026)",
+        "title": f"Free Coding LLM API — Code Generation Models & Limits ({YEAR})",
         "h1": "Free Coding LLM APIs & Code Generation Models",
         "bluf": "Free APIs specialized for code generation, refactoring, and agentic workflows, featuring Codestral, Qwen Coder, StarCoder2, Laguna, and MiMo-V2.6-Flash.",
         "desc": "Best free coding LLM APIs. Rate limits, context windows, and base URLs for Codestral, Qwen Coder, and code-specialized models.",
@@ -1697,7 +1698,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-vision-api": {
-        "title": "Free Vision LLM API — Multimodal Image & Text Models (2026)",
+        "title": f"Free Vision LLM API — Multimodal Image & Text Models ({YEAR})",
         "h1": "Free Vision & Multimodal LLM APIs",
         "bluf": "Free vision APIs supporting image understanding, OCR, and document analysis, including Nemotron 3.5 Super-VL, GLM-4.6V-Flash, and DeepSeek-VL2.",
         "desc": "Free vision LLM API directory. Rate limits and multimodal endpoints for Vision, VL, Omni, and GLM-4.6V models.",
@@ -1710,7 +1711,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-reasoning-api": {
-        "title": "Free Reasoning LLM API — Chain-of-Thought Models (2026)",
+        "title": f"Free Reasoning LLM API — Chain-of-Thought Models ({YEAR})",
         "h1": "Free Reasoning & Chain-of-Thought LLM APIs",
         "bluf": "Free reasoning APIs offering extended thinking and step-by-step verification, featuring DeepSeek-R1, DeepSeek-R1-Distill-Qwen-32B, Command A Reasoning, and Inkling 2 Small Free.",
         "desc": "Free reasoning and thinking LLM APIs. Rate limits, context windows, and base URLs for DeepSeek R1, QwQ, and Inkling reasoning models.",
@@ -1723,7 +1724,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-long-context-api": {
-        "title": "Free Long-Context LLM API — 128K to 1M Token Windows (2026)",
+        "title": f"Free Long-Context LLM API — 128K to 1M Token Windows ({YEAR})",
         "h1": "Free Long-Context LLM APIs (128K to 1M+ Tokens)",
         "bluf": "Free LLM APIs supporting massive context windows from 128,000 to 1,000,000+ tokens for large-codebase analysis and document synthesis.",
         "desc": "Directory of free long-context LLM APIs. Compare 128K, 256K, and 1,000,000+ token context window providers and rate limits.",
@@ -1736,7 +1737,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-cursor-api": {
-        "title": "Free API Keys for Cursor — OpenAI Base URLs & Setup (2026)",
+        "title": f"Free API Keys for Cursor — OpenAI Base URLs & Setup ({YEAR})",
         "h1": "Free API Keys for Cursor: OpenAI-Compatible Setup",
         "bluf": "Connect free high-speed LLM APIs directly to Cursor IDE using custom OpenAI Base URLs. Works with Groq, Google AI Studio, OpenRouter, and DeepInfra with zero fees.",
         "desc": "How to get free API keys for Cursor IDE. Step-by-step OpenAI base URL override instructions and verified active models.",
@@ -1749,7 +1750,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-cline-api": {
-        "title": "Free API Keys for Cline & Roo Code — Endpoints & Setup (2026)",
+        "title": f"Free API Keys for Cline & Roo Code — Endpoints & Setup ({YEAR})",
         "h1": "Free API Endpoints for Cline & Roo Code",
         "bluf": "Configure Cline and Roo Code autonomous coding agents using free OpenAI-compatible endpoints or Google AI Studio keys without paying Anthropic or OpenAI API fees.",
         "desc": "Use free LLM APIs in Cline and Roo Code. Configure OpenAI-compatible providers, set custom base URLs, and choose optimal free coding models.",
@@ -1762,7 +1763,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-claude-code-api": {
-        "title": "Free API Keys for Claude Code — Compatible Providers (2026)",
+        "title": f"Free API Keys for Claude Code — Compatible Providers ({YEAR})",
         "h1": "Free API Keys & Endpoints for Claude Code CLI",
         "bluf": "Free endpoints compatible with Claude Code CLI and agent harnesses via OpenAI-compatible proxy layers, Google Gemini adapters, or Groq fast inference.",
         "desc": "How to run Claude Code CLI with free LLM endpoints. Compatible providers, proxy setup, and verified rate limits.",
@@ -1775,7 +1776,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-stt-api": {
-        "title": "Free Speech-to-Text API — $0 Audio Transcription (2026)",
+        "title": f"Free Speech-to-Text API — $0 Audio Transcription ({YEAR})",
         "h1": "Free Speech-to-Text (STT) APIs & Audio Transcription",
         "bluf": "Free speech-to-text API endpoints for audio transcription, including Groq (Whisper Large v3 & Turbo at 2,000 requests/day), Deepgram ($200 credits), and AssemblyAI ($50 credits) with zero credit card required.",
         "desc": "Free speech-to-text API directory. Compare rate limits, audio size limits, and base URLs for Whisper, Nova-3, and Universal models without paid subscriptions.",
@@ -1789,7 +1790,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-tts-api": {
-        "title": "Free Text-to-Speech API — $0 Voice Synthesis (2026)",
+        "title": f"Free Text-to-Speech API — $0 Voice Synthesis ({YEAR})",
         "h1": "Free Text-to-Speech (TTS) APIs & Voice Synthesis",
         "bluf": "Free text-to-speech API endpoints for voice synthesis and voice agents, including Groq (CanopyLabs Orpheus) and Deepgram (Aura) with generous free allowances and no credit card required.",
         "desc": "Free text-to-speech API directory. Compare rate limits, audio quotas, and endpoints for Orpheus and Aura voice synthesis.",
@@ -1803,7 +1804,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-whisper-api": {
-        "title": "Free Whisper API — $0 Hosted OpenAI Whisper Endpoints (2026)",
+        "title": f"Free Whisper API — $0 Hosted OpenAI Whisper Endpoints ({YEAR})",
         "h1": "Free Hosted Whisper API Endpoints & Rate Limits",
         "bluf": "Free hosted OpenAI Whisper API endpoints for high-throughput speech transcription, including Groq (Whisper Large v3 & Turbo at 2,000 RPD) and Cloudflare Workers AI with zero credit card.",
         "desc": "Free hosted Whisper API endpoints. Compare audio limits, time-to-first-token, and request quotas for Whisper Large v3 on Groq and Cloudflare.",
@@ -1817,7 +1818,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-audio-api": {
-        "title": "Free Audio AI API — $0 Speech-to-Text & Voice Synthesis (2026)",
+        "title": f"Free Audio AI API — $0 Speech-to-Text & Voice Synthesis ({YEAR})",
         "h1": "Free Audio & Voice Inference APIs",
         "bluf": "Complete directory of verified free audio inference APIs covering Speech-to-Text (STT) and Text-to-Speech (TTS) across Groq, Deepgram, AssemblyAI, and Cloudflare Workers AI.",
         "desc": "Directory of free audio AI APIs. Compare free quotas, audio minutes, and endpoints for Whisper, Orpheus, Nova, and Aura.",
@@ -1831,7 +1832,7 @@ FREE_PAGES_CONFIG = {
         }
     },
     "free-decision-models": {
-        "title": "Free Decision Model API — $0 System One Endpoints (2026)",
+        "title": f"Free Decision Model API — $0 System One Endpoints ({YEAR})",
         "h1": "Free Decision Model APIs & System One Endpoints",
         "bluf": "Decision models take a state plus typed questions (noul, choice, score) and return calibrated probabilities with zero output tokens. Free routes include Google AI Studio (Gemini Decision 1 & 2), OpenRouter :free rows, Cloudflare Workers AI Clef, NVIDIA NIM Nemotron Decision, System Duo Mobius, OpenCode Zen Jev, Braintrust Jev, Liquid AI d1, and OVHcloud clef-flash.",
         "desc": "Free decision model (System One / Decisions API) endpoints. Rate limits, context windows, and base URLs for Gemini Decision, Clef, Nemotron Decision, Jev, Mobius, and Perplexity Decider.",

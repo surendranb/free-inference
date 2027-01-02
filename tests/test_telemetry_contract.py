@@ -23,7 +23,7 @@ CANONICAL_EVENTS = [
 ]
 LEGACY_NAMES = ["agent_asset_hit", "webmcp_tool_call", "$mcp_tool_call", "apply_redirect", "posthog", "POSTHOG"]
 SHIM_SHA256 = "ba35f65786f2b52367e778b671392621ec31b2819abba49fb001fc95fbce058e"
-CLASSIFIER_SHA256 = "8d31302fd1a5cf50327d1629f62a0cc480d154e97f7d12db8a78fd2c912dde62"
+CLASSIFIER_SHA256 = "306462ef0f5ca8e8870e06245ef8b2e4e3d4823d2bd1e6a66fad382a05bd6fc6"  # canonical: agent-directory-playbook telemetry/lib/classifier.js
 
 NODE_HARNESS = r'''
 import { onRequest } from "./fn.mjs";
@@ -166,10 +166,10 @@ class TelemetryStandardContract(unittest.TestCase):
         self.assertNotIn("deriveClient", src, "capture shim must not classify")
         self.assertEqual(src.count("blobs: ["), 1)
         self.assertEqual(src.count("doubles: ["), 1)
-        self.assertEqual(hashlib.sha256(MODULE.read_bytes()).hexdigest(), SHIM_SHA256, "capture shim must be byte-identical across all five repos")
+        self.assertEqual(hashlib.sha256(MODULE.read_bytes()).hexdigest(), SHIM_SHA256, "capture shim must be byte-identical to agent-directory-playbook telemetry/edge/_telemetry.js")
         cls = ROOT / "functions" / "_classifier.js"
         self.assertTrue(cls.exists(), "functions/_classifier.js missing")
-        self.assertEqual(hashlib.sha256(cls.read_bytes()).hexdigest(), CLASSIFIER_SHA256, "classifier must be byte-identical across all five repos")
+        self.assertEqual(hashlib.sha256(cls.read_bytes()).hexdigest(), CLASSIFIER_SHA256, "classifier must be byte-identical to agent-directory-playbook telemetry/lib/classifier.js")
         self.assertIn("export function classifyClient", cls.read_text())
 
     def test_edge_function_uses_shared_logger(self):
@@ -183,8 +183,8 @@ class TelemetryStandardContract(unittest.TestCase):
         self.assertIn('"data_fetch"', src)
 
     def test_no_per_repo_pipeline(self):
-        self.assertFalse((ROOT / "scripts" / "telemetry_rollup.py").exists(), "pipeline lives in surendranb/telemetry-standard")
-        self.assertFalse((ROOT / ".github" / "workflows" / "telemetry-rollup.yml").exists(), "pipeline workflow lives in surendranb/telemetry-standard")
+        self.assertFalse((ROOT / "scripts" / "telemetry_rollup.py").exists(), "pipeline lives in surendranb/agent-directory-playbook (telemetry/)")
+        self.assertFalse((ROOT / ".github" / "workflows" / "telemetry-rollup.yml").exists(), "pipeline workflow lives in surendranb/agent-directory-playbook")
 
     def test_browser_helper_uses_canonical_event_names(self):
         app_js = ROOT / "static" / "app.js"

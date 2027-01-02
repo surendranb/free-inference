@@ -5,3 +5,4 @@ dist/
 .wrangler/
 *.bak
 data/probe_failures.json
+.agent-directory-playbook/

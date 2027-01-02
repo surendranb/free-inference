@@ -1,10 +1,11 @@
 // Canonical Telemetry Standard v1 classifier (single source of truth).
 // Mirrored 1:1 by lib/classifier.py; both are verified against fixtures/classifier_golden.json.
 // Pure function of raw capture fields (ua, client_name, ip, host, verified_bot_category).
-// Identity is not a UA string: a UA-claimed crawler is only believed when the client IP is inside
-// that operator's published ranges (lib/crawler_ranges.json) or CF verifiedBotCategory is set.
-// Anything else claiming a known crawler is filed as audience="spoofed" and classified by its
-// remaining (true) behaviour.
+// Identity is not a UA string, but the default is to believe what the UA claims: a crawler/agent
+// claim is demoted to audience="spoofed" ONLY on positive evidence — the client IP is outside that
+// operator's published ranges (lib/crawler_ranges.json), Cloudflare did not verify the request, and
+// the ASN is a hosting/datacenter ASN. Residential out-of-range claims and operators with no
+// published list are believed.
 
 export const AUDIENCE_VALUES = ["human", "assistant", "indexer", "internal", "unknown", "spoofed"];
 export const CLIENT_CLASSES = ["browser", "agent", "cli", "bot"];
@@ -110,7 +111,12 @@ export const BROWSER_MARKERS = [
   ["firefox", "firefox"], ["fxios", "firefox"], ["safari", "safari"],
 ];
 
-export const IP_VERIFICATION_VALUES = ["verified_crawler", "spoofed_crawler", "unverified"];
+// Data-centre / cloud / VPN / proxy networks (positive spoof evidence when the IP is out of range).
+export const HOSTING_ASN_RE = /alibaba|\bamazon\b|amazon technologies|amazon data services|\baws\b|google llc|google cloud|microsoft|oracle|digitalocean|ovh|hetzner|vultr|linode|akamai|cloudflare|fastly|tencent|byteplus|bytedance|web2objects|aceville|\bm247\b|hostroyale|servers\.com|contabo|leaseweb|scaleway|upcloud|equinix|datacenter|data center|\bhosting\b|colocation|\bvps\b|\bcdn\b|proxy|\bvpn\b|bright data|zyte|oxylabs|beijing volcano|internet utilities|code200|uab code|collyer quay|buyvm|frantech|packethub|choopa|quadranet|psychz|mullvad|datacamp|hostinger|ionos|netcup|servarica|layerstack|cloudcone|racknerd/i;
+
+export function isHostingAsn(as_org = "") {
+  return Boolean(as_org && HOSTING_ASN_RE.test(String(as_org)));
+}
 
 // --- verified-crawler IP registry -----------------------------------------
 // lib/crawler_ranges.json is the source of truth; the block below is regenerated from it by
@@ -212,29 +218,25 @@ function registry() {
   return _compiled;
 }
 
-export function crawlerVerdict(ua = "", ip = "", verified_bot_category = "") {
+export function crawlerVerdict(ua = "", ip = "", verified_bot_category = "", as_org = "") {
   const reg = registry();
   const u = (ua === undefined || ua === null ? "" : String(ua)).toLowerCase();
   for (const c of reg.claims) {
-    if (u.includes(c.pattern)) {
-      const addr = parseIp(ip);
-      if (addr) {
-        for (const net of reg.networks.get(c.id) || []) {
-          if (net.v === addr.v && addr.n >= net.start && addr.n <= net.end) {
-            return { verdict: "verified_crawler", claimed_crawler: c.name, operator: c.operator, source: "ip_range", pattern: c.pattern };
-          }
-        }
-      }
-      if (verified_bot_category && String(verified_bot_category).trim()) {
-        return { verdict: "verified_crawler", claimed_crawler: c.name, operator: c.operator, source: "cf_verified_bot", pattern: c.pattern };
-      }
-      if (!addr) {
-        return { verdict: "unverified", claimed_crawler: c.name, operator: c.operator, source: "", pattern: c.pattern };
-      }
-      return { verdict: "spoofed_crawler", claimed_crawler: c.name, operator: c.operator, source: "", pattern: c.pattern };
+    if (!u.includes(c.pattern)) continue;
+    if (verified_bot_category && String(verified_bot_category).trim()) {
+      return { verdict: "believed", claimed_crawler: c.name, pattern: c.pattern };
     }
+    const addr = parseIp(ip);
+    if (!addr) return { verdict: "believed", claimed_crawler: c.name, pattern: c.pattern };
+    for (const net of reg.networks.get(c.id) || []) {
+      if (net.v === addr.v && addr.n >= net.start && addr.n <= net.end) {
+        return { verdict: "believed", claimed_crawler: c.name, pattern: c.pattern };
+      }
+    }
+    if (isHostingAsn(as_org)) return { verdict: "spoofed", claimed_crawler: c.name, pattern: c.pattern, operator: c.operator || "" };
+    return { verdict: "believed", claimed_crawler: c.name, pattern: c.pattern };
   }
-  return { verdict: "unverified", claimed_crawler: "", operator: "", source: "", pattern: "" };
+  return { verdict: "believed", claimed_crawler: "", pattern: "" };
 }
 
 function classifyRules(u, ip, client_name) {
@@ -272,19 +274,16 @@ function classifyRules(u, ip, client_name) {
   return { audience: "unknown", client_class: "bot", client_family: "other", harness: "Unknown" };
 }
 
-export function classifyClient(ua = "", client_name = "", ip = "", host = "", verified_bot_category = "") {
+export function classifyClient(ua = "", client_name = "", ip = "", host = "", verified_bot_category = "", as_org = "") {
   const rawUa = ua === undefined || ua === null ? "" : String(ua);
   const u = `${rawUa} ${client_name || ""}`.toLowerCase();
 
   const res = classifyRules(u, ip, client_name || "");
-  const verdict = crawlerVerdict(rawUa, ip, verified_bot_category);
-  res.ip_verification = verdict.verdict;
-  res.claimed_crawler = verdict.claimed_crawler;
-  res.verification_source = verdict.source;
+  const verdict = crawlerVerdict(rawUa, ip, verified_bot_category, as_org);
 
-  if (verdict.verdict === "spoofed_crawler" && res.audience !== "internal") {
+  if (verdict.verdict === "spoofed" && res.audience !== "internal") {
     let masked = rawUa.toLowerCase().split(verdict.pattern).join(" ");
-    for (const tok of verdict.operator.toLowerCase().split(/[^a-z0-9]+/)) {
+    for (const tok of (verdict.operator || "").toLowerCase().split(/[^a-z0-9]+/)) {
       if (tok.length >= 4) masked = masked.split(tok).join(" ");
     }
     const truth = classifyRules(masked + " ", ip, "");

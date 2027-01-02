@@ -53,7 +53,7 @@ async function sendGaHit(req, pathname, eventName, fileType, tid) {
     const country = req.headers.get("cf-ipcountry") || "unknown";
     const asnOrg = (req.cf && req.cf.asOrganization) ? req.cf.asOrganization : "unknown";
     const ip = req.headers.get("cf-connecting-ip") || "anonymous";
-    const derived = classifyClient(ua, "", ip, "", (req.cf && req.cf.verifiedBotCategory) || "");
+    const derived = classifyClient(ua, "", ip, "", (req.cf && req.cf.verifiedBotCategory) || "", (req.cf && req.cf.asOrganization) || "");
     let hash = 0;
     const str = ip + ua;
     for (let i = 0; i < str.length; i++) {
@@ -109,7 +109,8 @@ export async function onRequest(context) {
         res,
       });
       const derived = classifyClient(req.headers.get("user-agent") || "", "",
-        req.headers.get("cf-connecting-ip") || "", "", (req.cf && req.cf.verifiedBotCategory) || "");
+        req.headers.get("cf-connecting-ip") || "", "", (req.cf && req.cf.verifiedBotCategory) || "",
+        (req.cf && req.cf.asOrganization) || "");
       const shouldGa = ga && res
         && (spec.event === "data_fetch" || (spec.event === "page_view" && derived.client_class !== "browser"));
       if (shouldGa && typeof context.waitUntil === "function") {

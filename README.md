@@ -70,7 +70,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | [Speka](https://speka.me) | api_key | Trial credits | deepseek-ai/deepseek-v4-flash, deepseek-ai/deepseek-v4-pro, nvidia/nemotron-3-super-120b-a12b, nvidia/nemotron-3-nano-30b-a3b, nvidia/llama-3.3-nemotron-super-49b-v1.5, nvidia/nvidia-nemotron-nano-9b-v2, +21 more | Speka provides a $1 lifetime usage credit upon signup with a rate limit of 2 RPM without requiring a credit card. |
 | [Synap by Linkrra](https://synap402.com/ai/account.html) | api_key | Rate-limited free | qwen3-coder-30b | Synap provides a no-card free tier for qwen3-coder-30b through an OpenAI-compatible API, granting 100,000 tokens and 50 requests on the first day, then 30,000 tokens and 25 requests per day, upon Google, GitHub or email sign-in. |
 | [Trae (ByteDance)](https://www.trae.ai/pricing) | bundled | Rate-limited free | Auto mode | Free tier provides Auto mode with a limited allowance and 5,000 monthly autocompletions. No payment method required. |
-| [v0 (Vercel)](https://v0.app/docs/pricing) | bundled | Rate-limited free (Free Trial) | GPT-6 Luna, GPT-6.1 Sol, GPT-6 Astra | New users who sign up under the one-time Free credit offer receive $5 once per user, and the Free plan includes a daily message limit of 7 messages. |
+| [v0 (Vercel)](https://v0.app/docs/pricing) | bundled | Rate-limited free (Free Trial) | GPT-6 Luna, GPT-6.2 Sol, GPT-6.3 Astra | New users who sign up under the one-time Free credit offer receive $5 once per user, and the Free plan includes a daily message limit of 7 messages. |
 | [Windsurf](https://docs.windsurf.com/windsurf/accounts/usage) | bundled | Rate-limited free | SWE-2 Flash, SWE-2, SWE-2.1 | Transitioned to a usage-based daily and weekly allowance quota system in March 2026. |
 | [Z.AI (Zhipu)](https://z.ai) | api_key | Rate-limited free | GLM-4.7-Flash, GLM-4.5-Flash, GLM-4.6V-Flash | Z.AI offers free API access to flash-tier models without requiring a credit card. |
 | [System Duo](https://app.vllm-sr.ai/) | api_key | Rate-limited free | vllm-sr/auto | System Duo is vLLM-SR's free decision-model API: a one-click API key with no account and no credit card, 20 RPM / 60K TPM / 756K RPD for research use. Mobius models speak the System One protocol at POST /v1/systemone or /v1/decisions. |
@@ -102,9 +102,9 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| qwen3.8-max | $0 (1 million tokens free quota) | 1M | Not published | Not published | Not published | Not published | 2027-01-02 |
-| qwen3.8-flash | $0 (1 million tokens free quota) | 1M | Not published | Not published | Not published | Not published | 2027-01-02 |
-| qwen3.7-plus | $0 (1 million tokens free quota) | 1M | Not published | Not published | Not published | Not published | 2027-01-02 |
+| qwen3.8-max | $0 (1 million tokens free quota) | 1000000 | Not published | Not published | Not published | Not published | 2027-01-02 |
+| qwen3.8-flash | $0 (1 million tokens free quota) | 1000000 | Not published | Not published | Not published | Not published | 2027-01-02 |
+| qwen3.7-plus | $0 (1 million tokens free quota) | 1000000 | Not published | Not published | Not published | Not published | 2027-01-02 |
 | qwen4-max | $0 (1 million tokens free quota) | 1M | Not published | Not published | Not published | Not published | 2027-01-02 |
 | wan2.7-image | $0 (50 images free quota) | 8K | Not published | Not published | Not published | Not published | 2027-01-02 |
 
@@ -181,9 +181,9 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| inkling-2-small | $0 ($5 trial credits) | 64K | 15 | 30K uncached / 150K total | Not published | 1M | 2027-01-02 |
-| gpt-oss-120b | $0 ($5 trial credits) | 65k | 5 | 30K uncached / 90K total | Not published | 1M | 2027-01-02 |
-| qwen-3.8-27b | $0 ($5 trial credits) | 64k | 300 | 150K uncached / 750K total | Not published | Not published | 2027-01-02 |
+| inkling-2-small | $0 ($5 trial credits) | 64K | 15 | 30K | Not published | 1M | 2027-01-02 |
+| gpt-oss-120b | $0 ($5 trial credits) | 65K | 5 | 30K | Not published | 1M | 2027-01-02 |
+| qwen-3.8-27b | $0 ($5 trial credits) | 64K | 300 | 150K | Not published | Not published | 2027-01-02 |
 
 ### Cloudflare Workers AI
 
@@ -200,23 +200,23 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Command A+ | $0 | 128k | 20 req / min | Not published | Not published | Not published | 2027-01-02 |
-| Command A Reasoning | $0 | 256k | 20 req / min | Not published | Not published | Not published | 2027-01-02 |
-| Command A Translate | $0 | 8K | 20 req / min | Not published | Not published | Not published | 2027-01-02 |
-| Command A Vision | $0 | 128K | 20 req / min | Not published | Not published | Not published | 2027-01-02 |
-| Command A | $0 | 256k | 20 req / min | Not published | Not published | Not published | 2027-01-02 |
-| Command R+ | $0 | 128k | 20 req / min | Not published | Not published | Not published | 2027-01-02 |
-| Command R | $0 | 128k | 20 req / min | Not published | Not published | Not published | 2027-01-02 |
-| Command R7B | $0 | 128k | 20 req / min | Not published | Not published | Not published | 2027-01-02 |
-| North Mini Code | $0 | 256k | 20 req / min | Not published | Not published | Not published | 2027-01-02 |
+| Command A+ | $0 | 128k | 20 | Not published | 1,000 | Not published | 2027-01-02 |
+| Command A Reasoning | $0 | 256k | 20 | Not published | 1,000 | Not published | 2027-01-02 |
+| Command A Translate | $0 | 8k | 20 | Not published | 1,000 | Not published | 2027-01-02 |
+| Command A Vision | $0 | 128k | 20 | Not published | 1,000 | Not published | 2027-01-02 |
+| Command A | $0 | 256k | 20 | Not published | 1,000 | Not published | 2027-01-02 |
+| Command R+ | $0 | 128k | 20 | Not published | 1,000 | Not published | 2027-01-02 |
+| Command R | $0 | 128k | 20 | Not published | 1,000 | Not published | 2027-01-02 |
+| Command R7B | $0 | 128k | 20 | Not published | 1,000 | Not published | 2027-01-02 |
+| North Mini Code | $0 | 256k | 20 | Not published | 1,000 | Not published | 2027-01-02 |
 
 ### Cursor (Hobby)
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Grok 4.7 | $0 | 500k | 9000 | 50M | Not published | Not published | 2027-01-02 |
-| Grok 4.6 | $0 | 500k | 9000 | 50M | Not published | Not published | 2027-01-02 |
-| Grok 4.5 | $0 | 500k | 9000 | 50M | Not published | Not published | 2027-01-02 |
+| Grok 4.7 | $0 | 500k | Not published | Not published | Not published | Not published | 2027-01-02 |
+| Grok 4.6 | $0 | 500k | Not published | Not published | Not published | Not published | 2027-01-02 |
+| Grok 4.5 | $0 | 500k | Not published | Not published | Not published | Not published | 2027-01-02 |
 | Composer 2.5 | $0 | Not published | Not published | Not published | Not published | Not published | 2027-01-02 |
 
 ### Deepgram
@@ -314,16 +314,16 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| canopylabs/orpheus-arabic-saudi | $0 | 4,000 | 10 | 1.2K | 100 | 3.6K | 2027-01-02 |
-| canopylabs/orpheus-v1-english | $0 | 4,000 | 10 | 1.2K | 100 | 3.6K | 2027-01-02 |
+| canopylabs/orpheus-arabic-saudi | $0 | 4000 | 10 | 1.2K | 100 | 3.6K | 2027-01-02 |
+| canopylabs/orpheus-v1-english | $0 | 4000 | 10 | 1.2K | 100 | 3.6K | 2027-01-02 |
 | meta-llama/llama-prompt-guard-2-22m | $0 | 512 | 10 | 15K | 100 | 500K | 2027-01-02 |
 | meta-llama/llama-prompt-guard-2-86m | $0 | 512 | 10 | 15K | 100 | 500K | 2027-01-02 |
-| openai/gpt-oss-120b | $0 | 131,072 | 10 | 8K | 100 | 200K | 2027-01-02 |
-| openai/gpt-oss-20b | $0 | 131,072 | 10 | 8K | 100 | 200K | 2027-01-02 |
-| openai/gpt-oss-safeguard-20b | $0 | 131,072 | 3 | 2K | 100 | 200K | 2027-01-02 |
-| qwen/qwen3.8-27b | $0 | 131,072 | 10 | 8K | 100 | 200K | 2027-01-02 |
-| whisper-large-v3 | $0 | 100MB audio | 10 | 1.8K ASH | 100 | 7.2K ASD | 2027-01-02 |
-| whisper-large-v3-turbo | $0 | 100MB audio | 10 | 1.8K ASH | 100 | 7.2K ASD | 2027-01-02 |
+| openai/gpt-oss-120b | $0 | 131072 | 10 | 8K | 100 | 200K | 2027-01-02 |
+| openai/gpt-oss-20b | $0 | 131072 | 10 | 8K | 100 | 200K | 2027-01-02 |
+| openai/gpt-oss-safeguard-20b | $0 | 131072 | 3 | 2K | 100 | 200K | 2027-01-02 |
+| qwen/qwen3.8-27b | $0 | 131072 | 10 | 8K | 100 | 200K | 2027-01-02 |
+| whisper-large-v3 | $0 | 100MB audio | 10 | Not published | 100 | Not published | 2027-01-02 |
+| whisper-large-v3-turbo | $0 | 100MB audio | 10 | Not published | 100 | Not published | 2027-01-02 |
 
 ### Hugging Face Spaces
 
@@ -405,7 +405,7 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lovable Agent (Build/Chat) | $0 | Not published | Not published | Not published | 5 daily build credits (capped at 30/month on Free plan) | Included daily chat allowance | 2027-01-02 |
+| Lovable Agent (Build/Chat) | $0 | Not published | Not published | Not published | 5 daily build credits, up to 30 per month on Free plan | Included daily chat allowance | 2027-01-02 |
 
 ### Mistral La Plateforme
 
@@ -701,8 +701,8 @@ Free AI & LLM inference you can build with: an API key, a CLI login, or inferenc
 | Model | Cost | Context | RPM | TPM | RPD | Day tokens | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GPT-6 Luna | $0 | Not published | Not published | Not published | 7 messages | Not published | 2027-01-02 |
-| GPT-6.1 Sol | $0 | Not published | Not published | Not published | 7 messages | Not published | 2027-01-02 |
-| GPT-6 Astra | $0 | Not published | Not published | Not published | 7 messages | Not published | 2027-01-02 |
+| GPT-6.2 Sol | $0 | Not published | Not published | Not published | 7 messages | Not published | 2027-01-02 |
+| GPT-6.3 Astra | $0 | Not published | Not published | Not published | 7 messages | Not published | 2027-01-02 |
 
 ### Windsurf
 

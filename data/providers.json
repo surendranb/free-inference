@@ -240,8 +240,8 @@
         {
           "name": "qwen3.8-max",
           "cost": "$0 (1 million tokens free quota)",
-          "context": "1M",
-          "context_tokens": 1048576,
+          "context": "1000000",
+          "context_tokens": 1000000,
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
@@ -252,8 +252,8 @@
         {
           "name": "qwen3.8-flash",
           "cost": "$0 (1 million tokens free quota)",
-          "context": "1M",
-          "context_tokens": 1048576,
+          "context": "1000000",
+          "context_tokens": 1000000,
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
@@ -264,8 +264,8 @@
         {
           "name": "qwen3.7-plus",
           "cost": "$0 (1 million tokens free quota)",
-          "context": "1M",
-          "context_tokens": 1048576,
+          "context": "1000000",
+          "context_tokens": 1000000,
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
@@ -471,7 +471,7 @@
       "card_required": false,
       "status": "active",
       "failure_streak": 0,
-      "unverified_streak": 0
+      "unverified_streak": 1
     },
     {
       "name": "Antigravity CLI (Google)",
@@ -909,7 +909,7 @@
           "context_tokens": 65536,
           "modality": "vision",
           "rpm": "15",
-          "tpm": "30K uncached / 150K total",
+          "tpm": "30K",
           "rpd": "Not published",
           "tpd": "1M",
           "verified": "2027-01-02"
@@ -917,11 +917,11 @@
         {
           "name": "gpt-oss-120b",
           "cost": "$0 ($5 trial credits)",
-          "context": "65k",
+          "context": "65K",
           "context_tokens": 65000,
           "modality": "chat",
           "rpm": "5",
-          "tpm": "30K uncached / 90K total",
+          "tpm": "30K",
           "rpd": "Not published",
           "tpd": "1M",
           "verified": "2027-01-02"
@@ -929,11 +929,11 @@
         {
           "name": "qwen-3.8-27b",
           "cost": "$0 ($5 trial credits)",
-          "context": "64k",
+          "context": "64K",
           "context_tokens": 65536,
           "modality": "vision",
           "rpm": "300",
-          "tpm": "150K uncached / 750K total",
+          "tpm": "150K",
           "rpd": "Not published",
           "tpd": "Not published",
           "verified": "2027-01-02"
@@ -1059,9 +1059,9 @@
           "context": "128k",
           "context_tokens": 131072,
           "modality": "chat",
-          "rpm": "20 req / min",
+          "rpm": "20",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "1,000",
           "tpd": "Not published",
           "verified": "2027-01-02"
         },
@@ -1071,33 +1071,33 @@
           "context": "256k",
           "context_tokens": 262144,
           "modality": "reasoning",
-          "rpm": "20 req / min",
+          "rpm": "20",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "1,000",
           "tpd": "Not published",
           "verified": "2027-01-02"
         },
         {
           "name": "Command A Translate",
           "cost": "$0",
-          "context": "8K",
+          "context": "8k",
           "context_tokens": 8192,
           "modality": "chat",
-          "rpm": "20 req / min",
+          "rpm": "20",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "1,000",
           "tpd": "Not published",
           "verified": "2027-01-02"
         },
         {
           "name": "Command A Vision",
           "cost": "$0",
-          "context": "128K",
+          "context": "128k",
           "context_tokens": 131072,
           "modality": "vision",
-          "rpm": "20 req / min",
+          "rpm": "20",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "1,000",
           "tpd": "Not published",
           "verified": "2027-01-02"
         },
@@ -1107,9 +1107,9 @@
           "context": "256k",
           "context_tokens": 262144,
           "modality": "chat",
-          "rpm": "20 req / min",
+          "rpm": "20",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "1,000",
           "tpd": "Not published",
           "verified": "2027-01-02"
         },
@@ -1119,9 +1119,9 @@
           "context": "128k",
           "context_tokens": 131072,
           "modality": "chat",
-          "rpm": "20 req / min",
+          "rpm": "20",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "1,000",
           "tpd": "Not published",
           "verified": "2027-01-02"
         },
@@ -1131,9 +1131,9 @@
           "context": "128k",
           "context_tokens": 131072,
           "modality": "chat",
-          "rpm": "20 req / min",
+          "rpm": "20",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "1,000",
           "tpd": "Not published",
           "verified": "2027-01-02"
         },
@@ -1143,9 +1143,9 @@
           "context": "128k",
           "context_tokens": 131072,
           "modality": "chat",
-          "rpm": "20 req / min",
+          "rpm": "20",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "1,000",
           "tpd": "Not published",
           "verified": "2027-01-02"
         },
@@ -1155,9 +1155,9 @@
           "context": "256k",
           "context_tokens": 262144,
           "modality": "code",
-          "rpm": "20 req / min",
+          "rpm": "20",
           "tpm": "Not published",
-          "rpd": "Not published",
+          "rpd": "1,000",
           "tpd": "Not published",
           "verified": "2027-01-02"
         }
@@ -1183,8 +1183,8 @@
           "context": "500k",
           "context_tokens": 500000,
           "modality": "chat",
-          "rpm": "9000",
-          "tpm": "50M",
+          "rpm": "Not published",
+          "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
           "verified": "2027-01-02"
@@ -1195,8 +1195,8 @@
           "context": "500k",
           "context_tokens": 500000,
           "modality": "chat",
-          "rpm": "9000",
-          "tpm": "50M",
+          "rpm": "Not published",
+          "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
           "verified": "2027-01-02"
@@ -1207,8 +1207,8 @@
           "context": "500k",
           "context_tokens": 500000,
           "modality": "chat",
-          "rpm": "9000",
-          "tpm": "50M",
+          "rpm": "Not published",
+          "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
           "verified": "2027-01-02"
@@ -1935,7 +1935,7 @@
         {
           "name": "canopylabs/orpheus-arabic-saudi",
           "cost": "$0",
-          "context": "4,000",
+          "context": "4000",
           "context_tokens": 4000,
           "modality": "tts",
           "rpm": "10",
@@ -1947,7 +1947,7 @@
         {
           "name": "canopylabs/orpheus-v1-english",
           "cost": "$0",
-          "context": "4,000",
+          "context": "4000",
           "context_tokens": 4000,
           "modality": "tts",
           "rpm": "10",
@@ -1983,7 +1983,7 @@
         {
           "name": "openai/gpt-oss-120b",
           "cost": "$0",
-          "context": "131,072",
+          "context": "131072",
           "context_tokens": 131072,
           "modality": "chat",
           "rpm": "10",
@@ -1995,7 +1995,7 @@
         {
           "name": "openai/gpt-oss-20b",
           "cost": "$0",
-          "context": "131,072",
+          "context": "131072",
           "context_tokens": 131072,
           "modality": "chat",
           "rpm": "10",
@@ -2007,7 +2007,7 @@
         {
           "name": "openai/gpt-oss-safeguard-20b",
           "cost": "$0",
-          "context": "131,072",
+          "context": "131072",
           "context_tokens": 131072,
           "modality": "moderation",
           "rpm": "3",
@@ -2019,7 +2019,7 @@
         {
           "name": "qwen/qwen3.8-27b",
           "cost": "$0",
-          "context": "131,072",
+          "context": "131072",
           "context_tokens": 131072,
           "modality": "chat",
           "rpm": "10",
@@ -2035,9 +2035,9 @@
           "context_tokens": null,
           "modality": "stt",
           "rpm": "10",
-          "tpm": "1.8K ASH",
+          "tpm": "Not published",
           "rpd": "100",
-          "tpd": "7.2K ASD",
+          "tpd": "Not published",
           "verified": "2027-01-02"
         },
         {
@@ -2047,9 +2047,9 @@
           "context_tokens": null,
           "modality": "stt",
           "rpm": "10",
-          "tpm": "1.8K ASH",
+          "tpm": "Not published",
           "rpd": "100",
-          "tpd": "7.2K ASD",
+          "tpd": "Not published",
           "verified": "2027-01-02"
         }
       ],
@@ -2711,7 +2711,7 @@
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "5 daily build credits (capped at 30/month on Free plan)",
+          "rpd": "5 daily build credits, up to 30 per month on Free plan",
           "tpd": "Included daily chat allowance",
           "verified": "2027-01-02"
         }
@@ -5495,7 +5495,7 @@
           "verified": "2027-01-02"
         },
         {
-          "name": "GPT-6.1 Sol",
+          "name": "GPT-6.2 Sol",
           "cost": "$0",
           "context": "Not published",
           "context_tokens": null,
@@ -5507,7 +5507,7 @@
           "verified": "2027-01-02"
         },
         {
-          "name": "GPT-6 Astra",
+          "name": "GPT-6.3 Astra",
           "cost": "$0",
           "context": "Not published",
           "context_tokens": null,
@@ -5579,7 +5579,7 @@
       "access_method": "bundled",
       "artifact": "code",
       "channel": "web",
-      "card_required": true,
+      "card_required": false,
       "status": "active",
       "failure_streak": 0,
       "unverified_streak": 0

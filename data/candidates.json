@@ -25,7 +25,7 @@
       "is_valid_free_tier": false,
       "provider_name": "QVAC",
       "free_tier_type": "None",
-      "summary": "QVAC is a local LLM runner and HTTP server SDK rather than a cloud-hosted API provider offering free developer tiers. It runs models locally on the user's hardware."
+      "summary": "QVAC is a local LLM inference server and tool runner (via local CLI and plugins) rather than a hosted cloud API provider, meaning it runs on the user's own hardware and does not offer a free hosted developer API tier."
     }
   },
   {
@@ -54,7 +54,7 @@
       "is_valid_free_tier": false,
       "provider_name": "QVAC",
       "free_tier_type": "None",
-      "summary": "QVAC is a local LLM runner and HTTP server SDK rather than a cloud-hosted API provider offering free developer tiers. It runs models locally on the user's hardware."
+      "summary": "QVAC is a local LLM inference server and tool runner (via local CLI and plugins) rather than a hosted cloud API provider, meaning it runs on the user's own hardware and does not offer a free hosted developer API tier."
     }
   },
   {
@@ -83,7 +83,7 @@
       "is_valid_free_tier": false,
       "provider_name": "QVAC",
       "free_tier_type": "None",
-      "summary": "QVAC is a local LLM runner and HTTP server SDK rather than a cloud-hosted API provider offering free developer tiers. It runs models locally on the user's hardware."
+      "summary": "QVAC is a local LLM inference server and tool runner (via local CLI and plugins) rather than a hosted cloud API provider, meaning it runs on the user's own hardware and does not offer a free hosted developer API tier."
     }
   },
   {
@@ -112,7 +112,7 @@
       "is_valid_free_tier": false,
       "provider_name": "QVAC",
       "free_tier_type": "None",
-      "summary": "QVAC is a local LLM runner and HTTP server SDK rather than a cloud-hosted API provider offering free developer tiers. It runs models locally on the user's hardware."
+      "summary": "QVAC is a local LLM inference server and tool runner (via local CLI and plugins) rather than a hosted cloud API provider, meaning it runs on the user's own hardware and does not offer a free hosted developer API tier."
     }
   },
   {
@@ -141,7 +141,7 @@
       "is_valid_free_tier": false,
       "provider_name": "QVAC",
       "free_tier_type": "None",
-      "summary": "QVAC is a local LLM runner and HTTP server SDK rather than a cloud-hosted API provider offering free developer tiers. It runs models locally on the user's hardware."
+      "summary": "QVAC is a local LLM inference server and tool runner (via local CLI and plugins) rather than a hosted cloud API provider, meaning it runs on the user's own hardware and does not offer a free hosted developer API tier."
     }
   },
   {
@@ -170,7 +170,7 @@
       "is_valid_free_tier": false,
       "provider_name": "QVAC",
       "free_tier_type": "None",
-      "summary": "QVAC is a local LLM runner and HTTP server SDK rather than a cloud-hosted API provider offering free developer tiers. It runs models locally on the user's hardware."
+      "summary": "QVAC is a local LLM inference server and tool runner (via local CLI and plugins) rather than a hosted cloud API provider, meaning it runs on the user's own hardware and does not offer a free hosted developer API tier."
     }
   },
   {
@@ -200,7 +200,7 @@
       "is_valid_free_tier": false,
       "provider_name": "Agnes AI",
       "free_tier_type": "None",
-      "summary": "The provided documentation details the API overview, core capabilities, base URL, and authentication methods for Agnes AI, but does not contain any mention of a free tier, trial credits, or rate-limited free API access."
+      "summary": "The provided documentation for Agnes AI outlines their multimodal model APIs, base URLs, authentication methods, and OpenAI-compatible interfaces, but it contains no mention of a free tier, trial credits, or a rate-limited free option for developers."
     }
   },
   {
@@ -230,7 +230,7 @@
       "is_valid_free_tier": false,
       "provider_name": "Agnes AI",
       "free_tier_type": "None",
-      "summary": "The provided documentation details the API overview, core capabilities, base URL, and authentication methods for Agnes AI, but does not contain any mention of a free tier, trial credits, or rate-limited free API access."
+      "summary": "The provided documentation for Agnes AI outlines their multimodal model APIs, base URLs, authentication methods, and OpenAI-compatible interfaces, but it contains no mention of a free tier, trial credits, or a rate-limited free option for developers."
     }
   },
   {
@@ -259,7 +259,7 @@
       "is_valid_free_tier": false,
       "provider_name": "Poe",
       "free_tier_type": "None",
-      "summary": "Poe allows users to use their existing Poe subscription points with the API at no additional cost, but it does not offer a standalone free API tier or trial credits for developers without a paid subscription."
+      "summary": "Poe provides access to AI models through an OpenAI-compatible API using existing Poe subscription points. It does not offer a free developer API tier; users must have an active paid subscription or add-on points."
     }
   },
   {
@@ -289,7 +289,7 @@
       "is_valid_free_tier": false,
       "provider_name": "Poe",
       "free_tier_type": "None",
-      "summary": "Poe allows users to use their existing Poe subscription points with the API at no additional cost, but it does not offer a standalone free API tier or trial credits for developers without a paid subscription."
+      "summary": "Poe provides access to AI models through an OpenAI-compatible API using existing Poe subscription points. It does not offer a free developer API tier; users must have an active paid subscription or add-on points."
     }
   },
   {

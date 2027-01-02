@@ -240,8 +240,8 @@
         {
           "name": "qwen3.8-max",
           "cost": "$0 (1 million tokens free quota)",
-          "context": "1000000",
-          "context_tokens": 1000000,
+          "context": "1M",
+          "context_tokens": 1048576,
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
@@ -252,8 +252,8 @@
         {
           "name": "qwen3.8-flash",
           "cost": "$0 (1 million tokens free quota)",
-          "context": "1000000",
-          "context_tokens": 1000000,
+          "context": "1M",
+          "context_tokens": 1048576,
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
@@ -264,8 +264,8 @@
         {
           "name": "qwen3.7-plus",
           "cost": "$0 (1 million tokens free quota)",
-          "context": "1000000",
-          "context_tokens": 1000000,
+          "context": "1M",
+          "context_tokens": 1048576,
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
@@ -471,7 +471,7 @@
       "card_required": false,
       "status": "active",
       "failure_streak": 0,
-      "unverified_streak": 1
+      "unverified_streak": 2
     },
     {
       "name": "Antigravity CLI (Google)",
@@ -554,7 +554,7 @@
           "context": "Not published",
           "context_tokens": null,
           "modality": "stt",
-          "rpm": "Not published",
+          "rpm": "5 parallel transcriptions",
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
@@ -566,7 +566,7 @@
           "context": "Not published",
           "context_tokens": null,
           "modality": "stt",
-          "rpm": "Not published",
+          "rpm": "5 parallel transcriptions",
           "tpm": "Not published",
           "rpd": "Not published",
           "tpd": "Not published",
@@ -636,7 +636,7 @@
       "name": "Bolt.new",
       "url": "https://support.bolt.new/account-and-subscription/tokens",
       "free_type": "Rate-limited free",
-      "notes": "Free tier includes up to 1,000,000 tokens per month with a 300,000 daily token cap, plus free hosting up to 10 GB bandwidth and 333,333 requests. No credit card required.",
+      "notes": "Free plan includes up to 1,000,000 tokens per month with a 300,000 daily token cap, plus free hosting up to 10 GB bandwidth and 333,333 requests. No credit card required.",
       "timeout": "Not published",
       "verified": "2027-01-02",
       "models": [
@@ -1398,7 +1398,7 @@
       "name": "Devin (Free)",
       "url": "https://devin.ai/pricing",
       "free_type": "Rate-limited free",
-      "notes": "Free tier includes light quota to code with agents, limited model availability, unlimited inline edits, and unlimited Tab completions. 2 concurrent sessions in Free mode per user.",
+      "notes": "Light quota to code with agents, limited model availability, unlimited inline edits, and unlimited Tab completions. 2 concurrent sessions in Free mode per user.",
       "timeout": "Not published",
       "verified": "2027-01-02",
       "models": [
@@ -1454,51 +1454,51 @@
       "card_required": false,
       "status": "stale",
       "failure_streak": 0,
-      "unverified_streak": 7,
+      "unverified_streak": 8,
       "status_reason": "Not verified for 3 nights in a row; last verified 2026-12-23."
     },
     {
       "name": "Figma (Starter)",
       "url": "https://www.figma.com/pricing/",
       "free_type": "Rate-limited free",
-      "notes": "Starter tier provides 150 AI credits/day and up to 500/month. No credit card required.",
+      "notes": "Starter tier provides 150 AI credits/day and up to 500/month. Code layers is marked as not included on Starter. No credit card required.",
       "timeout": "Not published",
       "verified": "2027-01-02",
       "models": [
         {
           "name": "Nano Banana 3",
-          "cost": "7 AI credits/image",
+          "cost": "7 credits/image",
           "context": "Not published",
           "context_tokens": null,
           "modality": "image",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 credits/day",
-          "tpd": "500 credits/month",
+          "rpd": "Not published",
+          "tpd": "Not published",
           "verified": "2027-01-02"
         },
         {
           "name": "GPT 2.6 Flare",
-          "cost": "9 AI credits/image",
+          "cost": "9 credits/image",
           "context": "Not published",
           "context_tokens": null,
           "modality": "image",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 credits/day",
-          "tpd": "500 credits/month",
+          "rpd": "Not published",
+          "tpd": "Not published",
           "verified": "2027-01-02"
         },
         {
           "name": "GPT 2.6 Image Sunburst",
-          "cost": "10 AI credits/image",
+          "cost": "10 credits/image",
           "context": "Not published",
           "context_tokens": null,
           "modality": "image",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 credits/day",
-          "tpd": "500 credits/month",
+          "rpd": "Not published",
+          "tpd": "Not published",
           "verified": "2027-01-02"
         },
         {
@@ -1509,8 +1509,8 @@
           "modality": "image",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 credits/day",
-          "tpd": "500 credits/month",
+          "rpd": "Not published",
+          "tpd": "Not published",
           "verified": "2027-01-02"
         },
         {
@@ -1521,20 +1521,8 @@
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "150 credits/day",
-          "tpd": "500 credits/month",
-          "verified": "2027-01-02"
-        },
-        {
-          "name": "Code layers",
-          "cost": "Variable AI credits",
-          "context": "Not published",
-          "context_tokens": null,
-          "modality": "code",
-          "rpm": "Not published",
-          "tpm": "Not published",
-          "rpd": "150 credits/day",
-          "tpd": "500 credits/month",
+          "rpd": "Not published",
+          "tpd": "Not published",
           "verified": "2027-01-02"
         }
       ],
@@ -1983,7 +1971,7 @@
         {
           "name": "openai/gpt-oss-120b",
           "cost": "$0",
-          "context": "131072",
+          "context": "131,072",
           "context_tokens": 131072,
           "modality": "chat",
           "rpm": "10",
@@ -1995,7 +1983,7 @@
         {
           "name": "openai/gpt-oss-20b",
           "cost": "$0",
-          "context": "131072",
+          "context": "131,072",
           "context_tokens": 131072,
           "modality": "chat",
           "rpm": "10",
@@ -2007,7 +1995,7 @@
         {
           "name": "openai/gpt-oss-safeguard-20b",
           "cost": "$0",
-          "context": "131072",
+          "context": "131,072",
           "context_tokens": 131072,
           "modality": "moderation",
           "rpm": "3",
@@ -2019,7 +2007,7 @@
         {
           "name": "qwen/qwen3.8-27b",
           "cost": "$0",
-          "context": "131072",
+          "context": "131,072",
           "context_tokens": 131072,
           "modality": "chat",
           "rpm": "10",
@@ -2711,7 +2699,7 @@
           "modality": "chat",
           "rpm": "Not published",
           "tpm": "Not published",
-          "rpd": "5 daily build credits, up to 30 per month on Free plan",
+          "rpd": "5 per day, up to 30 per month",
           "tpd": "Included daily chat allowance",
           "verified": "2027-01-02"
         }
@@ -5453,7 +5441,7 @@
       "models": [
         {
           "name": "Auto mode",
-          "cost": "$0 (Limited one-time allowance / monthly allowance, 5,000 autocompletions/month)",
+          "cost": "$0 (Limited one-time/monthly allowance, 5,000 autocompletions/month)",
           "context": "Not published",
           "context_tokens": null,
           "modality": "code",
@@ -5579,7 +5567,7 @@
       "access_method": "bundled",
       "artifact": "code",
       "channel": "web",
-      "card_required": false,
+      "card_required": true,
       "status": "active",
       "failure_streak": 0,
       "unverified_streak": 0

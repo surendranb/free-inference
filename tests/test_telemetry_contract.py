@@ -23,7 +23,7 @@ CANONICAL_EVENTS = [
 ]
 LEGACY_NAMES = ["agent_asset_hit", "webmcp_tool_call", "$mcp_tool_call", "apply_redirect", "posthog", "POSTHOG"]
 SHIM_SHA256 = "ba35f65786f2b52367e778b671392621ec31b2819abba49fb001fc95fbce058e"
-CLASSIFIER_SHA256 = "8d31302fd1a5cf50327d1629f62a0cc480d154e97f7d12db8a78fd2c912dde62"
+CLASSIFIER_SHA256 = "3d1d4e86b30f3e95962a4bad374f7c7331962349ac41a4e01a671f04484f256c"
 
 NODE_HARNESS = r'''
 import { onRequest } from "./fn.mjs";
